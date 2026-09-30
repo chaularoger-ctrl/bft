@@ -195,6 +195,11 @@ textarea:focus{outline:none;border-color:var(--yellow);background:var(--card);bo
 .badge.ok{color:var(--ok-fg);border-color:var(--ok-bd);background:var(--ok-bg)}
 .badge.no{color:var(--no-fg);border-color:var(--no-bd);background:var(--no-bg)}
 .badge.rev{color:var(--rev-fg);border-color:var(--rev-bd);background:var(--rev-bg)}
+/* «Pubblicabile»: pieno invece che contornato, cosi' si stacca dagli altri.
+   E' l'unico stato della card che riguarda qualcuno fuori da BFT.
+   Il testo e' scritto in chiaro e non con var(--text): il fondo giallo resta
+   giallo anche in tema scuro, dove --text diventa chiaro e sparirebbe. */
+.badge.pub{color:#17181A;border-color:var(--yellow-dim);background:var(--yellow)}
 .arec .arb{padding:12px 14px}
 .arec .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .arec .pc{background:var(--card);padding:8px 11px}
@@ -2673,6 +2678,10 @@ function archCardHTML(r){
   var isCmp=!!(r.cmp&&r.cmp.A&&r.cmp.B);
   var title=esc(r.name||me.article||(isCmp?'Confronto A/B':mt));
   var typeBadge=isCmp?'<span class="badge mode">⇄ '+esc(mt)+' · A/B</span>':'<span class="badge mode">'+esc(mt)+'</span>';
+  /* Chi puo' finire sotto gli occhi di un cliente si vede a colpo d'occhio.
+     Prima il flag stava solo dentro il record: nessuna card lo mostrava,
+     quindi una prova diventata pubblicabile per sbaglio non si notava. */
+  var pubBadge=me.pubblico?'<span class="badge pub" title="Questa prova può comparire sul catalogo online">◉ Pubblicabile</span>':'';
   var params;
   if(isCmp){
     var A=r.cmp.A,B=r.cmp.B,nA=(r.cmpNames&&r.cmpNames.A)||'A',nB=(r.cmpNames&&r.cmpNames.B)||'B';
@@ -2701,7 +2710,7 @@ function archCardHTML(r){
   var media=(me.video||me.photo)?'<div class="meta media">'+mlink('🎥 Video',me.video)+mlink('📷 Foto',me.photo)+'</div>':'';
   var notes=me.notes?'<div class="notes">'+esc(me.notes)+'</div>':'';
   var rid=esc(r.id);
-  return '<div class="arec" data-id="'+rid+'" tabindex="0" role="button" aria-label="Apri scheda completa"><div class="arh"><span class="ttl">'+title+'</span>'+typeBadge+badgeRes(me.result)+'<span class="open-hint">tocca per la scheda</span><span class="when">'+archFmtDate(r.date)+'</span></div>'+
+  return '<div class="arec" data-id="'+rid+'" tabindex="0" role="button" aria-label="Apri scheda completa"><div class="arh"><span class="ttl">'+title+'</span>'+typeBadge+badgeRes(me.result)+pubBadge+'<span class="open-hint">tocca per la scheda</span><span class="when">'+archFmtDate(r.date)+'</span></div>'+
     '<div class="arb"><div class="pgrid">'+params+'</div>'+(mcells?'<div class="mgrid">'+mcells+'</div>':'')+operator+media+notes+
     '<div class="acts"><button class="detail" data-act="detail" data-id="'+rid+'">🔍 Scheda completa</button>'+(isCmp?'':'<button class="open" data-act="open" data-id="'+rid+'">↗ Apri nel calcolatore</button>')+'<button class="del" data-act="del" data-id="'+rid+'">Elimina</button></div></div></div>';
 }
@@ -2904,7 +2913,14 @@ function openRecord(id){
   go('calc');
   var msel=$('#c_matSearch'); if(msel)msel.value=cut.mat||''; var pk0=$('#p_kc'); if(pk0&&!cut.kc11){pk0.readOnly=false; pk0.title='';}
   applyMatHint(); markChips(); recompute(null);
-  sc('#a_public',me.pubblico); sv('#a_name',r.name); sv('#a_article',me.article); sv('#a_application',me.application); sv('#a_result',me.result); sv('#a_notes',me.notes);
+  /* IL CONSENSO NON SI EREDITA. Aprire una prova pubblicabile accendeva questa
+     casella, e siccome `archiveCurrent()` crea SEMPRE una prova nuova (mai un
+     aggiornamento), quella dopo veniva salvata - e spinta sul cloud - con
+     `pubblico:true` senza che nessuno l'avesse chiesto: bastava riaprire una
+     prova gia' pubblicata per rivederla e poi registrarne una riservata.
+     Il consenso e' di UNA prova: qui riparte sempre spento, come promette
+     l'etichetta. Quali prove siano pubblicabili si legge sulla loro card. */
+  sc('#a_public',false); sv('#a_name',r.name); sv('#a_article',me.article); sv('#a_application',me.application); sv('#a_result',me.result); sv('#a_notes',me.notes);
   sv('#a_operator',me.operator); sv('#a_coolant',me.coolant); sv('#a_coolbar',me.coolbar);
   sv('#a_weartype',me.weartype); sv('#a_wearlevel',me.wearlevel);
   sv('#a_ra',me.ra); sv('#a_video',me.video); sv('#a_photo',me.photo);
