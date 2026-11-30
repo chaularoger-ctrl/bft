@@ -3453,5 +3453,61 @@ if('serviceWorker' in navigator){
   else avvia();
 })();
 </script>
+<script>
+/* ---- INVIO DELLE PROVE AL PORTALE e-PANTHER (ADR-003, Fase B) ----
+   Quando si salva o si elimina una prova, il HUB la manda anche al portale del
+   catalogo, che ne ricava le case history e i punti di partenza dei parametri
+   di taglio. SPENTO finché PORTALE_PROVE è vuoto: l'indirizzo lo dà chi gestisce
+   il server del portale (es. https://<dominio>/api/v1/prove).
+   - Al portale non va niente di chi: cliente, agente, operatore, foto, video e i
+     costi (pw, cost...) si tolgono qui, prima di spedire. Il portale li butta
+     comunque, se arrivano.
+   - Nessuna chiave: questa pagina è pubblica e una chiave scritta qui la
+     leggerebbe chiunque. Il portale mette la prova «in attesa» finché un tecnico
+     BFT non la approva; una prova eliminata qui sparisce subito anche là.
+   - Se il portale non risponde, la prova resta in coda (localStorage) e si
+     rimanda alla prossima apertura o al prossimo salvataggio. */
+(function () {
+  var PORTALE_PROVE = '';
+  var CODA = 'bft_portale_coda', MAX = 200;
+  if (!PORTALE_PROVE || typeof window.fetch !== 'function') return;
+  var VIA_META = ['client', 'agent', 'operator', 'photo', 'video'];
+  var VIA_OUT = ['cost', 'costLot', 'costPP', 'cMach', 'cStop', 'cTool', 'machP', 'batch', 'insLot', 'toolsLot', 'edgesLot', 'zEco', 'ppe'];
+  function pulisci(rec) {
+    var r = JSON.parse(JSON.stringify(rec));
+    delete r.pw;
+    if (r.meta) VIA_META.forEach(function (k) { delete r.meta[k]; });
+    if (r.out) VIA_OUT.forEach(function (k) { delete r.out[k]; });
+    if (r.cmp) ['A', 'B'].forEach(function (l) {
+      var x = r.cmp[l]; if (!x) return;
+      delete x.pwSnap; VIA_OUT.forEach(function (k) { delete x[k]; }); if (x.out) VIA_OUT.forEach(function (k) { delete x.out[k]; });
+    });
+    return r;
+  }
+  function leggi() { try { return JSON.parse(localStorage.getItem(CODA) || '[]') || []; } catch (e) { return []; } }
+  function scrivi(c) { try { localStorage.setItem(CODA, JSON.stringify(c.slice(-MAX))); } catch (e) {} }
+  // text/plain: niente richiesta preliminare del browser (CORS), come le statistiche
+  function spedisci(r) {
+    return fetch(PORTALE_PROVE, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(r), keepalive: true })
+      .then(function (x) { return x.status < 500; });     // 4xx: il portale non la vuole (codice non nel catalogo...), inutile ritentare
+  }
+  var inCorso = false;
+  function svuota() {
+    if (inCorso) return; var c = leggi(); if (!c.length) return;
+    inCorso = true;
+    var r = c[0];
+    spedisci(r).then(function (ok) {
+      var d = leggi(); if (ok && d.length && d[0].id === r.id && d[0].updatedAt === r.updatedAt) { d.shift(); scrivi(d); }
+      inCorso = false; if (ok) svuota();
+    }).catch(function () { inCorso = false; });
+  }
+  function accoda(r) { var c = leggi().filter(function (x) { return x.id !== r.id; }); c.push(r); scrivi(c); svuota(); }
+  var push = window.cloudPush, del = window.cloudDelete;
+  if (typeof push === 'function') window.cloudPush = function (rec) { push.apply(this, arguments); if (rec && rec.id) accoda(pulisci(rec)); };
+  if (typeof del === 'function') window.cloudDelete = function (id, rec) { del.apply(this, arguments); if (id) accoda({ id: id, deleted: true, updatedAt: Date.now() }); };
+  window.addEventListener('online', svuota);
+  setTimeout(svuota, 3000);
+})();
+</script>
 </body>
 </html>
