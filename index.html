@@ -160,7 +160,7 @@ html[data-theme="dark"] .hubhero .hh-art{filter:none; mix-blend-mode:screen}
 textarea{font-family:var(--mono);font-size:14px;padding:9px 10px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);width:100%;border-radius:var(--rs);resize:vertical}
 textarea:focus{outline:none;border-color:var(--yellow);background:var(--card);box-shadow:0 0 0 3px var(--sel)}
 .f select{cursor:pointer}
-/* La spunta che decide se una prova puo' uscire dal HUB e finire nel catalogo
+/* La spunta che decide se una prova puo' uscire da BFT MATRIX e finire nel catalogo
    online. Di serie e' spenta: l'archivio contiene nomi di clienti e componenti. */
 .pubbl{display:flex; gap:10px; align-items:flex-start; margin-top:14px; padding:11px 13px;
   border:1px solid var(--line); border-left:3px solid var(--yellow); border-radius:6px;
@@ -3365,7 +3365,7 @@ if('serviceWorker' in navigator){
            diventa cercabile per codice.
 
    PERCHE' PULISCE I CAMPI
-   Il HUB ricorda lo stato di prima (localStorage «bftcalc_»). Arrivando dal
+   BFT MATRIX ricorda lo stato di prima (localStorage «bftcalc_»). Arrivando dal
    catalogo con un utensile DIVERSO, i giri e gli avanzamenti di ieri sarebbero
    sbagliati ma sembrerebbero giusti. Percio': se il link porta un diametro
    nuovo e non porta i dati di taglio, quelli vecchi si azzerano.
@@ -3416,7 +3416,7 @@ if('serviceWorker' in navigator){
     if (!calc) return;                                   // uso normale: non si tocca niente
 
     var b = document.querySelector('[data-go="calc"][data-mode="' + (MODI[calc] || 'mill') + '"]');
-    if (!b) return;                                      // versione diversa del HUB: meglio fermarsi
+    if (!b) return;                                      // versione diversa di BFT MATRIX: meglio fermarsi
     b.click();
 
     var tipo = p.get('tipo');
