@@ -1,6 +1,6 @@
-# BFT HUB — Documentazione di progetto
+# BFT MATRIX — Documentazione di progetto
 
-**BFT HUB** è lo strumento d'officina interno di **BFT Burzoni**: una web‑app
+**BFT MATRIX** è lo strumento d'officina interno di **BFT Burzoni**: una web‑app
 (PWA) che riunisce in un unico posto il **calcolo dei parametri di taglio**,
 le **tabelle tecniche di riferimento**, un **archivio prove** con report e i
 **confronti tra strategie di lavorazione**.
@@ -9,8 +9,8 @@ le **tabelle tecniche di riferimento**, un **archivio prove** con report e i
 - **Nessuna dipendenza esterna**: tutto in HTML + CSS + JavaScript "vanilla"
 - Tema **chiaro/scuro** · interfaccia in **italiano**
 
-> Nome storico del progetto: *BFT CALC*. Rinominato **BFT HUB** perché l'app è
-> cresciuta da semplice calcolatrice a *hub* di strumenti per l'officina.
+> Nomi precedenti del progetto: *BFT CALC*, poi *BFT HUB*. Oggi **BFT MATRIX**.
+> L'app è cresciuta da semplice calcolatrice a insieme di strumenti d'officina.
 
 ---
 
@@ -112,7 +112,7 @@ dedicata con le due strategie separate).
 
 ### 7. UX e accessibilità
 - **Home** con **hero video** a tutta larghezza e titolo ad effetto *macchina da
-  scrivere* ("BENVENUTI IN" → "BFT HUB").
+  scrivere* ("BENVENUTI IN" → "BFT MATRIX").
 - Aiuti contestuali **"?"** su (quasi) tutti i campi.
 - **Tema chiaro/scuro**. Rispetto di **prefers‑reduced‑motion**.
 - Avviso **"nuova versione disponibile · Aggiorna"** quando viene pubblicato un

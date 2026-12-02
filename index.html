@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BFT HUB — Strumenti d'officina</title>
+<title>BFT MATRIX — Strumenti d'officina</title>
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15181D" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Calcolatrice parametri di taglio (fresatura, tornitura, foratura, filettatura) e tabelle tecniche d'officina (tolleranze ISO 286, filettature). 100% offline.">
@@ -15,8 +15,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="application-name" content="BFT HUB">
-<meta name="apple-mobile-web-app-title" content="BFT HUB">
+<meta name="application-name" content="BFT MATRIX">
+<meta name="apple-mobile-web-app-title" content="BFT MATRIX">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -102,7 +102,7 @@ main{padding:24px 0 40px}
 .sechead .sub{display:block; font-size:12px; color:var(--muted); margin-top:5px}
 .sechead::after{content:""; display:block; width:54px; height:3px; background:var(--yellow); margin-top:11px}
 
-/* ---------- HOME HUB ---------- */
+/* ---------- HOME MATRIX ---------- */
 .hubintro{margin-bottom:20px}
 .hubhero{display:flex; align-items:center; justify-content:space-between; gap:20px}
 .hubhero .hh-tx{min-width:0}
@@ -669,7 +669,7 @@ footer b{color:var(--text)}
 <section id="view-home" class="view on">
   <div class="onboard" id="onboard" hidden>
     <button class="ob-x" id="obClose" aria-label="Chiudi">×</button>
-    <b>Benvenuto in BFT&nbsp;HUB.</b> In tre passi:
+    <b>Benvenuto in BFT&nbsp;MATRIX.</b> In tre passi:
     <span class="ob-step">1</span> scegli il <b>materiale</b> ·
     <span class="ob-step">2</span> inserisci <b>Ø</b> e <b>Vc</b> (o i giri) ·
     <span class="ob-step">3</span> leggi i risultati e, se vuoi, <b>salva la prova</b> in archivio.
@@ -681,7 +681,7 @@ footer b{color:var(--text)}
     </video>
     <div class="hv-overlay"></div>
     <div class="hv-tx">
-      <h1 aria-label="BFT HUB"><span class="tw-out" id="twOut" aria-hidden="true"></span><span class="tw-cur" id="twCur" aria-hidden="true"></span><span class="sr-only">BFT HUB</span></h1>
+      <h1 aria-label="BFT MATRIX"><span class="tw-out" id="twOut" aria-hidden="true"></span><span class="tw-cur" id="twCur" aria-hidden="true"></span><span class="sr-only">BFT MATRIX</span></h1>
       <p id="heroSub">Calcolo parametri di taglio e tabelle tecniche di riferimento — 100% offline.</p>
     </div>
   </div>
@@ -3149,12 +3149,12 @@ function wireGuide(){
   try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay'); v.pause();}}catch(e){}
   v.addEventListener('error',function(){var s=v.querySelector('source'); if(s)s.remove();},true);})();
 
-/* Hero titolo: effetto macchina da scrivere — "BENVENUTI IN" → resta "B" → "BFT HUB" (una sola volta) */
+/* Hero titolo: effetto macchina da scrivere — "BENVENUTI IN" → resta "B" → "BFT MATRIX" (una sola volta) */
 (function(){
   var out=$('#twOut'),cur=$('#twCur'),sub=$('#heroSub');
   if(!out||window.__bftHeroTyped)return; window.__bftHeroTyped=true;
   var reduce=false; try{reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
-  if(reduce){ out.textContent='BFT HUB'; if(cur)cur.style.display='none'; if(sub)sub.classList.add('show'); return; }
+  if(reduce){ out.textContent='BFT MATRIX'; if(cur)cur.style.display='none'; if(sub)sub.classList.add('show'); return; }
   var ZW='\u200b',TYPE=75,DEL=45,HOLD1=900,HOLD2=350,START=350,timers=[];
   function after(ms,fn){timers.push(setTimeout(fn,ms));}
   function idle(on){ if(cur)cur.classList.toggle('is-idle',!!on); }
@@ -3175,7 +3175,7 @@ function wireGuide(){
   out.textContent=ZW;
   after(START,function(){ typeStr('BENVENUTI IN',function(){ idle(true);
     after(HOLD1,function(){ delTo(1,function(){ idle(true);
-      after(HOLD2,function(){ typeStr('FT HUB',function(){ idle(true);
+      after(HOLD2,function(){ typeStr('FT MATRIX',function(){ idle(true);
         after(260,function(){ if(sub)sub.classList.add('show'); });
         after(2600,function(){ if(cur){cur.style.transition='opacity .4s'; cur.style.opacity='0'; after(400,function(){cur.style.display='none';});} });
       }); });
