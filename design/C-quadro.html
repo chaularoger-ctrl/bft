@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C · QUADRO — anteprima layout BFT MATRIX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Condensed:wght@600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* === Linea comune e-PANTHER / BFT MATRIX ===================================
+   Colori presi dai token reali dell'app (tema chiaro) e dal theme-color di
+   e-panther.bftburzoni.com: inchiostro #17181A, fondo #FAFAFB. Identici. */
+:root{
+  --ink:#17181A; --ground:#FAFAFB; --panel:#FFFFFF; --panel-2:#F4F4F6;
+  --line:#E4E4E7; --line-2:#D4D6DB;
+  --yellow:#F4C400; --yellow-dim:#E3B400; --yellow-ink:#8F7400; --sel:#FCF3C9;
+  --text:#17181A; --muted:#6B6E76; --muted-2:#9A9DA6;
+  --ok-fg:#0f6b3a; --ok-bg:#E3F2EA; --ok-bd:#9fd6b4;
+  --no-fg:#9a2d20; --no-bg:#FBE9E6; --no-bd:#e3b1a9;
+  --warn-fg:#8a6d1b; --warn-bg:#FBF3D9; --warn-bd:#e0c98c;
+  --sh:0 1px 2px rgba(20,20,20,.05); --sh-md:0 4px 14px rgba(20,20,20,.07);
+  --display:'Roboto Condensed','Arial Narrow',sans-serif;
+  --sans:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Roboto Mono',ui-monospace,Consolas,monospace;
+  --r:10px; --rs:6px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+/* intestazione di spiegazione dell'anteprima (non fa parte del design) */
+.note{background:var(--ink);color:#fff;padding:18px 0}
+.note .wrap{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.note b{font-family:var(--display);text-transform:uppercase;letter-spacing:.6px;font-size:19px}
+.note span{color:#B9BBC0;font-size:13px;max-width:760px}
+.note i{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:11px;color:#8A8D94;white-space:nowrap}
+/* barra applicazione */
+.top{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;gap:14px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.7px;font-size:20px}
+.brand .b{width:30px;height:30px;border-radius:7px;background:var(--yellow);color:var(--ink);display:grid;place-items:center;font-size:19px;font-weight:800}
+.crumb{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.6px;font-size:14px;color:var(--yellow-ink);padding-left:14px;border-left:1px solid var(--line)}
+.top .sp{margin-left:auto;display:flex;gap:8px;align-items:center;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.pill{border:1px solid var(--line-2);border-radius:20px;padding:4px 10px}
+.pill.on{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-fg)}
+/* primitive comuni */
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--yellow-ink);margin:0 0 6px}
+h2.sec{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-size:22px;margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.card>.hd{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.card>.hd h3{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.5px;font-size:15px;margin:0}
+.card>.hd .tag{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.card>.bd{padding:16px}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
+label .u{color:var(--muted-2);font-weight:400}
+input,select{width:100%;font-family:var(--mono);font-size:15px;padding:10px 11px;border:1px solid var(--line-2);border-radius:var(--rs);background:var(--panel-2);color:var(--text)}
+input:focus,select:focus{outline:2px solid var(--yellow);outline-offset:-1px;background:var(--panel)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chips button{font-family:var(--mono);font-size:12px;border:1px solid var(--line-2);background:var(--panel);border-radius:20px;padding:6px 12px;cursor:pointer;color:var(--text)}
+.chips button.on{background:var(--sel);border-color:var(--yellow-dim);color:var(--yellow-ink);font-weight:700}
+.adv{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:20px;border:1px solid var(--ok-bd);background:var(--ok-bg);color:var(--ok-fg)}
+.adv.w{border-color:var(--warn-bd);background:var(--warn-bg);color:var(--warn-fg)}
+@media (prefers-color-scheme:dark){
+ :root{--ground:#0F1115;--panel:#15181D;--panel-2:#1B1F26;--line:#2A2F38;--line-2:#3A4150;
+  --text:#E8E9EC;--muted:#9CA1AB;--muted-2:#6B7180;--yellow-ink:#F2CE45;--sel:#3A3413;
+  --ok-fg:#7EE0A6;--ok-bg:#16301F;--ok-bd:#2F6B47;--no-fg:#F0A99C;--no-bg:#311A16;--no-bd:#7A3A31;
+  --warn-fg:#F2CE45;--warn-bg:#2A2613;--warn-bd:#6b5a1b;}
+ .top{background:var(--panel)}
+}
+
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:22px 0 16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh)}
+.kpi.lead{background:var(--ink);border-color:var(--ink);color:#fff}
+.kpi .k{font-family:var(--mono);font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.kpi.lead .k{color:#8A8D94}
+.kpi .v{font-family:var(--mono);font-size:30px;font-weight:700;letter-spacing:-1px;line-height:1.15;margin-top:5px}
+.kpi .v s{font-size:12px;font-weight:400;color:var(--muted-2);text-decoration:none;margin-left:4px}
+.kpi.lead .v s{color:#8A8D94}
+.kpi .d{margin-top:7px;font-size:11.5px;color:var(--muted)}
+.kpi.lead .d{color:#B9BBC0}
+.strip{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:18px}
+.strip .sh{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.5px;font-size:14px}
+.strip .sh .tag{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--muted);text-transform:none;letter-spacing:0}
+.strip .sb{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;padding:14px 16px}
+.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;padding-bottom:60px}
+.bars{display:flex;flex-direction:column;gap:11px}
+.bar{display:grid;grid-template-columns:110px 1fr 74px;align-items:center;gap:11px;font-size:12.5px}
+.bar .t{color:var(--muted);font-weight:600}
+.bar .tr{height:9px;background:var(--panel-2);border-radius:20px;overflow:hidden}
+.bar .fi{height:100%;background:var(--yellow);border-radius:20px}
+.bar .n{font-family:var(--mono);font-weight:700;text-align:right}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right}
+th{background:var(--panel-2);font-family:var(--display);text-transform:uppercase;letter-spacing:.4px;font-size:11.5px;color:var(--muted);border-bottom:2px solid var(--yellow)}
+th:first-child,td:first-child{text-align:left;font-family:var(--sans);font-weight:600}
+@media(max-width:1060px){.kpis{grid-template-columns:1fr 1fr}.strip .sb{grid-template-columns:repeat(3,1fr)}.cols{grid-template-columns:1fr}}
+
+</style></head><body>
+<div class="note"><div class="wrap"><b>I risultati per primi, come schede in evidenza; i parametri in una striscia compatta sotto. E la vista che assomiglia di piu al report PDF che consegni al cliente.</b><span>QUADRO</span><i>anteprima layout · non e l'app</i></div></div>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="b">B</span>BFT MATRIX</div>
+  <div class="crumb">Calcolatrice · Fresatura · C45</div>
+  <div class="sp"><span class="pill on">Sincronizzato</span><span class="pill">Offline pronto</span></div>
+</div></header>
+<div class="wrap">
+ <div class="kpis">
+   <div class="kpi lead"><div class="k">Giri mandrino</div><div class="v">4775<s>rpm</s></div><div class="d">Vc 180 m/min · Ø 12 mm</div></div>
+   <div class="kpi"><div class="k">Avanzamento tavola</div><div class="v">1528<s>mm/min</s></div><div class="d">fz 0,08 · z 4</div></div>
+   <div class="kpi"><div class="k">Tempo / pezzo</div><div class="v">0:25<s>min</s></div><div class="d">percorso 184 m</div></div>
+   <div class="kpi"><div class="k">Costo / pezzo</div><div class="v">1,84<s>€</s></div><div class="d">lotto 500 → 920 €</div></div>
+ </div>
+
+ <div class="strip"><div class="sh">Parametri<span class="tag">modifica e i valori sopra si aggiornano</span></div>
+  <div class="sb">
+   <div><label>Materiale</label><input value="C45 · 1.0503"></div>
+   <div><label>Ø <span class="u">mm</span></label><input value="12"></div>
+   <div><label>z</label><input value="4"></div>
+   <div><label>aₚ / aₑ <span class="u">mm</span></label><input value="3 / 6"></div>
+   <div><label>Vc <span class="u">m/min</span></label><input value="180"></div>
+   <div><label>fz <span class="u">mm</span></label><input value="0,08"></div>
+  </div>
+ </div>
+
+ <div class="cols">
+  <div class="card"><div class="hd"><h3>Potenza e truciolo</h3><span class="tag">mandrino 7,5 kW</span></div><div class="bd">
+    <div class="bars">
+      <div class="bar"><span class="t">P motore</span><span class="tr"><span class="fi" style="width:22%"></span></span><span class="n">1,67 kW</span></div>
+      <div class="bar"><span class="t">Pc netto</span><span class="tr"><span class="fi" style="width:19%"></span></span><span class="n">1,42 kW</span></div>
+      <div class="bar"><span class="t">Q · MRR</span><span class="tr"><span class="fi" style="width:55%"></span></span><span class="n">27,5 cm³/min</span></div>
+      <div class="bar"><span class="t">Coppia Mc</span><span class="tr"><span class="fi" style="width:28%"></span></span><span class="n">2,84 Nm</span></div>
+      <div class="bar"><span class="t">Ra teorica</span><span class="tr"><span class="fi" style="width:13%"></span></span><span class="n">0,26 µm</span></div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+      <span class="adv">✓ 22% del mandrino</span><span class="adv">✓ Vc e fz in gamma ISO P</span>
+    </div>
+  </div></div>
+
+  <div class="card"><div class="hd"><h3>Economia</h3><span class="tag">lotto 500 pz</span></div><div class="bd" style="padding:0">
+    <table>
+      <thead><tr><th>Voce</th><th>Valore</th></tr></thead>
+      <tbody>
+        <tr><td>Pezzi / tagliente</td><td>142</td></tr>
+        <tr><td>Costo macchina</td><td>1,04 €</td></tr>
+        <tr><td>Costo taglienti</td><td>0,62 €</td></tr>
+        <tr><td>Costo fermi</td><td>0,18 €</td></tr>
+        <tr><td>Inserti da comprare</td><td>4 pz</td></tr>
+        <tr><td><b>Costo lotto</b></td><td><b>920,00 €</b></td></tr>
+      </tbody>
+    </table>
+  </div></div>
+ </div>
+</div></body></html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B · PASSI — anteprima layout BFT MATRIX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Condensed:wght@600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* === Linea comune e-PANTHER / BFT MATRIX ===================================
+   Colori presi dai token reali dell'app (tema chiaro) e dal theme-color di
+   e-panther.bftburzoni.com: inchiostro #17181A, fondo #FAFAFB. Identici. */
+:root{
+  --ink:#17181A; --ground:#FAFAFB; --panel:#FFFFFF; --panel-2:#F4F4F6;
+  --line:#E4E4E7; --line-2:#D4D6DB;
+  --yellow:#F4C400; --yellow-dim:#E3B400; --yellow-ink:#8F7400; --sel:#FCF3C9;
+  --text:#17181A; --muted:#6B6E76; --muted-2:#9A9DA6;
+  --ok-fg:#0f6b3a; --ok-bg:#E3F2EA; --ok-bd:#9fd6b4;
+  --no-fg:#9a2d20; --no-bg:#FBE9E6; --no-bd:#e3b1a9;
+  --warn-fg:#8a6d1b; --warn-bg:#FBF3D9; --warn-bd:#e0c98c;
+  --sh:0 1px 2px rgba(20,20,20,.05); --sh-md:0 4px 14px rgba(20,20,20,.07);
+  --display:'Roboto Condensed','Arial Narrow',sans-serif;
+  --sans:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Roboto Mono',ui-monospace,Consolas,monospace;
+  --r:10px; --rs:6px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+/* intestazione di spiegazione dell'anteprima (non fa parte del design) */
+.note{background:var(--ink);color:#fff;padding:18px 0}
+.note .wrap{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.note b{font-family:var(--display);text-transform:uppercase;letter-spacing:.6px;font-size:19px}
+.note span{color:#B9BBC0;font-size:13px;max-width:760px}
+.note i{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:11px;color:#8A8D94;white-space:nowrap}
+/* barra applicazione */
+.top{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;gap:14px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.7px;font-size:20px}
+.brand .b{width:30px;height:30px;border-radius:7px;background:var(--yellow);color:var(--ink);display:grid;place-items:center;font-size:19px;font-weight:800}
+.crumb{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.6px;font-size:14px;color:var(--yellow-ink);padding-left:14px;border-left:1px solid var(--line)}
+.top .sp{margin-left:auto;display:flex;gap:8px;align-items:center;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.pill{border:1px solid var(--line-2);border-radius:20px;padding:4px 10px}
+.pill.on{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-fg)}
+/* primitive comuni */
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--yellow-ink);margin:0 0 6px}
+h2.sec{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-size:22px;margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.card>.hd{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.card>.hd h3{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.5px;font-size:15px;margin:0}
+.card>.hd .tag{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.card>.bd{padding:16px}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
+label .u{color:var(--muted-2);font-weight:400}
+input,select{width:100%;font-family:var(--mono);font-size:15px;padding:10px 11px;border:1px solid var(--line-2);border-radius:var(--rs);background:var(--panel-2);color:var(--text)}
+input:focus,select:focus{outline:2px solid var(--yellow);outline-offset:-1px;background:var(--panel)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chips button{font-family:var(--mono);font-size:12px;border:1px solid var(--line-2);background:var(--panel);border-radius:20px;padding:6px 12px;cursor:pointer;color:var(--text)}
+.chips button.on{background:var(--sel);border-color:var(--yellow-dim);color:var(--yellow-ink);font-weight:700}
+.adv{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:20px;border:1px solid var(--ok-bd);background:var(--ok-bg);color:var(--ok-fg)}
+.adv.w{border-color:var(--warn-bd);background:var(--warn-bg);color:var(--warn-fg)}
+@media (prefers-color-scheme:dark){
+ :root{--ground:#0F1115;--panel:#15181D;--panel-2:#1B1F26;--line:#2A2F38;--line-2:#3A4150;
+  --text:#E8E9EC;--muted:#9CA1AB;--muted-2:#6B7180;--yellow-ink:#F2CE45;--sel:#3A3413;
+  --ok-fg:#7EE0A6;--ok-bg:#16301F;--ok-bd:#2F6B47;--no-fg:#F0A99C;--no-bg:#311A16;--no-bd:#7A3A31;
+  --warn-fg:#F2CE45;--warn-bg:#2A2613;--warn-bd:#6b5a1b;}
+ .top{background:var(--panel)}
+}
+
+
+.steps{display:flex;gap:0;padding:20px 0 0;align-items:center}
+.st{flex:1;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted-2)}
+.st .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;background:var(--panel);border:1px solid var(--line-2);flex:0 0 auto}
+.st.done .n{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-fg)}
+.st.now{color:var(--text);font-weight:700}
+.st.now .n{background:var(--yellow);border-color:var(--yellow-dim);color:var(--ink)}
+.st .bar{flex:1;height:2px;background:var(--line)}
+.stage{padding:26px 0 150px}
+.stage h2{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-size:30px;margin:0 0 4px}
+.stage p.sub{color:var(--muted);margin:0 0 22px;font-size:14px}
+.big label{font-size:13px}
+.big input{font-size:21px;padding:16px 15px;min-height:60px}
+.big .grid2{gap:16px}
+.recall{display:flex;gap:18px;flex-wrap:wrap;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:13px 16px;margin-bottom:22px;font-size:13px}
+.recall div{display:flex;gap:7px}.recall b{font-family:var(--mono)}
+.livebar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;box-shadow:0 -6px 24px rgba(0,0,0,.18);z-index:30}
+.livebar .wrap{display:flex;align-items:center;gap:0;padding:12px 20px}
+.lb{flex:1;padding:0 16px;border-left:1px solid #2E3137}
+.lb:first-child{border-left:0;padding-left:0}
+.lb .k{font-family:var(--mono);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#8A8D94}
+.lb .v{font-family:var(--mono);font-size:27px;font-weight:700;letter-spacing:-.8px;line-height:1.15}
+.lb .v s{font-size:12px;font-weight:400;color:#8A8D94;text-decoration:none;margin-left:4px}
+.go{margin-left:auto;background:var(--yellow);color:var(--ink);border:0;border-radius:9px;padding:15px 30px;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.6px;font-size:16px;cursor:pointer;white-space:nowrap}
+@media(max-width:900px){.big .grid2{grid-template-columns:1fr}.lb:nth-child(3){display:none}.go{padding:14px 20px;font-size:14px}}
+
+</style></head><body>
+<div class="note"><div class="wrap"><b>Un passo per volta, campi grandi (60 px) e una barra fissa in basso con i tre numeri che contano. Pensato per officina: si usa in piedi, con i guanti.</b><span>PASSI</span><i>anteprima layout · non e l'app</i></div></div>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="b">B</span>BFT MATRIX</div>
+  <div class="crumb">Calcolatrice · Passo 2 di 3</div>
+  <div class="sp"><span class="pill on">Sincronizzato</span><span class="pill">Offline pronto</span></div>
+</div></header>
+<div class="wrap">
+ <div class="steps">
+   <div class="st done"><span class="n">✓</span>Materiale<span class="bar"></span></div>
+   <div class="st now"><span class="n">2</span>Parametri<span class="bar"></span></div>
+   <div class="st"><span class="n">3</span>Risultati</div>
+ </div>
+ <div class="stage">
+   <h2>Utensile e passata</h2>
+   <p class="sub">Inserisci la geometria e il taglio. I numeri in basso si aggiornano mentre scrivi.</p>
+   <div class="recall">
+     <div>Materiale <b>C45 · 1.0503</b></div><div>Gruppo <b>ISO P</b></div>
+     <div>kc₁.₁ <b>1700</b></div><div>Consigliato Vc <b>120–250</b></div>
+   </div>
+   <div class="card big"><div class="bd">
+     <div class="grid2">
+       <div><label>Ø fresa <span class="u">mm</span></label><input value="12"></div>
+       <div><label>Numero di denti z</label><input value="4"></div>
+       <div><label>Profondità assiale aₚ <span class="u">mm</span></label><input value="3"></div>
+       <div><label>Profondità radiale aₑ <span class="u">mm</span></label><input value="6"></div>
+       <div><label>Velocità di taglio Vc <span class="u">m/min</span></label><input value="180"></div>
+       <div><label>Avanzamento al dente fz <span class="u">mm</span></label><input value="0,08"></div>
+     </div>
+     <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
+       <span class="adv">✓ Vc in gamma per ISO P</span><span class="adv">✓ fz in gamma</span>
+     </div>
+   </div></div>
+ </div>
+</div>
+<div class="livebar"><div class="wrap">
+  <div class="lb"><div class="k">Giri</div><div class="v">4775<s>rpm</s></div></div>
+  <div class="lb"><div class="k">Avanzamento</div><div class="v">1528<s>mm/min</s></div></div>
+  <div class="lb"><div class="k">Tempo / pezzo</div><div class="v">0:25<s>min</s></div></div>
+  <button class="go">Vai ai risultati ›</button>
+</div></div></body></html>

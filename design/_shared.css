@@ -1,0 +1,61 @@
+/* === Linea comune e-PANTHER / BFT MATRIX ===================================
+   Colori presi dai token reali dell'app (tema chiaro) e dal theme-color di
+   e-panther.bftburzoni.com: inchiostro #17181A, fondo #FAFAFB. Identici. */
+:root{
+  --ink:#17181A; --ground:#FAFAFB; --panel:#FFFFFF; --panel-2:#F4F4F6;
+  --line:#E4E4E7; --line-2:#D4D6DB;
+  --yellow:#F4C400; --yellow-dim:#E3B400; --yellow-ink:#8F7400; --sel:#FCF3C9;
+  --text:#17181A; --muted:#6B6E76; --muted-2:#9A9DA6;
+  --ok-fg:#0f6b3a; --ok-bg:#E3F2EA; --ok-bd:#9fd6b4;
+  --no-fg:#9a2d20; --no-bg:#FBE9E6; --no-bd:#e3b1a9;
+  --warn-fg:#8a6d1b; --warn-bg:#FBF3D9; --warn-bd:#e0c98c;
+  --sh:0 1px 2px rgba(20,20,20,.05); --sh-md:0 4px 14px rgba(20,20,20,.07);
+  --display:'Roboto Condensed','Arial Narrow',sans-serif;
+  --sans:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Roboto Mono',ui-monospace,Consolas,monospace;
+  --r:10px; --rs:6px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+/* intestazione di spiegazione dell'anteprima (non fa parte del design) */
+.note{background:var(--ink);color:#fff;padding:18px 0}
+.note .wrap{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.note b{font-family:var(--display);text-transform:uppercase;letter-spacing:.6px;font-size:19px}
+.note span{color:#B9BBC0;font-size:13px;max-width:760px}
+.note i{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:11px;color:#8A8D94;white-space:nowrap}
+/* barra applicazione */
+.top{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;gap:14px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.7px;font-size:20px}
+.brand .b{width:30px;height:30px;border-radius:7px;background:var(--yellow);color:var(--ink);display:grid;place-items:center;font-size:19px;font-weight:800}
+.crumb{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.6px;font-size:14px;color:var(--yellow-ink);padding-left:14px;border-left:1px solid var(--line)}
+.top .sp{margin-left:auto;display:flex;gap:8px;align-items:center;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.pill{border:1px solid var(--line-2);border-radius:20px;padding:4px 10px}
+.pill.on{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-fg)}
+/* primitive comuni */
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--yellow-ink);margin:0 0 6px}
+h2.sec{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-size:22px;margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.card>.hd{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.card>.hd h3{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.5px;font-size:15px;margin:0}
+.card>.hd .tag{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.card>.bd{padding:16px}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
+label .u{color:var(--muted-2);font-weight:400}
+input,select{width:100%;font-family:var(--mono);font-size:15px;padding:10px 11px;border:1px solid var(--line-2);border-radius:var(--rs);background:var(--panel-2);color:var(--text)}
+input:focus,select:focus{outline:2px solid var(--yellow);outline-offset:-1px;background:var(--panel)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chips button{font-family:var(--mono);font-size:12px;border:1px solid var(--line-2);background:var(--panel);border-radius:20px;padding:6px 12px;cursor:pointer;color:var(--text)}
+.chips button.on{background:var(--sel);border-color:var(--yellow-dim);color:var(--yellow-ink);font-weight:700}
+.adv{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:20px;border:1px solid var(--ok-bd);background:var(--ok-bg);color:var(--ok-fg)}
+.adv.w{border-color:var(--warn-bd);background:var(--warn-bg);color:var(--warn-fg)}
+@media (prefers-color-scheme:dark){
+ :root{--ground:#0F1115;--panel:#15181D;--panel-2:#1B1F26;--line:#2A2F38;--line-2:#3A4150;
+  --text:#E8E9EC;--muted:#9CA1AB;--muted-2:#6B7180;--yellow-ink:#F2CE45;--sel:#3A3413;
+  --ok-fg:#7EE0A6;--ok-bg:#16301F;--ok-bd:#2F6B47;--no-fg:#F0A99C;--no-bg:#311A16;--no-bd:#7A3A31;
+  --warn-fg:#F2CE45;--warn-bg:#2A2613;--warn-bd:#6b5a1b;}
+ .top{background:var(--panel)}
+}
