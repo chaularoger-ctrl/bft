@@ -35,6 +35,16 @@
   --rev-fg:#8a6d1b; --rev-bd:#e0c98c; --rev-bg:#FBF3D9;
   --link:#0B63CE;
   --shadow:0 1px 2px rgba(20,20,20,.05); --shadow-md:0 4px 14px rgba(20,20,20,.07); --shadow-lg:0 8px 26px rgba(20,20,20,.08);
+  /* --- Linea e-PANTHER (valori letti dal suo :root) ------------------------- */
+  --hair:#EFEFF2;            /* bordo dei contenitori: piu tenue di --line */
+  --ink:#17181A; --ink-2:#22242A; --on-ink:#9A9DA4; --nero-testata:#020202;
+  --chip-ok-fg:#065F46; --chip-ok-bg:#ECFDF5; --chip-ok-bd:#A7F3D0;
+  --chip-wa-fg:#92400E; --chip-wa-bg:#FFFBEB; --chip-wa-bd:#FDE68A;
+  --chip-in-fg:#1E40AF; --chip-in-bg:#EFF6FF; --chip-in-bd:#BFDBFE;
+  --r-card:14px; --r-sm:8px; --r-xs:5px;
+  --sh-1:0 1px 2px #17181a0a, 0 10px 24px -14px #17181a33;
+  --sh-2:0 2px 4px #17181a0d, 0 24px 44px -20px #17181a57;
+  --ease:cubic-bezier(.2,.7,.3,1);
   --display:'Roboto Condensed','Arial Narrow',sans-serif;
   --sans:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;
   --mono:'Roboto Mono',ui-monospace,'Consolas','Courier New',monospace;
@@ -44,6 +54,10 @@ html[data-theme="dark"]{
   color-scheme:dark;
   --bg:#0F1115; --surface:#15181D; --panel:#15181D; --panel-2:#1B1F26; --card:#1B1F26; --line:#2A2F38; --line-2:#3A4150; --steel:#2A2F38;
   --yellow:#F4C400; --yellow-dim:#B89400; --yellow-text:#F2CE45; --sel:#3A3413; --row-hover:#23262E; --soft:#2A2613;
+  --hair:#23272F; --ink:#1B1F26; --ink-2:#22242A; --on-ink:#9BA0AA; --nero-testata:#000000;
+  --chip-ok-fg:#7EE0A6; --chip-ok-bg:#122A1C; --chip-ok-bd:#2F6B47;
+  --chip-wa-fg:#F2CE45; --chip-wa-bg:#2A2613; --chip-wa-bd:#6B5A1B;
+  --chip-in-fg:#9DC0FF; --chip-in-bg:#141D2E; --chip-in-bd:#2E4A77;
   --text:#E8E9EC; --muted:#9CA1AB; --muted-2:#6B7180;
   --green:#34B36B; --red:#E06A58; --warn:#E0A33A;
   --ok-fg:#7EE0A6; --ok-bd:#2F6B47; --ok-bg:#16301F;
@@ -55,26 +69,38 @@ html[data-theme="dark"]{
 *{box-sizing:border-box}
 html{color-scheme:light}
 html,body{margin:0;padding:0}
-body{background:var(--bg); color:var(--text); font-family:var(--sans); font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%}
+body{background:var(--bg); color:var(--text); font-family:var(--sans); font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%}
 button{font-family:inherit; cursor:pointer}
 ::selection{background:var(--yellow); color:#000}
 .wrap{max-width:1120px; margin:0 auto; padding:0 20px}
 
+/* ---------- Primitive della linea e-PANTHER ---------- */
+.side-h{font-family:var(--display); font-size:13px; font-weight:600; text-transform:uppercase;
+  letter-spacing:.14em; color:var(--muted); margin:0 0 9px}
+.chip{display:inline-block; border:1px solid; border-radius:20px; padding:6px 13px; font-size:13px; font-weight:600}
+.chip.ok{color:var(--chip-ok-fg); background:var(--chip-ok-bg); border-color:var(--chip-ok-bd)}
+.chip.warn{color:var(--chip-wa-fg); background:var(--chip-wa-bg); border-color:var(--chip-wa-bd)}
+.chip.info{color:var(--chip-in-fg); background:var(--chip-in-bg); border-color:var(--chip-in-bd)}
+.avviso{border:1px solid var(--chip-wa-bd); border-left:3px solid var(--warn); background:var(--chip-wa-bg);
+  border-radius:var(--r-sm); padding:12px 15px; font-size:13.5px; line-height:1.5; margin:0 0 18px}
+.avviso b{font-weight:700}
+.fonte{font-size:12px; color:var(--muted); margin:18px 0 0}
+
 /* ---------- HEADER ---------- */
-.masthead{position:sticky; top:0; z-index:50; background:var(--card); border-bottom:3px solid var(--yellow); box-shadow:0 1px 0 var(--line)}
+.masthead{position:sticky; top:0; z-index:50; background:var(--nero-testata); border-bottom:3px solid var(--yellow); box-shadow:0 1px 0 rgba(0,0,0,.4)}
 .masthead .bar{max-width:1120px; margin:0 auto; padding:0 20px; height:60px; display:flex; align-items:center; gap:14px}
 .logo{display:flex; align-items:center; gap:10px; flex-shrink:0; background:transparent; border:0; padding:0}
 .logo .mark{width:auto; height:30px; border-radius:0; overflow:hidden; display:block; flex-shrink:0; line-height:0}
-.logo .mark img{display:block; height:30px; width:auto; object-fit:contain; filter:invert(1); mix-blend-mode:multiply}
+.logo .mark img{display:block; height:30px; width:auto; object-fit:contain; filter:none; mix-blend-mode:screen}
 html[data-theme="dark"] .logo .mark img{filter:none; mix-blend-mode:screen}
 .logo .wm{font-family:var(--display); font-size:21px; letter-spacing:.4px; line-height:1}
-.logo .wm b{font-weight:700; color:var(--text)} .logo .wm span{font-weight:400; color:var(--muted)}
-.crumb{font-family:var(--display); font-weight:600; font-size:15px; color:var(--yellow-text); letter-spacing:.7px; text-transform:uppercase; padding-left:14px; border-left:1px solid var(--line); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.logo .wm b{font-weight:700; color:#fff} .logo .wm span{font-weight:400; color:var(--on-ink)}
+.crumb{font-family:var(--display); font-weight:600; font-size:15px; color:var(--yellow); letter-spacing:.7px; text-transform:uppercase; padding-left:14px; border-left:1px solid rgba(255,255,255,.18); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .crumb .sep{color:var(--muted-2); margin:0 7px; font-weight:400}
 .crumb .dim{color:var(--muted)}
-.hstatus{margin-left:auto; display:flex; align-items:center; gap:14px; font-family:var(--mono); font-size:11px; color:var(--muted); flex-shrink:0}
+.hstatus{margin-left:auto; display:flex; align-items:center; gap:14px; font-family:var(--mono); font-size:11px; color:var(--on-ink); flex-shrink:0}
 .hstatus .dot{width:7px; height:7px; border-radius:50%; background:var(--green); display:inline-block; margin-right:5px}
-.hstatus b{color:var(--text); font-weight:700}
+.hstatus b{color:#fff; font-weight:700}
 .iconbtn{flex-shrink:0; width:38px; height:38px; display:grid; place-items:center; background:var(--card); border:1px solid var(--line); border-radius:8px; color:var(--text); font-size:17px; line-height:1; padding:0; transition:border-color .15s, background .15s}
 .iconbtn:hover{border-color:var(--yellow); background:var(--panel-2)}
 .iconbtn svg{width:19px; height:19px}
@@ -109,6 +135,8 @@ main{padding:24px 0 40px}
 .hubhero .hh-art{height:130px; width:auto; flex-shrink:0; object-fit:contain; filter:invert(1); mix-blend-mode:multiply}
 html[data-theme="dark"] .hubhero .hh-art{filter:none; mix-blend-mode:screen}
 @media (max-width:560px){.hubhero .hh-art{height:92px}}
+/* Sotto 560px iOS zooma sui campi con font < 16px: lo evitiamo. */
+@media (max-width:560px){.f input,.f select,input,select,textarea{font-size:16px}}
 @media (max-width:380px){.hubhero .hh-art{display:none}}
 .hubintro h1{font-family:var(--display); font-weight:700; text-transform:uppercase; letter-spacing:.4px; font-size:30px; margin:0; color:var(--text); line-height:1}
 .hubintro p{margin:7px 0 0; font-size:13px; color:var(--muted)}
@@ -276,7 +304,7 @@ textarea:focus{outline:none;border-color:var(--yellow);background:var(--card);bo
 .arec .arh .who{font-family:var(--mono);font-size:11px;color:var(--muted)}
 
 /* ---------- CARDS ---------- */
-.card{background:var(--panel); border:1px solid var(--line); border-radius:var(--r); margin-bottom:16px; overflow:hidden}
+.card{background:var(--panel); border:1px solid var(--hair); border-radius:var(--r-card); box-shadow:var(--sh-1); margin-bottom:16px; overflow:hidden}
 .card>.ch{display:flex; justify-content:space-between; align-items:center; padding:11px 15px; background:var(--panel-2); border-bottom:1px solid var(--line)}
 .card>.ch>span:first-child{font-family:var(--display); font-weight:600; text-transform:uppercase; letter-spacing:.5px; font-size:14.5px; color:var(--text)}
 .card>.ch>span:first-child::before{content:""; display:inline-block; width:8px; height:8px; background:var(--yellow); border-radius:2px; margin-right:9px; vertical-align:1px}
@@ -286,7 +314,7 @@ textarea:focus{outline:none;border-color:var(--yellow);background:var(--card);bo
 /* ---------- INPUTS ---------- */
 .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:12px 14px}
 .f{display:flex; flex-direction:column; gap:5px; justify-content:flex-end}
-.f label{font-size:10.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:600; line-height:1.25}
+.f label{font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:600; line-height:1.3}
 .f label .u{color:var(--muted-2); font-weight:400; text-transform:none; letter-spacing:0}
 .f input,.f select{font-family:var(--mono); font-size:15px; padding:9px 10px; border:1px solid var(--line-2); background:var(--panel-2); color:var(--text); width:100%; border-radius:var(--rs); -webkit-appearance:none; appearance:none}
 .f input:focus,.f select:focus{outline:none; border-color:var(--yellow); background:var(--card); box-shadow:0 0 0 3px var(--sel)}
