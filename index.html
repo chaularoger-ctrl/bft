@@ -86,6 +86,35 @@ button{font-family:inherit; cursor:pointer}
 .avviso b{font-weight:700}
 .fonte{font-size:12px; color:var(--muted); margin:18px 0 0}
 
+/* ---------- Barra viva: le cifre chiave sempre a schermo ----------
+   In e-PANTHER le cifre di taglio stanno su un blocco inchiostro, in giallo
+   monospaziato, con la formula sotto. Qui quel blocco diventa fisso in basso,
+   cosi' il numero non esce mai dallo schermo mentre si modifica un campo. */
+.livebar{position:fixed; left:0; right:0; bottom:0; z-index:45; background:var(--ink);
+  border-top:3px solid var(--yellow); box-shadow:0 -8px 28px rgba(0,0,0,.28)}
+html[data-theme="dark"] .livebar{background:var(--ink-2)}
+.livebar[hidden]{display:none}
+.livebar .lb-in{max-width:1120px; margin:0 auto; padding:11px 20px 12px; display:flex; align-items:flex-end; gap:0}
+.lb{flex:1; min-width:0; padding:0 18px; border-left:1px solid rgba(255,255,255,.12)}
+.lb:first-child{border-left:0; padding-left:0}
+.lb .k{font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--on-ink)}
+.lb .v{font-family:var(--mono); font-size:30px; font-weight:700; line-height:1.14; color:var(--yellow); letter-spacing:-.5px}
+.lb .v small{font-family:var(--sans); font-size:12px; font-weight:400; color:#fff; margin-left:4px}
+.lb .f{font-family:var(--mono); font-size:10px; color:var(--on-ink); margin-top:2px}
+.lb.sec .v{color:#fff; font-size:22px}
+.livebar .lb-st{max-width:1120px; margin:0 auto; padding:0 20px 11px; font-size:12px; color:var(--on-ink)}
+.livebar .lb-st b{color:#fff; font-family:var(--mono); font-weight:700}
+/* Il contenuto non deve finire sotto la barra, e toast e banner aggiornamenti
+   (anch'essi fissi in basso) vanno spinti sopra di essa. */
+body.has-livebar{padding-bottom:124px}
+body.has-livebar .toast{bottom:150px}
+body.has-livebar .updbar{bottom:146px}
+@media(max-width:760px){.livebar .lb-in{padding:9px 16px 10px}.lb{padding:0 12px}.lb .v{font-size:25px}
+  .livebar .lb-st{padding:0 16px 9px}body.has-livebar{padding-bottom:116px}}
+@media(max-width:560px){.lb.sec{display:none}.lb .v{font-size:23px}.livebar .lb-st{display:none}
+  body.has-livebar{padding-bottom:92px}body.has-livebar .toast{bottom:118px}body.has-livebar .updbar{bottom:114px}}
+@media print{.livebar{display:none!important}body.has-livebar{padding-bottom:0}}
+
 /* ---------- HEADER ---------- */
 .masthead{position:sticky; top:0; z-index:50; background:var(--nero-testata); border-bottom:3px solid var(--yellow); box-shadow:0 1px 0 rgba(0,0,0,.4)}
 .masthead .bar{max-width:1120px; margin:0 auto; padding:0 20px; height:60px; display:flex; align-items:center; gap:14px}
@@ -1152,7 +1181,7 @@ function $(s,r){return (r||document).querySelector(s);}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
 function el(t,a,h){var e=document.createElement(t); if(a)for(var k in a)e.setAttribute(k,a[k]); if(h!=null)e.innerHTML=h; return e;}
 function num(v){v=parseFloat(v); return isFinite(v)?v:0;}
-function fmt(x,d){ if(!isFinite(x))return '—'; if(d==null){var a=Math.abs(x); d=a>=1000?0:a>=100?1:a>=10?2:a>=1?3:4;} return x.toFixed(d); }
+function fmt(x,d){ if(x==null||!isFinite(x))return '—';   /* isFinite(null) e true: senza x==null, null arrivava a .toFixed */ if(d==null){var a=Math.abs(x); d=a>=1000?0:a>=100?1:a>=10?2:a>=1?3:4;} return x.toFixed(d); }
 function itc(x){return (''+x).replace('.',',');}
 function fmtTime(min){ if(min==null||!isFinite(min)||min<0)return '—';
   var s=Math.round(min*60), h=Math.floor(s/3600); s-=h*3600; var m=Math.floor(s/60); s-=m*60;
@@ -1180,6 +1209,9 @@ function heroVideo(on){var v=$('#hvMedia'); if(!v)return;
   try{ if(on&&!rm){var pr=v.play(); if(pr&&pr.catch)pr.catch(function(){});} else if(!v.paused)v.pause(); }catch(e){}}
 function render(){
   heroVideo(V.view==='home');
+  /* render() esce in tre punti (home, archivio, resto): la barra va governata
+     qui in cima, o resterebbe appesa sopra le altre viste. */
+  renderLiveBar();
   $$('.view').forEach(function(s){s.classList.toggle('on',s.id==='view-'+V.view);});
   var sn=$('#subnav');
   if(V.view==='home'){sn.classList.add('hidden'); buildCrumb(); persistNav(); window.scrollTo(0,0); return;}
@@ -2108,6 +2140,30 @@ function buildPwInputs(){
 function setToolType(tp){ if(tp!=='mdi'&&tp!=='insert')return; if(cut.toolType===tp)return; cut.toolType=tp; buildPwInputs(); recompute(null); persistCut(); }
 function onCutInput(key){var data=cut[cut.mode]; data[key]=num($('#c_'+key).value);
   if(key==='vc')cut.lastSpeed='vc'; if(key==='n')cut.lastSpeed='n'; if(key==='fz')cut.lastFeed='fz'; if(key==='vf')cut.lastFeed='vf'; recompute(key);}
+/* Formule mostrate sotto ogni cifra: e-PANTHER le stampa, ed e' quello che
+   rende un numero credibile in officina. Una per modalita'. */
+var LB_F={mill:{n:'Vc·1000/(π·Dc)',vf:'n·z·fz',q:'aₚ·aₑ·vf/1000'},
+          turn:{n:'Vc·1000/(π·Dc)',vf:'n·fn',q:'Vc·aₚ·fn'},
+          drill:{n:'Vc·1000/(π·Dc)',vf:'n·fn',q:'(π/4)·Dc²·vf/1000'},
+          tap:{n:'Vc·1000/(π·Dc)',vf:'n·p',q:'L·n°passate/vf'}};
+function lbCell(k,v,u,f,sec){return '<div class="lb'+(sec?' sec':'')+'"><div class="k">'+k+'</div>'+
+  '<div class="v">'+v+(u?'<small>'+u+'</small>':'')+'</div><div class="f">'+f+'</div></div>';}
+function renderLiveBar(){
+  var bar=$('#liveBar'); if(!bar)return;
+  var o=CUTLAST, on=!!(o&&V.view==='calc');
+  document.body.classList.toggle('has-livebar',on);
+  bar.hidden=!on; if(!on)return;
+  var F=LB_F[o.mode]||LB_F.mill;
+  /* In filettatura il truciolo non ha senso: al suo posto il tempo pezzo. */
+  var terzo=(o.mode==='tap')
+    ? lbCell('Tc · tempo pezzo',itc(fmt(o.Tc,3)),'min',F.q,true)
+    : lbCell('Q · truciolo',itc(fmt(o.Q,2)),'cm³/min',F.q,true);
+  $('#liveNums').innerHTML=
+    lbCell('n · giri',fmt(o.n,o.n>=1000?0:1),'giri/min',F.n)+
+    lbCell('vf · avanzamento',fmt(o.vf,0),'mm/min',F.vf)+terzo;
+  var st=$('#liveSt'); if(st)st.innerHTML='Valori di partenza, non una ricetta · <b>Pc '+
+    itc(fmt(o.Pc,2))+' kW · Mc '+itc(fmt(o.Mc,2))+' Nm · Tc '+itc(fmt(o.Tc,3))+' min</b>';
+}
 function cell(k,v,u,cls){return '<div class="rcell '+(cls||'')+'"><div class="k">'+k+'</div><div class="v">'+v+(u?' <small>'+u+'</small>':'')+'</div></div>';}
 /* Rugosita teorica: costante e formula erano ripetute in 5 punti. */
 var RA_K=31.2;
@@ -2121,7 +2177,7 @@ function recompute(edited){
     if($('#ecogrid'))$('#ecogrid').innerHTML=''; if($('#powAdvice'))$('#powAdvice').innerHTML=''; if($('#ecoAdvice'))$('#ecoAdvice').innerHTML='';
     if($('#chartCard'))$('#chartCard').hidden=true; cancelCharts();
     if($('#roStatus'))$('#roStatus').textContent='IN ATTESA';
-    CUTLAST=null;updateGuide();persistCut();return;}
+    CUTLAST=null;updateGuide();renderLiveBar();persistCut();return;}
   if($('#roStatus'))$('#roStatus').textContent='LIVE';
   var Dc=d.Dc,vc=d.vc,n=d.n;
   if(cut.lastSpeed==='vc'){n=Dc>0?vc*1000/(PI*Dc):0; d.n=n;} else {vc=PI*Dc*n/1000; d.vc=vc;}
@@ -2200,6 +2256,7 @@ function recompute(edited){
   renderChartsD(m,d,n,vc,(m==='mill'?fz:(m==='tap'?0:fn)),(m==='mill'?hm:(m==='turn'?d.fn:(m==='drill'?fz:0))));
   CUTLAST={mode:m,Dc:Dc,vc:vc,n:n,vf:vf,Q:(Q||0),feedVal:(m==='mill'?fz:(m==='tap'?d.P:fn)),feedLbl:(m==='mill'?'fz':(m==='tap'?'p':'fn')),Pc:Pc,Pmot:Pmot,Mc:Mc,Tc:Tc,Ff:Ff,path:pathShown,pathPiece:pathPiece,pathTot:pathTot,ppe:ppe,cMach:cMach,cTool:cTool,cStop:cStop,cost:costPP,costPP:costPP,costLot:costLot,batch:batch,machP:machP,powOver:powOver,etype:etype,zEco:zEco,edgesLot:edgesLot,insLot:insLot,toolsLot:toolsLot,ap:(d.ap!=null&&d.ap!==''?+d.ap:null),ae:(d.ae!=null&&d.ae!==''?+d.ae:null)};
   updateGuide();
+  renderLiveBar();
   persistCut();
 }
 
@@ -3300,6 +3357,10 @@ buildTolLetters(); renderTol(); buildThreadFamilies(); fillDrawFam(); fillDrawSi
 go('home');
 })();
 </script>
+<div class="livebar no-print" id="liveBar" hidden aria-live="polite">
+  <div class="lb-in" id="liveNums"></div>
+  <div class="lb-st" id="liveSt"></div>
+</div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="updateBanner" class="updbar no-print" role="alert" hidden>
   <span class="ub-tx">È disponibile una <b>nuova versione</b>.</span>
