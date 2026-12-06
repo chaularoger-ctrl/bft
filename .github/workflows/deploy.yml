@@ -3,8 +3,11 @@ name: Deploy PWA to GitHub Pages
 on:
   push:
     branches:
+      # Solo main pubblica. I branch di sviluppo NON devono finire online: sono
+      # divergenti da main (p.es. senza il ponte catalogo della PR #12), quindi
+      # un loro deploy sostituirebbe il sito con una versione piu' vecchia.
+      # Per vedere un'anteprima si usa "Run workflow" a mano da Actions.
       - main
-      - claude/cross-platform-downloadable-app-v0xjsc
   workflow_dispatch:
 
 permissions:
