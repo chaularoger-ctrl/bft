@@ -110,6 +110,18 @@ button{font-family:inherit; cursor:pointer}
 .cs-big .f input,.cs-big .f select{min-height:56px; font-size:18px; padding:12px 13px}
 .cs-big .f label{min-height:30px; display:flex; align-items:flex-start; gap:5px; flex-wrap:wrap}
 /* Avanti e indietro */
+/* Quanto spingere dentro l'intervallo consigliato del gruppo ISO. */
+.spintaw{margin:16px 0 0}
+.spinta{display:flex; width:fit-content; max-width:100%; border:1px solid var(--line);
+  border-radius:var(--r-sm); overflow:hidden; background:var(--card)}
+.spinta button{font-family:var(--display); font-size:15px; font-weight:600; text-transform:uppercase;
+  letter-spacing:.06em; padding:11px 22px; min-height:48px; border:0; border-right:1px solid var(--line);
+  background:transparent; color:var(--muted); cursor:pointer}
+.spinta button:last-child{border-right:0}
+.spinta button.on{background:var(--yellow); color:#1a1500; font-weight:700}
+.spinta button:focus-visible{outline:2px solid var(--yellow-text); outline-offset:-2px}
+.spintaw .d{font-size:12.5px; color:var(--muted); margin-top:8px}
+@media(max-width:560px){.spinta{width:100%}.spinta button{flex:1; padding:11px 6px; font-size:13.5px}}
 .csnav{display:flex; gap:10px; align-items:center; margin:18px 0 0}
 .csnav button{font-family:var(--display); font-weight:700; text-transform:uppercase; letter-spacing:.5px;
   font-size:15px; padding:14px 26px; border-radius:var(--r-sm); border:1px solid var(--line-2);
@@ -860,6 +872,15 @@ footer b{color:var(--text)}
     <div class="cb"><div class="grid" id="inGrid"></div></div>
   </div>
   <div class="lockmsg" id="secInLock">🔒&nbsp;<b>Scegli prima il materiale</b> (passo 1): poi qui inserisci Ø e Vc.</div>
+  <div class="spintaw" id="spintaWrap" hidden>
+    <div class="side-h">Quanto spingere, dentro l'intervallo</div>
+    <div class="spinta" id="spinta" role="group" aria-label="Quanto spingere">
+      <button type="button" data-t="0">Prudente</button>
+      <button type="button" data-t="0.5">Nominale</button>
+      <button type="button" data-t="1">Spinto</button>
+    </div>
+    <p class="d" id="spintaD"></p>
+  </div>
   <div class="csnav no-print" id="csNav"></div>
   <div class="readout" id="readout">
     <div class="rh"><span id="roMode">FRESATURA</span><span>OUTPUT&nbsp;·&nbsp;<b id="roStatus">LIVE</b></span></div>
@@ -2301,7 +2322,7 @@ function recompute(edited){
 var GUIDE_STEP=0;
 /* Un passo per volta. La mappa evita di marcare a mano 17 punti del markup. */
 var CS_MAP={secMat:1,matChips:1,matHint:1,toolTypeBar:1,
-  secIn:2,secInLock:2,csRecall:2,
+  secIn:2,secInLock:2,csRecall:2,spintaWrap:2,
   readout:3,moreDiv:3,pwCard:3,pwReadout:3,ecoCard:3,ecoReadout:3,kcNote:3,chartCard:3,
   jobCard:3,toolCard:3,cmpPanel:3,cmpOut:3,archCard:3,cutNote:3};
 var CSTEP=1;
@@ -2330,6 +2351,47 @@ function csRecall(){
   if(fr)h+=c(m==='mill'?'fz':'fn',itc(fmt(fr[0],2))+'–'+itc(fmt(fr[1],2)),m==='mill'?'mm/dente':'mm/giro','consigliato per il gruppo');
   $('#csRecallRows').innerHTML=h;
 }
+/* Il segmento muove Vc e l'avanzamento DENTRO l'intervallo consigliato del
+   gruppo ISO: estremo basso, meta', estremo alto. Non e' una modalita'
+   persistente: applica valori e basta, cosi' una correzione a mano non viene
+   ricombattuta. Il pulsante si accende se i valori correnti coincidono. */
+function spintaVals(t){
+  var g=GRP[cut.matGroup],m=cut.mode;
+  if(!g||!g[m]||!g[m].vc)return null;
+  var r=g[m].vc, fr=g[m].fz||g[m].fn, fk=(m==='mill')?'fz':'fn';
+  return {vc:Math.round(r[0]+(r[1]-r[0])*t), fk:fk,
+          f:fr?+(fr[0]+(fr[1]-fr[0])*t).toFixed(3):null};
+}
+function applySpinta(t){
+  var v=spintaVals(t); if(!v)return;
+  var m=cut.mode,d=cut[m];
+  d.vc=v.vc; var e=$('#c_vc'); if(e)e.value=v.vc;
+  if(v.f!=null){ d[v.fk]=v.f; var e2=$('#c_'+v.fk); if(e2)e2.value=v.f; }
+  /* Vc guida i giri, non il contrario. */
+  cut.lastSpeed='vc'; if(m==='mill')cut.lastFeed='fz';
+  recompute(null); persistCut();
+}
+function renderSpinta(){
+  var wrap=$('#spintaWrap'),box=$('#spinta'); if(!wrap||!box)return;
+  var m=cut.mode,g=GRP[cut.matGroup];
+  /* In filettatura l'avanzamento e' il passo del filetto: niente intervallo. */
+  var ok=!!(g&&g[m]&&g[m].vc&&CSTEP===2);
+  wrap.hidden=!ok; if(!ok)return;
+  var cur=cut[m]||{},fk=(m==='mill')?'fz':'fn',bs=box.querySelectorAll('button'),att=null;
+  for(var i=0;i<bs.length;i++){
+    var t=+bs[i].getAttribute('data-t'),v=spintaVals(t),on=false;
+    if(v)on=Math.abs(num(cur.vc)-v.vc)<0.5 && (v.f==null||Math.abs(num(cur[fk])-v.f)<0.0005);
+    bs[i].classList.toggle('on',on); if(on)att=v;
+  }
+  var d=$('#spintaD'); if(!d)return;
+  var v0=spintaVals(0),v1=spintaVals(1);
+  d.innerHTML=att
+    ? 'Vc <b>'+att.vc+'</b> m/min'+(att.f!=null?(' · '+fk+' <b>'+itc(''+att.f)+'</b> mm'):'')+' — dentro il consigliato per ISO '+esc(cut.matGroup)+'.'
+    : 'Valori a mano. Il consigliato per ISO '+esc(cut.matGroup)+' va da Vc '+v0.vc+' a '+v1.vc+' m/min.';
+}
+if($('#spinta'))$('#spinta').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-t]'); if(b)applySpinta(+b.getAttribute('data-t'));
+});
 function csNav(){
   var el=$('#csNav'); if(!el)return;
   var mx=csMax(),h='';
@@ -2343,7 +2405,7 @@ function csNav(){
 function setCStep(n){
   var mx=csMax(); if(n>mx)n=mx; if(n<1)n=1; CSTEP=n;
   for(var id in CS_MAP){ var e=$('#'+id); if(e)e.classList.toggle('cs-hide',CS_MAP[id]!==n); }
-  csRecall(); csNav(); updateGuide();
+  csRecall(); renderSpinta(); csNav(); updateGuide();
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-cs-go]');
@@ -2362,7 +2424,7 @@ function updateGuide(){
   }
   /* Scelto il materiale mentre si e' al passo 1, si avanza da soli: oltre no,
      i risultati li si apre quando si vuole (le cifre sono gia' nella barra). */
-  if(CSTEP===1&&cut.mat)setCStep(2); else {csNav(); csRecall();}
+  if(CSTEP===1&&cut.mat)setCStep(2); else {csNav(); csRecall(); renderSpinta();}
   if(step!==GUIDE_STEP){
     var tgt= step===1?secMat : (step===2?secIn : null);
     if(tgt){tgt.classList.add('flash'); (function(t){setTimeout(function(){t.classList.remove('flash');},1600);})(tgt);}
