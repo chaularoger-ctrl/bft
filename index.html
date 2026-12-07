@@ -154,6 +154,9 @@ html[data-theme="dark"] .livebar{background:var(--ink-2)}
 body.has-livebar{padding-bottom:124px}
 body.has-livebar .toast{bottom:150px}
 body.has-livebar .updbar{bottom:146px}
+/* L'avviso dell'arrivo dal catalogo e' creato dal ponte con stile inline:
+   la variabile lo solleva sopra la barra invece di farcelo finire sotto. */
+body.has-livebar{--avviso-bottom:150px}
 @media(max-width:760px){.livebar .lb-in{padding:9px 16px 10px}.lb{padding:0 12px}.lb .v{font-size:25px}
   .livebar .lb-st{padding:0 16px 9px}body.has-livebar{padding-bottom:116px}}
 @media(max-width:560px){.lb.sec{display:none}.lb .v{font-size:23px}.livebar .lb-st{display:none}
@@ -3647,7 +3650,7 @@ if('serviceWorker' in navigator){
   function avviso(codice) {
     var d = document.createElement('div');
     d.setAttribute('role', 'status');
-    d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9999;' +
+    d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:var(--avviso-bottom,18px);z-index:9999;' +
       'max-width:min(680px,92vw);padding:10px 16px;border-radius:10px;font:500 14px/1.45 system-ui,sans-serif;' +
       'background:#F4C400;color:#17181A;box-shadow:0 8px 30px rgba(0,0,0,.35)';
     d.textContent = 'Arrivi dal catalogo' + (codice ? ' — ' + codice : '') +
