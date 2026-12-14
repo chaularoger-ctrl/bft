@@ -1,6 +1,6 @@
 /* Service worker BFT MATRIX — funzionamento offline e installazione PWA.
  * Cambia CACHE_VERSION quando aggiorni l'app per forzare il refresh della cache. */
-const CACHE_VERSION = 'bft-calc-v55';
+const CACHE_VERSION = 'bft-calc-v56';
 // Cache media separata e NON versionata: il video pesante sopravvive agli update dell'app.
 const MEDIA_CACHE = 'bft-media-v1';
 // Quanto si aspetta la rete per l'HTML prima di servire la cache (ms).
@@ -27,7 +27,11 @@ const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (event) => {
   // Solo lo shell (leggero): l'install completa in fretta → readiness offline e banner update rapidi.
-  event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.addAll(APP_SHELL)));
+  event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.addAll(APP_SHELL).then(
+    // I dati del catalogo (366 KB) si mettono in cache a parte: se la rete li
+    // perde, l'app si installa lo stesso e ripiega sui range del gruppo ISO.
+    () => cache.add('./matrix-utensili.json').catch(() => null)
+  )));
 });
 
 // La pagina chiede l'attivazione immediata quando l'utente tocca "Aggiorna".

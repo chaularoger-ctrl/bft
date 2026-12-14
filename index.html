@@ -501,6 +501,13 @@ td.key{color:var(--text); font-weight:700}
 .g-chips button.on{border-color:var(--yellow);background:var(--sel);color:var(--yellow-text)}
 .g-hint{font-size:11.5px;color:var(--muted);margin:-6px 2px 13px;line-height:1.45}
 .g-hint b{color:var(--text)}
+/* I codici utensile trovati e le lavorazioni della tabella: pastiglie dentro
+   la riga di aiuto, non una lista che spinge giu' la calcolatrice. */
+.g-hint .ut-op{font-family:var(--mono);font-size:11px;font-weight:700;border:1px solid var(--line-2);background:var(--card);color:var(--text);padding:3px 8px;border-radius:14px;cursor:pointer;margin:2px 3px 2px 0}
+.g-hint .ut-op:hover{border-color:var(--yellow);background:var(--sel)}
+.g-hint .ut-op.on{border-color:var(--yellow);background:var(--sel);color:var(--yellow-text)}
+.g-hint .ut-op.sola{cursor:default;border-style:dashed}
+.g-hint .ut-lav{display:inline-block;margin-top:4px}
 .ttype{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-4px 2px 14px}
 .ttype[hidden]{display:none}
 .tt-lab{font-family:var(--sans);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
@@ -863,14 +870,22 @@ footer b{color:var(--text)}
   pezzo staffato saldamente e macchina in grado di reggerli. Parti dal valore basso e sali guardando il truciolo.</div>
   <div class="gstep" id="secMat">
     <span class="g-num">1</span>
-    <div class="g-lab"><b>Materiale</b><small>kc dal database</small></div>
+    <div class="g-lab"><b>Materiale</b><small>kc dal gruppo ISO 513</small></div>
     <input id="c_matSearch" class="g-sel" list="kcList" placeholder="Cerca: 1045, C45, St37, 1.0503, AlSi, GG25…" autocomplete="off" spellcheck="false">
     <datalist id="kcList"></datalist>
     <span class="g-iso" id="matIso" title="Gruppo ISO 513"></span>
     <button class="g-clear" id="matClear" type="button" title="Azzera materiale" hidden>×</button>
   </div>
   <div class="g-chips" id="matChips"></div>
-  <div class="g-hint" id="matHint">Cerca il <b>materiale</b> (sigla SAE/DIN/Werkstoff): imposto in automatico <b>kc</b> dal database aziendale e i <b>range consigliati</b> di Vc e avanzamento. Puoi sempre modificare a mano.</div>
+  <div class="g-hint" id="matHint">Cerca il <b>materiale</b> (sigla EN/AISI/Werkstoff/UNI): imposto in automatico <b>kc</b> e <b>mc</b> del suo gruppo ISO 513 e i <b>range consigliati</b> di Vc e avanzamento. Puoi sempre modificare a mano.</div>
+  <div class="gstep" id="secTool">
+    <span class="g-num">⌀</span>
+    <div class="g-lab"><b>Codice utensile</b><small>facoltativo, dal catalogo</small></div>
+    <input id="c_toolSearch" class="g-sel" placeholder="Es. T105 PC 015.07, TMDG 4PDS 060…" autocomplete="off" spellcheck="false">
+    <span class="g-iso" id="toolIso" title="Qualità inserto"></span>
+    <button class="g-clear" id="toolClear" type="button" title="Togli l'utensile" hidden>×</button>
+  </div>
+  <div class="g-hint" id="toolHint"></div>
   <div class="ttype" id="toolTypeBar" hidden>
     <span class="tt-lab">Tipo utensile</span>
     <div class="tt-seg" role="tablist">
@@ -1329,7 +1344,7 @@ var MODE_TITLE={mill:'Fresatura',turn:'Tornitura',drill:'Foratura',tap:'Filettat
 var MODE_TAG={mill:'Dc / z / Vc / fz',turn:'Dc / Vc / fn',drill:'Dc / Vc / fn',tap:'filetto · p / Vc'};
 var MODE_DESC={mill:'Vc, n, avanzamenti, MRR, spessore truciolo e Ra teorica',turn:'Vc, n, avanzamento, MRR e Ra teorica',
   drill:'Vc, n, penetrazione e MRR · punta a 2 taglienti',tap:'maschiatura · avanzamento bloccato al passo (Vf = p·n)'};
-var cut={mode:'mill',mat:'',matGroup:'',kc11:0,mc:0,toolType:'insert',
+var cut={mode:'mill',mat:'',matGroup:'',kc11:0,mc:0,toolType:'insert',epTool:null,epLav:null,epGrado:null,
   mill:{Dc:0,z:0,vc:0,n:0,fz:0,vf:0,ap:0,ae:0,kr:0,re:0},
   turn:{Dc:0,vc:0,n:0,fn:0,ap:0,re:0},
   drill:{Dc:0,vc:0,n:0,fn:0,z:0,hole:'Passante'},
@@ -1345,6 +1360,26 @@ function toolLabel(){var t=cut.toolId||{};
   return [t.maker,t.body,(t.ins?'/ '+t.ins:''),(t.grade?'· '+t.grade:'')].filter(Boolean).join(' ').trim();}
 var CUTLAST=null;
 var PH={kr:'90',re:'0.8',eta:'0.8',np:'1'};
+/* ====================== DATI DAL CATALOGO e-PANTHER ======================
+   Generati da esporta-matrix.py nella pipeline di e-PANTHER. Stanno QUI
+   dentro, inlineati, e non si scaricano: scegliere il materiale e' il cuore
+   della calcolatrice e non puo' dipendere da un fetch andato storto.
+   I 41 gruppi ISO 513 portano ognuno il SUO kc1.1 e il SUO mc. Prima c'era un
+   mc per lettera, e con un valore solo per la K si sbagliava il kc fra ghisa
+   ferritica (K15, mc 0,20) e perlitica (K16, mc 0,28).
+   N29 (duroplastici, GFRP, CFRP, PEEK, PTFE...) e N30 (gomma dura) hanno kc e
+   mc nulli: Kienzle non vale sui non metallici. Restano in elenco lo stesso,
+   con i loro range di Vc; a mancare e' solo la potenza, e l'app lo dice. */
+var EPB={"v":1,"generato":"2026-12-14","gruppi":[{"g":"P1","iso":"P","fam":"Acciaio non legato, acciaio fuso, acciaio da lavorazione","cond":"< 0,25 %C ricotto","kc":1350.0,"mc":0.21,"dur":125.0,"durU":"HB","rm":420.0},{"g":"P2","iso":"P","fam":"Acciaio non legato, acciaio fuso, acciaio da lavorazione","cond":">= 0,25 %C ricotto","kc":1500.0,"mc":0.22,"dur":190.0,"durU":"HB","rm":650.0},{"g":"P3","iso":"P","fam":"Acciaio non legato, acciaio fuso, acciaio da lavorazione","cond":"< 0,55 %C bonificato","kc":1675.0,"mc":0.24,"dur":250.0,"durU":"HB","rm":850.0},{"g":"P4","iso":"P","fam":"Acciaio non legato, acciaio fuso, acciaio da lavorazione","cond":">= 0,55 %C ricotto","kc":1700.0,"mc":0.24,"dur":220.0,"durU":"HB","rm":750.0},{"g":"P5","iso":"P","fam":"Acciaio non legato, acciaio fuso, acciaio da lavorazione","cond":"bonificato","kc":1900.0,"mc":0.24,"dur":300.0,"durU":"HB","rm":1000.0},{"g":"P6","iso":"P","fam":"Acciaio bassolegato e acciaio fuso (meno del 5% di leganti)","cond":"ricotto","kc":1775.0,"mc":0.24,"dur":200.0,"durU":"HB","rm":600.0},{"g":"P7","iso":"P","fam":"Acciaio bassolegato e acciaio fuso (meno del 5% di leganti)","cond":"ricotto","kc":1675.0,"mc":0.24,"dur":275.0,"durU":"HB","rm":930.0},{"g":"P8","iso":"P","fam":"Acciaio bassolegato e acciaio fuso (meno del 5% di leganti)","cond":"bonificato","kc":1725.0,"mc":0.24,"dur":300.0,"durU":"HB","rm":1000.0},{"g":"P9","iso":"P","fam":"Acciaio bassolegato e acciaio fuso (meno del 5% di leganti)","cond":"bonificato","kc":1800.0,"mc":0.24,"dur":350.0,"durU":"HB","rm":1200.0},{"g":"P10","iso":"P","fam":"Acciaio altolegato, acciaio fuso e acciaio da utensili","cond":"ricotto","kc":2450.0,"mc":0.23,"dur":200.0,"durU":"HB","rm":680.0},{"g":"P11","iso":"P","fam":"Acciaio altolegato, acciaio fuso e acciaio da utensili","cond":"bonificato","kc":2500.0,"mc":0.23,"dur":325.0,"durU":"HB","rm":1100.0},{"g":"M12","iso":"M","fam":"Acciaio inossidabile e acciaio fuso","cond":"ferritico / martensitico","kc":1875.0,"mc":0.21,"dur":200.0,"durU":"HB","rm":680.0},{"g":"M13","iso":"M","fam":"Acciaio inossidabile e acciaio fuso","cond":"martensitico","kc":1875.0,"mc":0.21,"dur":240.0,"durU":"HB","rm":820.0},{"g":"M14","iso":"M","fam":"Acciaio inossidabile e acciaio fuso","cond":"austenitico","kc":2150.0,"mc":0.2,"dur":180.0,"durU":"HB","rm":600.0},{"g":"K15","iso":"K","fam":"Ghisa grigia (GG)","cond":"ferritico / perlitico","kc":1150.0,"mc":0.2,"dur":180.0,"durU":"HB","rm":null},{"g":"K16","iso":"K","fam":"Ghisa grigia (GG)","cond":"perlitico","kc":1350.0,"mc":0.28,"dur":260.0,"durU":"HB","rm":null},{"g":"K17","iso":"K","fam":"Ghisa sferoidale (GGG)","cond":"ferritico","kc":1225.0,"mc":0.25,"dur":160.0,"durU":"HB","rm":null},{"g":"K18","iso":"K","fam":"Ghisa sferoidale (GGG)","cond":"perlitico","kc":1350.0,"mc":0.28,"dur":250.0,"durU":"HB","rm":null},{"g":"K19","iso":"K","fam":"Ghisa malleabile","cond":"ferritico","kc":1225.0,"mc":0.25,"dur":130.0,"durU":"HB","rm":null},{"g":"K20","iso":"K","fam":"Ghisa malleabile","cond":"perlitico","kc":1420.0,"mc":0.3,"dur":230.0,"durU":"HB","rm":null},{"g":"N21","iso":"N","fam":"Alluminio da deformazione plastica","cond":"non trattabile","kc":700.0,"mc":0.25,"dur":60.0,"durU":"HB","rm":null},{"g":"N22","iso":"N","fam":"Alluminio da deformazione plastica","cond":"trattato","kc":800.0,"mc":0.25,"dur":100.0,"durU":"HB","rm":null},{"g":"N23","iso":"N","fam":"Alluminio da fonderia, legato","cond":"<= 12% Si, non trattabile","kc":700.0,"mc":0.25,"dur":75.0,"durU":"HB","rm":null},{"g":"N24","iso":"N","fam":"Alluminio da fonderia, legato","cond":"trattato","kc":700.0,"mc":0.25,"dur":90.0,"durU":"HB","rm":null},{"g":"N25","iso":"N","fam":"Alluminio da fonderia, legato","cond":"> 12% Si, alta temperatura","kc":750.0,"mc":0.25,"dur":130.0,"durU":"HB","rm":null},{"g":"N26","iso":"N","fam":"Leghe di rame","cond":"> 1% Pb, a lavorazione facile","kc":700.0,"mc":0.27,"dur":110.0,"durU":"HB","rm":null},{"g":"N27","iso":"N","fam":"Leghe di rame","cond":"ottone","kc":700.0,"mc":0.27,"dur":90.0,"durU":"HB","rm":null},{"g":"N28","iso":"N","fam":"Leghe di rame","cond":"rame elettrolitico","kc":700.0,"mc":0.27,"dur":100.0,"durU":"HB","rm":null},{"g":"N29","iso":"N","fam":"Non metallici","cond":"duroplastici, plastiche fibrorinforzate","kc":null,"mc":null,"dur":null,"durU":null,"rm":null},{"g":"N30","iso":"N","fam":"Non metallici","cond":"gomma dura","kc":null,"mc":null,"dur":null,"durU":null,"rm":null},{"g":"S31","iso":"S","fam":"Superleghe resistenti al calore, base ferro","cond":"ricotto","kc":2600.0,"mc":0.24,"dur":200.0,"durU":"HB","rm":null},{"g":"S32","iso":"S","fam":"Superleghe resistenti al calore, base ferro","cond":"trattato","kc":3100.0,"mc":0.24,"dur":280.0,"durU":"HB","rm":null},{"g":"S33","iso":"S","fam":"Superleghe resistenti al calore, base nichel o cobalto","cond":"ricotto","kc":3300.0,"mc":0.24,"dur":250.0,"durU":"HB","rm":null},{"g":"S34","iso":"S","fam":"Superleghe resistenti al calore, base nichel o cobalto","cond":"trattato","kc":3300.0,"mc":0.24,"dur":350.0,"durU":"HB","rm":null},{"g":"S35","iso":"S","fam":"Superleghe resistenti al calore, base nichel o cobalto","cond":"fuso","kc":3300.0,"mc":0.24,"dur":320.0,"durU":"HB","rm":null},{"g":"S36","iso":"S","fam":"Titanio e leghe di titanio","cond":"Rm 400","kc":1700.0,"mc":0.23,"dur":null,"durU":null,"rm":400.0},{"g":"S37","iso":"S","fam":"Titanio e leghe di titanio","cond":"alfa+beta trattato, Rm 1050","kc":2110.0,"mc":0.22,"dur":null,"durU":null,"rm":1050.0},{"g":"H38","iso":"H","fam":"Acciaio temprato","cond":"temprato 55 HRC","kc":4600.0,"mc":null,"dur":55.0,"durU":"HRC","rm":null},{"g":"H39","iso":"H","fam":"Acciaio temprato","cond":"temprato 60 HRC","kc":4700.0,"mc":null,"dur":60.0,"durU":"HRC","rm":null},{"g":"H40","iso":"H","fam":"Ghisa in conchiglia","cond":"fuso","kc":4600.0,"mc":null,"dur":400.0,"durU":"HB","rm":null},{"g":"H41","iso":"H","fam":"Ghisa temprata","cond":"temprato 55 HRC","kc":4500.0,"mc":null,"dur":55.0,"durU":"HRC","rm":null}],"materiali":[{"g":"P1","wnr":"1.0038","en":"S235JR","uni":"Fe 360 B","aisi":"A 570 Gr. 36","nota":"da costruzione"},{"g":"P1","wnr":"1.0044","en":"S275JR","uni":"Fe 430 B","aisi":"A 570 Gr. 40","nota":"da costruzione"},{"g":"P1","wnr":"1.0577","en":"S355J2","uni":"Fe 510 D","aisi":"A 572 Gr. 50","nota":"da costruzione"},{"g":"P1","wnr":"1.0402","en":"C22","uni":"C 20","aisi":"1020","nota":"ricotto"},{"g":"P1","wnr":"1.0401","en":"C15","uni":"C 15","aisi":"1015","nota":"ricotto"},{"g":"P1","wnr":"1.0718","en":"11SMnPb30","uni":"CF 9 SMnPb 28","aisi":"12L13","nota":"a taglio libero"},{"g":"P1","wnr":"1.0570","en":"S355J2G3","uni":"Fe 510 D","aisi":"A 572 Gr. 50","nota":"da costruzione"},{"g":"P1","wnr":"1.1151","en":"C22E","uni":"C 21","aisi":"1020","nota":"ricotto"},{"g":"P1","wnr":"1.1141","en":"C15E","uni":"C 16","aisi":"1015","nota":"da cementazione"},{"g":"P1","wnr":"1.0715","en":"11SMn30","uni":"CF 9 SMn 28","aisi":"1213","nota":"a taglio libero"},{"g":"P1","wnr":"1.0736","en":"11SMn37","uni":"CF 9 SMn 36","aisi":"1215","nota":"a taglio libero"},{"g":"P1","wnr":"1.0737","en":"11SMnPb37","uni":"CF 9 SMnPb 36","aisi":"12L14","nota":"a taglio libero"},{"g":"P1","wnr":"1.0330","en":"DC01","uni":"FeP 01","aisi":"A 620","nota":"lamiera da stampaggio"},{"g":"P1","wnr":"1.0345","en":"P235GH","uni":"Fe 360 1 KW","aisi":"A 516 Gr. 55","nota":"per caldaie"},{"g":"P1","wnr":"1.0425","en":"P265GH","uni":"Fe 410 1 KW","aisi":"A 516 Gr. 60","nota":"per caldaie"},{"g":"P1","wnr":"1.0619","en":"GP240GH","uni":"G 22 Mn 3","aisi":"A 216 WCB","nota":"acciaio fuso"},{"g":"P1","wnr":"1.0050","en":"E295","uni":"Fe 490","aisi":"A 570 Gr. 50","nota":"da costruzione"},{"g":"P2","wnr":"1.0503","en":"C45","uni":"C 45","aisi":"1045","nota":"ricotto o normalizzato"},{"g":"P2","wnr":"1.0501","en":"C35","uni":"C 35","aisi":"1035","nota":"ricotto"},{"g":"P2","wnr":"1.0511","en":"C40","uni":"C 40","aisi":"1040","nota":"ricotto"},{"g":"P2","wnr":"1.0540","en":"C50","uni":"C 50","aisi":"1050","nota":"ricotto"},{"g":"P2","wnr":"1.1191","en":"C45E","uni":"C 45","aisi":"1045","nota":"ricotto o normalizzato"},{"g":"P2","wnr":"1.1181","en":"C35E","uni":"C 35","aisi":"1035","nota":"ricotto"},{"g":"P2","wnr":"1.1170","en":"28Mn6","uni":"C 28 Mn","aisi":"1330","nota":"ricotto"},{"g":"P2","wnr":"1.0726","en":"35S20","uni":"35 S 20","aisi":"1140","nota":"a taglio libero"},{"g":"P2","wnr":"1.0727","en":"46S20","uni":"45 S 20","aisi":"1146","nota":"a taglio libero"},{"g":"P2","wnr":"1.1158","en":"C25E","uni":"C 25","aisi":"1025","nota":"ricotto"},{"g":"P3","wnr":"1.1191","en":"C45E","uni":"C 45","aisi":"1045","nota":"bonificato"},{"g":"P3","wnr":"1.1186","en":"C40E","uni":"C 40","aisi":"1040","nota":"bonificato"},{"g":"P3","wnr":"1.0503","en":"C45","uni":"C 45","aisi":"1045","nota":"bonificato"},{"g":"P3","wnr":"1.1201","en":"C45R","uni":"C 45","aisi":"1045","nota":"bonificato"},{"g":"P3","wnr":"1.1206","en":"C50E","uni":"C 50","aisi":"1050","nota":"bonificato"},{"g":"P3","wnr":"1.1167","en":"36Mn5","uni":"36 Mn 5","aisi":"1335","nota":"bonificato"},{"g":"P4","wnr":"1.0535","en":"C55","uni":"C 55","aisi":"1055","nota":"ricotto"},{"g":"P4","wnr":"1.0601","en":"C60","uni":"C 60","aisi":"1060","nota":"ricotto"},{"g":"P4","wnr":"1.0605","en":"C75","uni":"C 75","aisi":"1074","nota":"per molle"},{"g":"P4","wnr":"1.1269","en":"C85","uni":"C 90","aisi":"1086","nota":"per molle"},{"g":"P4","wnr":"1.1274","en":"C101","uni":"C 100","aisi":"1095","nota":"ricotto"},{"g":"P4","wnr":"1.1203","en":"C55E","uni":"C 55","aisi":"1055","nota":"ricotto"},{"g":"P4","wnr":"1.1221","en":"C60E","uni":"C 60","aisi":"1060","nota":"ricotto"},{"g":"P4","wnr":"1.1663","en":"C125W","uni":"C 120 KU","aisi":"W 112","nota":"da utensili al carbonio"},{"g":"P5","wnr":"1.1203","en":"C55E","uni":"C 55","aisi":"1055","nota":"bonificato"},{"g":"P5","wnr":"1.1221","en":"C60E","uni":"C 60","aisi":"1060","nota":"bonificato"},{"g":"P5","wnr":"1.0605","en":"C75","uni":"C 75","aisi":"1074","nota":"bonificato"},{"g":"P5","wnr":"1.0070","en":"E360","uni":"Fe 690","aisi":"A 572 Gr. 65","nota":"da costruzione"},{"g":"P6","wnr":"1.7225","en":"42CrMo4","uni":"42 CrMo 4","aisi":"4140","nota":"ricotto"},{"g":"P6","wnr":"1.7220","en":"34CrMo4","uni":"34 CrMo 4","aisi":"4135","nota":"ricotto"},{"g":"P6","wnr":"1.7218","en":"25CrMo4","uni":"25 CrMo 4","aisi":"4130","nota":"ricotto"},{"g":"P6","wnr":"1.7131","en":"16MnCr5","uni":"16 MnCr 5","aisi":"5115","nota":"da cementazione"},{"g":"P6","wnr":"1.7147","en":"20MnCr5","uni":"20 MnCr 5","aisi":"5120","nota":"da cementazione"},{"g":"P6","wnr":"1.6523","en":"20NiCrMo2-2","uni":"20 NiCrMo 2","aisi":"8620","nota":"da cementazione"},{"g":"P6","wnr":"1.6587","en":"18CrNiMo7-6","uni":"18 NiCrMo 7","aisi":"","nota":"da cementazione"},{"g":"P6","wnr":"1.6566","en":"17NiCrMo6-4","uni":"18 NiCrMo 5","aisi":"","nota":"da cementazione"},{"g":"P6","wnr":"1.7035","en":"41Cr4","uni":"41 Cr 4","aisi":"5140","nota":"ricotto"},{"g":"P6","wnr":"1.7033","en":"34Cr4","uni":"34 Cr 4","aisi":"5132","nota":"ricotto"},{"g":"P6","wnr":"1.5415","en":"16Mo3","uni":"16 Mo 3","aisi":"A 204 Gr. A","nota":"per caldaie"},{"g":"P6","wnr":"1.7335","en":"13CrMo4-5","uni":"14 CrMo 4 5","aisi":"A 182 F12","nota":"per alte temperature"},{"g":"P6","wnr":"1.7380","en":"10CrMo9-10","uni":"12 CrMo 9 10","aisi":"A 182 F22","nota":"per alte temperature"},{"g":"P6","wnr":"1.3505","en":"100Cr6","uni":"100 Cr 6","aisi":"52100","nota":"per cuscinetti, ricotto"},{"g":"P6","wnr":"1.2067","en":"102Cr6","uni":"100 Cr 6 KU","aisi":"L3","nota":"da utensili, ricotto"},{"g":"P6","wnr":"1.8509","en":"41CrAlMo7-10","uni":"41 CrAlMo 7","aisi":"","nota":"da nitrurazione, ricotto"},{"g":"P6","wnr":"1.8519","en":"31CrMoV9","uni":"32 CrMoV 12","aisi":"","nota":"da nitrurazione, ricotto"},{"g":"P6","wnr":"1.8159","en":"51CrV4","uni":"50 CrV 4","aisi":"6150","nota":"per molle, ricotto"},{"g":"P6","wnr":"1.5026","en":"55Si7","uni":"55 Si 7","aisi":"9255","nota":"per molle"},{"g":"P6","wnr":"1.2842","en":"90MnCrV8","uni":"90 MnCrV 8 KU","aisi":"O2","nota":"da utensili a freddo, ricotto"},{"g":"P6","wnr":"1.2510","en":"100MnCrW4","uni":"107 WCr 5 KU","aisi":"O1","nota":"da utensili a freddo, ricotto"},{"g":"P6","wnr":"1.2210","en":"115CrV3","uni":"107 CrV 3 KU","aisi":"L2","nota":"da utensili, ricotto"},{"g":"P7","wnr":"1.7218","en":"25CrMo4","uni":"25 CrMo 4","aisi":"4130","nota":"bonificato"},{"g":"P7","wnr":"1.6546","en":"40NiCrMo2-2","uni":"40 NiCrMo 2","aisi":"8740","nota":"bonificato"},{"g":"P7","wnr":"1.7033","en":"34Cr4","uni":"34 Cr 4","aisi":"5132","nota":"bonificato"},{"g":"P7","wnr":"1.7131","en":"16MnCr5","uni":"16 MnCr 5","aisi":"5115","nota":"cementato, cuore"},{"g":"P7","wnr":"1.6523","en":"20NiCrMo2-2","uni":"20 NiCrMo 2","aisi":"8620","nota":"cementato, cuore"},{"g":"P8","wnr":"1.7225","en":"42CrMo4","uni":"42 CrMo 4","aisi":"4140","nota":"bonificato"},{"g":"P8","wnr":"1.6511","en":"36CrNiMo4","uni":"39 NiCrMo 3","aisi":"9840","nota":"bonificato"},{"g":"P8","wnr":"1.6582","en":"34CrNiMo6","uni":"40 NiCrMo 7","aisi":"4340","nota":"bonificato"},{"g":"P8","wnr":"1.7035","en":"41Cr4","uni":"41 Cr 4","aisi":"5140","nota":"bonificato"},{"g":"P8","wnr":"1.7220","en":"34CrMo4","uni":"34 CrMo 4","aisi":"4135","nota":"bonificato"},{"g":"P8","wnr":"1.8159","en":"51CrV4","uni":"50 CrV 4","aisi":"6150","nota":"bonificato"},{"g":"P8","wnr":"1.2311","en":"40CrMnMo7","uni":"35 CrMo 8 KU","aisi":"P20","nota":"per stampi, bonificato"},{"g":"P8","wnr":"1.2312","en":"40CrMnMoS8-6","uni":"","aisi":"P20+S","nota":"per stampi, bonificato"},{"g":"P8","wnr":"1.2738","en":"40CrMnNiMo8-6-4","uni":"","aisi":"P20+Ni","nota":"per stampi, bonificato"},{"g":"P8","wnr":"1.8515","en":"31CrMo12","uni":"32 CrMo 12","aisi":"","nota":"da nitrurazione, bonificato"},{"g":"P8","wnr":"1.8509","en":"41CrAlMo7-10","uni":"41 CrAlMo 7","aisi":"","nota":"da nitrurazione, bonificato"},{"g":"P8","wnr":"1.2332","en":"47CrMo4","uni":"42 CrMo 4","aisi":"4142","nota":"bonificato"},{"g":"P9","wnr":"1.6582","en":"34CrNiMo6","uni":"40 NiCrMo 7","aisi":"4340","nota":"bonificato ad alta resistenza"},{"g":"P9","wnr":"1.6580","en":"30CrNiMo8","uni":"30 NiCrMo 8","aisi":"","nota":"bonificato"},{"g":"P9","wnr":"1.6773","en":"35NiCrMo16","uni":"36 NiCrMo 16","aisi":"","nota":"bonificato"},{"g":"P9","wnr":"1.8523","en":"39CrMoV13-9","uni":"36 CrMoV 12","aisi":"","nota":"da nitrurazione, bonificato"},{"g":"P9","wnr":"1.2714","en":"55NiCrMoV7","uni":"55 NiCrMoV 7 KU","aisi":"L6","nota":"per stampi a caldo"},{"g":"P10","wnr":"1.2344","en":"X40CrMoV5-1","uni":"X 40 CrMoV 5 1 KU","aisi":"H13","nota":"da utensili a caldo, ricotto"},{"g":"P10","wnr":"1.2343","en":"X37CrMoV5-1","uni":"X 37 CrMoV 5 1 KU","aisi":"H11","nota":"da utensili a caldo, ricotto"},{"g":"P10","wnr":"1.2379","en":"X153CrMoV12","uni":"X 155 CrVMo 12 1 KU","aisi":"D2","nota":"da utensili a freddo, ricotto"},{"g":"P10","wnr":"1.2080","en":"X210Cr12","uni":"X 210 Cr 12 KU","aisi":"D3","nota":"da utensili a freddo, ricotto"},{"g":"P10","wnr":"1.2363","en":"X100CrMoV5","uni":"X 100 CrMoV 5 1 KU","aisi":"A2","nota":"da utensili a freddo, ricotto"},{"g":"P10","wnr":"1.2436","en":"X210CrW12","uni":"X 215 CrW 12 1 KU","aisi":"D6","nota":"da utensili a freddo, ricotto"},{"g":"P10","wnr":"1.2083","en":"X40Cr14","uni":"X 40 Cr 14","aisi":"420","nota":"per stampi, ricotto"},{"g":"P10","wnr":"1.2767","en":"X45NiCrMo4","uni":"","aisi":"6F7","nota":"per stampi, ricotto"},{"g":"P10","wnr":"1.2581","en":"X30WCrV9-3","uni":"X 30 WCrV 9 3 KU","aisi":"H21","nota":"da utensili a caldo, ricotto"},{"g":"P10","wnr":"1.3401","en":"X120Mn12","uni":"GX 120 Mn 12","aisi":"A128 Gr. A","nota":"austenitico al manganese, incrudisce"},{"g":"P11","wnr":"1.3343","en":"HS6-5-2C","uni":"HS 6-5-2","aisi":"M2","nota":"acciaio rapido, ricotto"},{"g":"P11","wnr":"1.3243","en":"HS6-5-2-5","uni":"HS 6-5-2-5","aisi":"M35","nota":"acciaio rapido, ricotto"},{"g":"P11","wnr":"1.3247","en":"HS2-9-1-8","uni":"HS 2-9-1-8","aisi":"M42","nota":"acciaio rapido, ricotto"},{"g":"P11","wnr":"1.3355","en":"HS18-0-1","uni":"HS 18-0-1","aisi":"T1","nota":"acciaio rapido, ricotto"},{"g":"P11","wnr":"1.2344","en":"X40CrMoV5-1","uni":"X 40 CrMoV 5 1 KU","aisi":"H13","nota":"bonificato"},{"g":"P11","wnr":"1.4718","en":"X45CrSi9-3","uni":"X 45 CrSi 8","aisi":"HNV3","nota":"per valvole"},{"g":"P11","wnr":"1.4935","en":"X20CrMoWV12-1","uni":"","aisi":"422","nota":"per alte temperature"},{"g":"M12","wnr":"1.4016","en":"X6Cr17","uni":"X 8 Cr 17","aisi":"430","nota":"ferritico"},{"g":"M12","wnr":"1.4006","en":"X12Cr13","uni":"X 12 Cr 13","aisi":"410","nota":"martensitico, ricotto"},{"g":"M12","wnr":"1.4021","en":"X20Cr13","uni":"X 20 Cr 13","aisi":"420","nota":"martensitico, ricotto"},{"g":"M12","wnr":"1.4005","en":"X12CrS13","uni":"X 12 CrS 13","aisi":"416","nota":"martensitico a taglio libero"},{"g":"M12","wnr":"1.4512","en":"X2CrTi12","uni":"","aisi":"409","nota":"ferritico, per scarichi"},{"g":"M12","wnr":"1.4000","en":"X6Cr13","uni":"X 6 Cr 13","aisi":"410S","nota":"ferritico"},{"g":"M12","wnr":"1.4113","en":"X6CrMo17-1","uni":"","aisi":"434","nota":"ferritico"},{"g":"M13","wnr":"1.4028","en":"X30Cr13","uni":"X 30 Cr 13","aisi":"420B","nota":"bonificato"},{"g":"M13","wnr":"1.4034","en":"X46Cr13","uni":"X 40 Cr 14","aisi":"420C","nota":"bonificato"},{"g":"M13","wnr":"1.4057","en":"X17CrNi16-2","uni":"X 16 CrNi 16","aisi":"431","nota":"bonificato"},{"g":"M13","wnr":"1.4125","en":"X105CrMo17","uni":"X 105 CrMo 17","aisi":"440C","nota":"bonificato"},{"g":"M13","wnr":"1.4542","en":"X5CrNiCuNb16-4","uni":"","aisi":"17-4 PH","nota":"indurito per precipitazione"},{"g":"M13","wnr":"1.4313","en":"X3CrNiMo13-4","uni":"","aisi":"CA6NM","nota":"bonificato"},{"g":"M14","wnr":"1.4301","en":"X5CrNi18-10","uni":"X 5 CrNi 18 10","aisi":"304","nota":"austenitico"},{"g":"M14","wnr":"1.4307","en":"X2CrNi18-9","uni":"X 2 CrNi 18 11","aisi":"304L","nota":"austenitico"},{"g":"M14","wnr":"1.4401","en":"X5CrNiMo17-12-2","uni":"X 5 CrNiMo 17 12","aisi":"316","nota":"austenitico"},{"g":"M14","wnr":"1.4404","en":"X2CrNiMo17-12-2","uni":"X 2 CrNiMo 17 12","aisi":"316L","nota":"austenitico"},{"g":"M14","wnr":"1.4305","en":"X8CrNiS18-9","uni":"X 10 CrNiS 18 09","aisi":"303","nota":"austenitico a taglio libero"},{"g":"M14","wnr":"1.4541","en":"X6CrNiTi18-10","uni":"X 6 CrNiTi 18 11","aisi":"321","nota":"austenitico stabilizzato"},{"g":"M14","wnr":"1.4571","en":"X6CrNiMoTi17-12-2","uni":"X 6 CrNiMoTi 17 12","aisi":"316Ti","nota":"austenitico stabilizzato"},{"g":"M14","wnr":"1.4550","en":"X6CrNiNb18-10","uni":"X 6 CrNiNb 18 11","aisi":"347","nota":"austenitico stabilizzato"},{"g":"M14","wnr":"1.4462","en":"X2CrNiMoN22-5-3","uni":"","aisi":"2205 · S32205","nota":"duplex"},{"g":"M14","wnr":"1.4410","en":"X2CrNiMoN25-7-4","uni":"","aisi":"2507 · S32750","nota":"superduplex"},{"g":"M14","wnr":"1.4539","en":"X1NiCrMoCu25-20-5","uni":"","aisi":"904L · N08904","nota":"austenitico altolegato"},{"g":"M14","wnr":"1.4547","en":"X1CrNiMoCuN20-18-7","uni":"","aisi":"254 SMO · S31254","nota":"austenitico altolegato"},{"g":"M14","wnr":"1.4362","en":"X2CrNiN23-4","uni":"","aisi":"2304 · S32304","nota":"duplex"},{"g":"M14","wnr":"1.4948","en":"X6CrNi18-10","uni":"","aisi":"304H","nota":"austenitico per alte temperature"},{"g":"K15","wnr":"EN-JL1030","en":"EN-GJL-200","uni":"G 20","aisi":"Class 30 B","nota":"grigia lamellare"},{"g":"K15","wnr":"EN-JL1020","en":"EN-GJL-150","uni":"G 15","aisi":"Class 25 B","nota":"grigia lamellare"},{"g":"K15","wnr":"EN-JL1010","en":"EN-GJL-100","uni":"G 10","aisi":"Class 20 B","nota":"grigia lamellare"},{"g":"K16","wnr":"EN-JL1040","en":"EN-GJL-250","uni":"G 25","aisi":"Class 35 B","nota":"grigia lamellare"},{"g":"K16","wnr":"EN-JL1050","en":"EN-GJL-300","uni":"G 30","aisi":"Class 40 B","nota":"grigia lamellare"},{"g":"K16","wnr":"EN-JL1060","en":"EN-GJL-350","uni":"G 35","aisi":"Class 50 B","nota":"grigia lamellare"},{"g":"K17","wnr":"EN-JS1030","en":"EN-GJS-400-15","uni":"GS 400","aisi":"60-40-18","nota":"sferoidale ferritica"},{"g":"K17","wnr":"EN-JS1020","en":"EN-GJS-350-22","uni":"GS 370","aisi":"","nota":"sferoidale ferritica"},{"g":"K17","wnr":"EN-JS1040","en":"EN-GJS-450-10","uni":"GS 450","aisi":"65-45-12","nota":"sferoidale ferritico-perlitica"},{"g":"K18","wnr":"EN-JS1050","en":"EN-GJS-500-7","uni":"GS 500","aisi":"70-50-05","nota":"sferoidale perlitica"},{"g":"K18","wnr":"EN-JS1060","en":"EN-GJS-600-3","uni":"GS 600","aisi":"80-55-06","nota":"sferoidale perlitica"},{"g":"K18","wnr":"EN-JS1070","en":"EN-GJS-700-2","uni":"GS 700","aisi":"100-70-03","nota":"sferoidale perlitica"},{"g":"K18","wnr":"EN-JS1080","en":"EN-GJS-800-2","uni":"GS 800","aisi":"120-90-02","nota":"sferoidale perlitica"},{"g":"K19","wnr":"EN-JM1010","en":"EN-GJMW-350-4","uni":"GMN 35","aisi":"32510","nota":"malleabile bianca"},{"g":"K19","wnr":"EN-JM1110","en":"EN-GJMB-300-6","uni":"GMB 30","aisi":"32510","nota":"malleabile nera"},{"g":"K19","wnr":"EN-JM1130","en":"EN-GJMB-350-10","uni":"GMB 35","aisi":"35018","nota":"malleabile nera"},{"g":"K20","wnr":"EN-JM1140","en":"EN-GJMB-450-6","uni":"GMB 45","aisi":"45006","nota":"malleabile perlitica"},{"g":"K20","wnr":"EN-JM1150","en":"EN-GJMB-500-5","uni":"GMB 50","aisi":"50005","nota":"malleabile perlitica"},{"g":"K20","wnr":"EN-JM1170","en":"EN-GJMB-650-2","uni":"GMB 65","aisi":"70003","nota":"malleabile perlitica"},{"g":"N21","wnr":"3.0255","en":"EN AW-1050A","uni":"P-AlP 99,5","aisi":"Al 99,5","nota":"alluminio puro"},{"g":"N21","wnr":"3.0517","en":"EN AW-3003","uni":"","aisi":"AlMn1Cu","nota":"non trattabile"},{"g":"N21","wnr":"3.3547","en":"EN AW-5083","uni":"Peraluman 350","aisi":"AlMg4,5Mn0,7","nota":"non trattabile"},{"g":"N21","wnr":"3.3535","en":"EN AW-5754","uni":"Peraluman 300","aisi":"AlMg3","nota":"non trattabile"},{"g":"N21","wnr":"3.3523","en":"EN AW-5052","uni":"","aisi":"AlMg2,5","nota":"non trattabile"},{"g":"N22","wnr":"3.2315","en":"EN AW-6082","uni":"Anticorodal 100","aisi":"AlSi1MgMn","nota":"invecchiato T6"},{"g":"N22","wnr":"3.3206","en":"EN AW-6060","uni":"Anticorodal 6060","aisi":"AlMgSi","nota":"invecchiato T6"},{"g":"N22","wnr":"3.3211","en":"EN AW-6061","uni":"","aisi":"AlMg1SiCu","nota":"invecchiato T6"},{"g":"N22","wnr":"3.1255","en":"EN AW-2011","uni":"","aisi":"AlCu6BiPb","nota":"a taglio libero"},{"g":"N22","wnr":"3.1325","en":"EN AW-2017A","uni":"Avional 100","aisi":"AlCu4MgSi(A)","nota":"invecchiato T4"},{"g":"N22","wnr":"3.1355","en":"EN AW-2024","uni":"Avional 24","aisi":"AlCu4Mg1","nota":"invecchiato T3"},{"g":"N22","wnr":"3.4365","en":"EN AW-7075","uni":"Ergal 55","aisi":"AlZn5,5MgCu","nota":"invecchiato T6"},{"g":"N22","wnr":"3.4335","en":"EN AW-7020","uni":"Ergal 35","aisi":"AlZn4,5Mg1","nota":"invecchiato T6"},{"g":"N23","wnr":"EN AC-46000","en":"EN AC-AlSi9Cu3(Fe)","uni":"UNI 5075","aisi":"A380","nota":"da pressofusione"},{"g":"N23","wnr":"EN AC-43000","en":"EN AC-AlSi10Mg(a)","uni":"UNI 3599","aisi":"A360","nota":"da fonderia"},{"g":"N23","wnr":"EN AC-42000","en":"EN AC-AlSi7Mg","uni":"UNI 3599","aisi":"A356","nota":"da fonderia"},{"g":"N23","wnr":"EN AC-45000","en":"EN AC-AlSi6Cu4","uni":"","aisi":"319","nota":"da fonderia"},{"g":"N24","wnr":"EN AC-42100","en":"EN AC-AlSi7Mg0,3","uni":"","aisi":"A356 T6","nota":"trattato T6"},{"g":"N24","wnr":"EN AC-43300","en":"EN AC-AlSi10Mg(Cu)","uni":"","aisi":"A360 T6","nota":"trattato T6"},{"g":"N24","wnr":"EN AC-21000","en":"EN AC-AlCu4MgTi","uni":"","aisi":"204","nota":"trattato T6"},{"g":"N25","wnr":"EN AC-48000","en":"EN AC-AlSi12CuNiMg","uni":"","aisi":"336","nota":"per pistoni"},{"g":"N25","wnr":"EN AC-47000","en":"EN AC-AlSi12(Cu)","uni":"","aisi":"A413","nota":"eutettica"},{"g":"N25","wnr":"EN AC-44300","en":"EN AC-AlSi12(Fe)","uni":"","aisi":"413","nota":"eutettica"},{"g":"N26","wnr":"2.0401","en":"CuZn39Pb3","uni":"OT 58","aisi":"CW614N · C38500","nota":"ottone da barre"},{"g":"N26","wnr":"2.0402","en":"CuZn40Pb2","uni":"OT 59","aisi":"CW617N · C37700","nota":"ottone da stampaggio"},{"g":"N26","wnr":"2.1096","en":"CuSn5Zn5Pb5","uni":"B 14","aisi":"CC491K · C83600","nota":"bronzo da fonderia"},{"g":"N26","wnr":"2.0331","en":"CuZn36Pb3","uni":"","aisi":"CW603N · C35300","nota":"ottone da barre"},{"g":"N27","wnr":"2.0321","en":"CuZn37","uni":"OT 63","aisi":"CW508L · C27200","nota":"ottone da deformazione"},{"g":"N27","wnr":"2.0265","en":"CuZn30","uni":"OT 70","aisi":"CW505L · C26000","nota":"ottone da imbutitura"},{"g":"N27","wnr":"2.0530","en":"CuZn20Al2As","uni":"","aisi":"CW702R · C68700","nota":"ottone ammiragliato"},{"g":"N27","wnr":"2.1050","en":"CuSn6","uni":"","aisi":"CW452K · C51900","nota":"bronzo fosforoso"},{"g":"N28","wnr":"2.0065","en":"Cu-ETP","uni":"rame elettrolitico","aisi":"CW004A · C11000","nota":"rame"},{"g":"N28","wnr":"2.0090","en":"Cu-DHP","uni":"","aisi":"CW024A · C12200","nota":"rame disossidato"},{"g":"N28","wnr":"2.1030","en":"CuSn8","uni":"","aisi":"CW453K · C52100","nota":"bronzo fosforoso"},{"g":"N28","wnr":"2.0966","en":"CuAl10Ni5Fe4","uni":"","aisi":"CW307G · C63000","nota":"bronzo all’alluminio"},{"g":"N28","wnr":"2.1247","en":"CuBe2","uni":"","aisi":"CW101C · C17200","nota":"rame al berillio"},{"g":"N28","wnr":"2.0855","en":"CuNi2Si","uni":"","aisi":"CW111C · C70250","nota":"rame al nichel silicio"},{"g":"N29","wnr":"","en":"GFRP","uni":"vetroresina","aisi":"","nota":"fibra di vetro, abrasivo"},{"g":"N29","wnr":"","en":"CFRP","uni":"fibra di carbonio","aisi":"","nota":"fibra di carbonio, abrasivo"},{"g":"N29","wnr":"","en":"PF","uni":"bachelite","aisi":"","nota":"termoindurente"},{"g":"N29","wnr":"","en":"EP","uni":"resina epossidica","aisi":"G10 · FR4","nota":"termoindurente"},{"g":"N29","wnr":"","en":"PA6","uni":"nylon","aisi":"PA 6","nota":"termoplastico"},{"g":"N29","wnr":"","en":"PA66","uni":"nylon 66","aisi":"PA 66","nota":"termoplastico"},{"g":"N29","wnr":"","en":"POM-C","uni":"delrin","aisi":"POM","nota":"termoplastico"},{"g":"N29","wnr":"","en":"PEEK","uni":"","aisi":"","nota":"termoplastico tecnico"},{"g":"N29","wnr":"","en":"PTFE","uni":"teflon","aisi":"","nota":"termoplastico"},{"g":"N29","wnr":"","en":"PMMA","uni":"plexiglass","aisi":"","nota":"termoplastico"},{"g":"N29","wnr":"","en":"PVC-U","uni":"","aisi":"PVC","nota":"termoplastico"},{"g":"N29","wnr":"","en":"PC","uni":"policarbonato","aisi":"","nota":"termoplastico"},{"g":"N29","wnr":"","en":"PE-HD","uni":"polietilene","aisi":"HDPE","nota":"termoplastico"},{"g":"N30","wnr":"","en":"ebanite","uni":"gomma dura","aisi":"","nota":"gomma vulcanizzata dura"},{"g":"N30","wnr":"","en":"PUR","uni":"poliuretano rigido","aisi":"","nota":"elastomero rigido"},{"g":"S31","wnr":"1.4876","en":"X10NiCrAlTi32-21","uni":"","aisi":"Incoloy 800 · N08800","nota":"ricotta"},{"g":"S31","wnr":"1.4958","en":"X8NiCrAlTi32-21","uni":"","aisi":"Incoloy 800H · N08810","nota":"ricotta"},{"g":"S31","wnr":"1.4980","en":"X6NiCrTiMoVB25-15-2","uni":"","aisi":"A286 · S66286","nota":"ricotta"},{"g":"S31","wnr":"1.4864","en":"X12NiCrSi35-16","uni":"","aisi":"330 · N08330","nota":"ricotta"},{"g":"S32","wnr":"1.4980","en":"X6NiCrTiMoVB25-15-2","uni":"","aisi":"A286 · S66286","nota":"invecchiata"},{"g":"S32","wnr":"1.4568","en":"X7CrNiAl17-7","uni":"","aisi":"17-7 PH · S17700","nota":"indurita per precipitazione"},{"g":"S32","wnr":"1.4534","en":"X3CrNiMoAl13-8-2","uni":"","aisi":"PH 13-8 Mo · S13800","nota":"indurita per precipitazione"},{"g":"S33","wnr":"2.4816","en":"NiCr15Fe","uni":"","aisi":"Inconel 600 · N06600","nota":"ricotta"},{"g":"S33","wnr":"2.4856","en":"NiCr22Mo9Nb","uni":"","aisi":"Inconel 625 · N06625","nota":"ricotta"},{"g":"S33","wnr":"2.4819","en":"NiMo16Cr15W","uni":"","aisi":"Hastelloy C-276 · N10276","nota":"ricotta"},{"g":"S33","wnr":"2.4360","en":"NiCu30Fe","uni":"","aisi":"Monel 400 · N04400","nota":"ricotta"},{"g":"S33","wnr":"2.4858","en":"NiCr21Mo","uni":"","aisi":"Incoloy 825 · N08825","nota":"ricotta"},{"g":"S33","wnr":"2.4610","en":"NiMo16Cr16Ti","uni":"","aisi":"Hastelloy C-4 · N06455","nota":"ricotta"},{"g":"S33","wnr":"2.4066","en":"Ni99,2","uni":"","aisi":"Nickel 200 · N02200","nota":"nichel puro"},{"g":"S34","wnr":"2.4668","en":"NiCr19Fe19Nb5Mo3","uni":"","aisi":"Inconel 718 · N07718","nota":"invecchiata"},{"g":"S34","wnr":"2.4669","en":"NiCr15Fe7TiAl","uni":"","aisi":"Inconel X-750 · N07750","nota":"invecchiata"},{"g":"S34","wnr":"2.4952","en":"NiCr20TiAl","uni":"","aisi":"Nimonic 80A · N07080","nota":"invecchiata"},{"g":"S34","wnr":"2.4654","en":"NiCr19Co14Mo4Ti","uni":"","aisi":"Waspaloy · N07001","nota":"invecchiata"},{"g":"S34","wnr":"2.4375","en":"NiCu30Al","uni":"","aisi":"Monel K-500 · N05500","nota":"invecchiata"},{"g":"S34","wnr":"2.4632","en":"NiCr20Co18Ti","uni":"","aisi":"Nimonic 90 · N07090","nota":"invecchiata"},{"g":"S35","wnr":"","en":"NiCr13Mo4Nb2Ti","uni":"","aisi":"Inconel 713 LC","nota":"colata"},{"g":"S35","wnr":"","en":"NiCr16Co8MoTiAl","uni":"","aisi":"Inconel 738 LC","nota":"colata"},{"g":"S35","wnr":"2.4964","en":"CoCr20W15Ni","uni":"","aisi":"Haynes 25 · L605 · R30605","nota":"colata, base cobalto"},{"g":"S35","wnr":"","en":"CoCr29W4C","uni":"","aisi":"Stellite 6 · R30006","nota":"riporto duro, base cobalto"},{"g":"S35","wnr":"","en":"CoCr28Mo6","uni":"","aisi":"ASTM F75 · R30075","nota":"colata, base cobalto"},{"g":"S36","wnr":"3.7035","en":"Ti2","uni":"","aisi":"Grado 2 · R50400","nota":"titanio non legato"},{"g":"S36","wnr":"3.7025","en":"Ti1","uni":"","aisi":"Grado 1 · R50250","nota":"titanio non legato"},{"g":"S36","wnr":"3.7055","en":"Ti3","uni":"","aisi":"Grado 3 · R50550","nota":"titanio non legato"},{"g":"S36","wnr":"3.7065","en":"Ti4","uni":"","aisi":"Grado 4 · R50700","nota":"titanio non legato"},{"g":"S37","wnr":"3.7165","en":"TiAl6V4","uni":"Ti6Al4V","aisi":"Grado 5 · R56400","nota":"invecchiata"},{"g":"S37","wnr":"3.7164","en":"TiAl6V4 ELI","uni":"Ti6Al4V ELI","aisi":"Grado 23 · R56407","nota":"per impianti"},{"g":"S37","wnr":"3.7195","en":"TiAl3V2,5","uni":"Ti3Al2,5V","aisi":"Grado 9 · R56320","nota":"per tubi"},{"g":"S37","wnr":"3.7175","en":"TiAl6V6Sn2","uni":"Ti6Al6V2Sn","aisi":"R56620","nota":"alta resistenza"},{"g":"S37","wnr":"3.7145","en":"TiAl5Fe2,5","uni":"","aisi":"","nota":"alta resistenza"},{"g":"H38","wnr":"1.2344","en":"X40CrMoV5-1","uni":"X 40 CrMoV 5 1 KU","aisi":"H13","nota":"temprato 48-52 HRC"},{"g":"H38","wnr":"1.2714","en":"55NiCrMoV7","uni":"55 NiCrMoV 7 KU","aisi":"L6","nota":"temprato 45-50 HRC"},{"g":"H38","wnr":"1.6582","en":"34CrNiMo6","uni":"40 NiCrMo 7","aisi":"4340","nota":"temprato 50 HRC"},{"g":"H38","wnr":"1.2312","en":"40CrMnMoS8-6","uni":"","aisi":"P20+S","nota":"temprato 50 HRC"},{"g":"H38","wnr":"1.4542","en":"X5CrNiCuNb16-4","uni":"","aisi":"17-4 PH","nota":"condizione H900, 44 HRC"},{"g":"H39","wnr":"1.2379","en":"X153CrMoV12","uni":"X 155 CrVMo 12 1 KU","aisi":"D2","nota":"temprato 58-62 HRC"},{"g":"H39","wnr":"1.3505","en":"100Cr6","uni":"100 Cr 6","aisi":"52100","nota":"temprato 60-62 HRC"},{"g":"H39","wnr":"1.2080","en":"X210Cr12","uni":"X 210 Cr 12 KU","aisi":"D3","nota":"temprato 60 HRC"},{"g":"H39","wnr":"1.3343","en":"HS6-5-2C","uni":"HS 6-5-2","aisi":"M2","nota":"temprato 64 HRC"},{"g":"H39","wnr":"1.4125","en":"X105CrMo17","uni":"X 105 CrMo 17","aisi":"440C","nota":"temprato 58 HRC"},{"g":"H39","wnr":"1.7131","en":"16MnCr5","uni":"16 MnCr 5","aisi":"5115","nota":"cementato 60 HRC in superficie"},{"g":"H39","wnr":"1.6587","en":"18CrNiMo7-6","uni":"18 NiCrMo 7","aisi":"","nota":"cementato 60 HRC in superficie"},{"g":"H40","wnr":"","en":"EN-GJN-HV520","uni":"","aisi":"Ni-Hard 4 · ASTM A532","nota":"ghisa bianca al cromo"},{"g":"H40","wnr":"","en":"EN-GJN-HV600","uni":"","aisi":"ASTM A532 III A","nota":"ghisa bianca al cromo"},{"g":"H40","wnr":"","en":"ghisa in conchiglia","uni":"ghisa bianca","aisi":"chilled cast iron","nota":"colata in conchiglia"},{"g":"H41","wnr":"EN-JS1100","en":"EN-GJS-800-8","uni":"ADI","aisi":"ASTM A897 750-500-11","nota":"austemperata"},{"g":"H41","wnr":"EN-JS1110","en":"EN-GJS-1000-5","uni":"ADI","aisi":"ASTM A897 900-650-09","nota":"austemperata"},{"g":"H41","wnr":"","en":"ghisa sferoidale temprata","uni":"","aisi":"","nota":"temprata oltre 55 HRC"}]};
+var GRPX=Object.create(null);
+(function(){for(var i=0;i<EPB.gruppi.length;i++)GRPX[EPB.gruppi[i].g]=EPB.gruppi[i];})();
+/* La lettera ISO che comanda i range generici. I non metallici vanno sulla O
+   (plastica/composito) e non sulla N, che qui vuol dire alluminio. */
+function isoOf(){
+  var g=GRPX[cut.matGroup];
+  if(!g)return (cut.matGroup||'').charAt(0);   /* stato salvato vecchio: era gia' la lettera */
+  return g.kc?g.iso:'O';
+}
 /* Range consigliati per gruppo ISO 513 (Vc / avanzamento) */
 var GRP={
   P:{label:'Acciaio',family:'Acciaio',mill:{vc:[120,250],fz:[0.05,0.25]},turn:{vc:[150,350],fn:[0.10,0.45]},drill:{vc:[25,90],fn:[0.08,0.30]}},
@@ -1354,725 +1389,29 @@ var GRP={
   S:{label:'Titanio / superleghe',family:'Titanio/Superleghe',mill:{vc:[30,80],fz:[0.05,0.15]},turn:{vc:[30,90],fn:[0.08,0.30]},drill:{vc:[8,30],fn:[0.05,0.20]}},
   O:{label:'Plastica / composito',family:'Plastica/Composito',mill:{vc:[200,800],fz:[0.05,0.30]},turn:{vc:[200,800],fn:[0.05,0.40]},drill:{vc:[50,200],fn:[0.10,0.40]}}
 };
-var KC_CHIPS=[['Acciaio C45','C45'],['Inox 304','304'],['Alluminio','AlSi7Mg'],['Ghisa GG25','GG25'],['Titanio Ti6Al4V','TiAl6V4']];
-/* Database materiali (kc1.1 [N/mm²] e mc di Kienzle) — fonte tabella aziendale */
-var KCDB=[
-["1006 · St37 · 1.0037",1350,0.21,"P"],
-["1008 · St12 · 1.0201",1350,0.21,"P"],
-["1010 · Ck10 · 1.1121",1350,0.21,"P"],
-["1015 · C15 · 1.0401",1350,0.21,"P"],
-["1018 · C16E · 1.1148",1350,0.21,"P"],
-["1020 · C22 · 1.0402",1350,0.21,"P"],
-["1022 · GS.20Mn5 · 1.1133",1350,0.21,"P"],
-["1025 · Ck25 · 1.1158",1350,0.21,"P"],
-["1035 · C35 · 1.0501",1500,0.22,"P"],
-["1035 · Ck35 · 1.1183",1500,0.22,"P"],
-["1039 · 40Mn4 · 1.1157",1500,0.22,"P"],
-["1040 · C40 · 1.0511",1500,0.22,"P"],
-["1043",1500,0.22,"P"],
-["1045 · C45 · 1.0503",1500,0.22,"P"],
-["1049 · Cm45 · 1.1201",1500,0.22,"P"],
-["1049/1050 · Ck50 · 1049 · 1.1206",1500,0.22,"P"],
-["1050 · Cf53 · 1.1213",1500,0.22,"P"],
-["Al99,5 · 1050 · 3.0255",700,0.25,"N"],
-["1055 · Ck55 · 1.1203",1700,0.24,"P"],
-["O1 · 105WCr6 · 105WC13 · 1.2510",2450,0.23,"P"],
-["1060 · C60 · 1.0601",1700,0.24,"P"],
-["1070 · Ck67 · 1.1231",1700,0.24,"P"],
-["Al99,7 · 1070 · 3.0275",700,0.25,"N"],
-["1080 · Ck75 · 1.1248",1700,0.24,"P"],
-["Al99,8 · 1080 · 3.0128",700,0.25,"N"],
-["1086 · Ck85 · 1.1269",1700,0.24,"P"],
-["1095 · Ck101 · 1.1274",1700,0.24,"P"],
-["10SPb20 · 10PbF2 · 1.0722",1350,0.21,"P"],
-["1100",700,0.25,"N"],
-["1108 · 10S20 · 1.0721",1675,0.24,"P"],
-["1112 · 10S20 · 1.0721",1675,0.24,"P"],
-["1140 · 35S20 · 1.0726",1675,0.24,"P"],
-["1144 · 44SMn28 · 1.0762",1675,0.24,"P"],
-["1151 · 45S20 · 1.0727",1675,0.24,"P"],
-["120WV4 · 120WV10 · 1.2516",2450,0.23,"P"],
-["1213 · 9SMn28 · 1.0715",1675,0.24,"P"],
-["1215 · 9SMn36 · 1.0736",1675,0.24,"P"],
-["A38712-2 · 15CrMo5 · 12CD4 · 1.7262",1775,0.24,"P"],
-["12L13 · 9SMnPb28 · 1.0718",1675,0.24,"P"],
-["12L14 · 9SMnPb36 · 1.0737",1675,0.24,"P"],
-["46247 · 13-8PH · 1.4534",2150,0.2,"M"],
-["1330 · 28Mn6 · 1.1170",1500,0.22,"P"],
-["1335 · 36Mn5 · 1.1167",1500,0.22,"P"],
-["46157 · X4CrNiCuNb16.4 · 15-5PH · 1.4540",2150,0.2,"M"],
-["X7CrNiMoAl15.7 · 15-7PH · 1.4532",2150,0.2,"M"],
-["630 · X5CrNiCuNb16-4 · 17-4PH · 1.4542",2150,0.2,"M"],
-["177PH · X7CrNiAl17.7 · 17-7PH · 1.456814504",2150,0.2,"M"],
-["17CrNiMo6 · 18NCD6 · 1.6587",1775,0.24,"P"],
-["2011 · AlCuBiPb · 3.1655",800,0.25,"N"],
-["2017 · AlCuSiMn · 2014 · 3.1255",800,0.25,"N"],
-["2017 · AlCuMg1 · 3.1325",800,0.25,"N"],
-["201LN",2150,0.2,"P"],
-["202 · X3CrMnNiN18-8-7 · 1.4371",2150,0.2,"M"],
-["2024 · AlCuMg2 · 3.1355",800,0.25,"N"],
-["2050",750,0.25,"N"],
-["2090",750,0.25,"N"],
-["2091",750,0.25,"N"],
-["2094",750,0.25,"N"],
-["2095",750,0.25,"N"],
-["2097",750,0.25,"N"],
-["2098",750,0.25,"N"],
-["2099",750,0.25,"N"],
-["20AP",1500,0.22,"P"],
-["ASTM B463 · 20CB-3",2600,0.24,"P"],
-["16MnSCr5 · 20MC5 · 1.7139",1775,0.24,"P"],
-["ASTM A666 · 39985",3100,0.24,"P"],
-["2117",800,0.25,"N"],
-["215",2150,0.2,"P"],
-["2195",800,0.25,"N"],
-["2196",750,0.25,"N"],
-["2197",750,0.25,"N"],
-["2198",750,0.25,"N"],
-["2199",750,0.25,"N"],
-["2218 · AlCuMgNi2",800,0.25,"N"],
-["2224",800,0.25,"N"],
-["2297",750,0.25,"N"],
-["22CMSD4",1500,0.22,"P"],
-["2397",750,0.25,"N"],
-["2515 · 12Ni19 · 1.5680",1775,0.24,"P"],
-["284",2150,0.2,"P"],
-["3003 · AlMnCu · 3.0517",800,0.25,"N"],
-["3004 · AlMn1Mg1 · 3.0526",800,0.25,"N"],
-["3005 · AlMn1Mg0.5 · 3.0525",800,0.25,"N"],
-["301 · X12CrNi17-7 · 1.4310",2150,0.2,"M"],
-["302 · X12CrNi18-9 · 1.4319",2150,0.2,"M"],
-["303 · X8CrNiS18-9 · 1.4305",2150,0.2,"M"],
-["304 · X5CrNi18-9 · 1.4350",2150,0.2,"M"],
-["304L · 304 L · 1.4306",2150,0.2,"M"],
-["304LN · X2CrNiN18-10 · 304 LN · 1.4311",2150,0.2,"M"],
-["305 · X8CrNi18-12 · 1.4312",2150,0.2,"M"],
-["309 · X15CrNiSi20-12 · 1.4828",2150,0.2,"M"],
-["309 S · X7CrNi23-14 · 1.4833",2150,0.2,"M"],
-["32CrMo12 · 30CD12 · 1.8515",1775,0.24,"P"],
-["310S · X12CrNi25-20 · 310 S · 1.4845",2150,0.2,"M"],
-["3103 · AlMn1 · 3.0515",800,0.25,"N"],
-["3105",800,0.25,"N"],
-["311",2150,0.2,"P"],
-["3115 · 15CrNi6 · 1.5919",1775,0.24,"P"],
-["3135 · 36NiCr6 · 1.5710",1500,0.22,"P"],
-["30314 · X15CrNiSi25-20 · 314 · 1.4841",2150,0.2,"M"],
-["315",2150,0.2,"P"],
-["316 · X5CrNiMo17-12-2 · 1.4401",2150,0.2,"M"],
-["316L · X2CrNiMo18-12 · 316 L · 1.4404",2150,0.2,"M"],
-["316LN · X2CrNiMoN18-13 · 316 LN · 1.4429",2150,0.2,"M"],
-["X2CrNiMoN17-13-3 · 316 LXN · 1.4429",2150,0.2,"M"],
-["316Ti · X8CrNiMoTi17-12-2 · 316 Ti · 1.4571",2150,0.2,"M"],
-["X2CrNiMo17-12-2+S+Cu · 316L (S+Cu)",2150,0.2,"P"],
-["X2CrNiMo17-12-2 improved · 316L Decolletage",2150,0.2,"P"],
-["317 · X5CrNiMo17-13 · 1.4449",2150,0.2,"M"],
-["317L · X2CrNiMo18-16 · 317 L · 1.4438",2150,0.2,"M"],
-["318 · X10CrNiMoNb18-12 · 1.4583",2150,0.2,"M"],
-["320",2150,0.2,"P"],
-["321 · X10CrNiTi18-9 · 1.4541",2150,0.2,"M"],
-["X8CrNiTi18-10 · 321 H",2150,0.2,"M"],
-["325",2150,0.2,"P"],
-["326",2150,0.2,"P"],
-["329 · X8CrNiMo27-5 · 1.4460",2150,0.2,"M"],
-["330 · X12NiCrSi36-16 · 1.4864",2150,0.2,"M"],
-["331",2150,0.2,"P"],
-["332",2150,0.2,"P"],
-["70334 · X8CrNiAlTi20-20 · 334",2150,0.2,"S"],
-["3415 · 14NiCr10 · 1.5732",1500,0.22,"P"],
-["3415 · 14NiCr14 · 1.5752",1775,0.24,"P"],
-["347 · X10CrNiNb18-9 · 1.4550",2150,0.2,"M"],
-["X5CrNiNb18-10 · 348 · 1.4546",2150,0.2,"M"],
-["35NCD14",1500,0.22,"P"],
-["38Cr2 · 38C2 · 1.7003",1775,0.24,"P"],
-["394",2150,0.2,"P"],
-["403 · X7Cr13 · 1.4000",1875,0.21,"M"],
-["4032",800,0.25,"N"],
-["403Cb",1875,0.21,"P"],
-["X19CrMoVNb11-1 · 403Cb+ · 1.4914",1875,0.21,"M"],
-["405 · X10CrAl13 · 1.4724",1875,0.21,"M"],
-["409 · X6CrTi12 · 1.4510",1875,0.21,"M"],
-["409 Cb",1875,0.21,"P"],
-["409 HP",1875,0.21,"P"],
-["40CrMnMo7 · 40CMD8 · 1.2311",2450,0.23,"P"],
-["40CrMnNiMo8 · 1.2738",1775,0.24,"P"],
-["410 · X10Cr13 · 1.4006",1875,0.21,"M"],
-["410S",1875,0.21,"P"],
-["4130 · 25CrMo4 · 1.7218",1775,0.24,"P"],
-["4137 · 34CrMo4 · 1.7220",1775,0.24,"P"],
-["4140 · 42CrMo4 · 1.7225",1775,0.24,"P"],
-["4142 · 41CrMo4 · 1.7223",1775,0.24,"P"],
-["4150 · 50CrMo4 · 1.7228",1775,0.24,"P"],
-["41600 · X12CrS13 · 416 · 1.4005",1875,0.21,"M"],
-["420 · X20Cr13 · 1.4021",1875,0.21,"M"],
-["420F · X30Cr13 · 1.4028",1875,0.21,"M"],
-["425",1875,0.21,"P"],
-["429",1875,0.21,"P"],
-["430 · X8Cr17 · 1.4016",1875,0.21,"M"],
-["430F · X12CrMoS17 · 1.4104",1875,0.21,"M"],
-["431 · X22CrNi17 · 1.4057",1875,0.21,"M"],
-["431 · X17CrNi16-2 · 431 (HT) · 1.4057",4600,0.25,"M"],
-["433",1875,0.21,"P"],
-["434 · X6CrMo17 · 1.4113",1875,0.21,"M"],
-["4340 · 35CrNiMo6 · 1.6582",1775,0.24,"P"],
-["436S",1875,0.21,"P"],
-["439 HP",1875,0.21,"P"],
-["440A · X70CrMo15 · 1.4109",1875,0.21,"M"],
-["440C · X105CrMo17 · 1.4125",1875,0.21,"M"],
-["441",1875,0.21,"P"],
-["441 HP",1875,0.21,"P"],
-["4419 · 22Mo4 · 1.5419",1775,0.24,"P"],
-["444 · 1.4521",1875,0.21,"M"],
-["446 · X10CrAl24 · 1.4762",1875,0.21,"M"],
-["452",1875,0.21,"P"],
-["4520",1775,0.24,"P"],
-["5617 · 455",2150,0.2,"P"],
-["6F7 · X45NiCrMo4 · 45NCD17 · 1.2767",2450,0.23,"P"],
-["500",4600,0.25,"S"],
-["5005 · AlMg1 · 3.3315",800,0.25,"N"],
-["5015 · 15Cr3 · 1.7015",1775,0.24,"P"],
-["5045 · 46Cr2 · 1.7006",1775,0.24,"P"],
-["5052 · AlMg2,5 · 3.3523",800,0.25,"N"],
-["5056 · AlMg5 · 3.3555",800,0.25,"N"],
-["5083 · ASlMg4,5Mn · 3.3547",800,0.25,"N"],
-["5086 · AlMg4Mn · 3.3545",800,0.25,"N"],
-["5115 · 16MnCr5 · 1.7131",1775,0.24,"P"],
-["5120 · St52-3 · 1.0841",1775,0.24,"P"],
-["5130 · 28Cr4 · 1.7030",1775,0.24,"P"],
-["5132 · 34Cr4 · 1.7033",1775,0.24,"P"],
-["5135 · 37Cr4 · 1.7034",1775,0.24,"P"],
-["5140 · 41Cr4 · 1.7035",1775,0.24,"P"],
-["5140 · 41Cr4 · 1.7035 #2",1775,0.24,"P"],
-["5154 · AlMg3,5 · 3.3535",800,0.25,"N"],
-["5155 · 55Cr3 · 1.7176",1775,0.24,"P"],
-["521",4600,0.25,"S"],
-["52100 · 100Cr6 · 1.3505",1775,0.24,"P"],
-["5251 · AlMg2Mo3 · 3.3525",800,0.25,"N"],
-["5454 · AlMg2,5Mn · 3.3537",800,0.25,"N"],
-["55MnSi4-4",1775,0.24,"P"],
-["54NiCrMoV6 · 55NCDV6 · 1.2711",1700,0.24,"P"],
-["55W1",1775,0.24,"P"],
-["5657 · AlMg0,8Si",800,0.25,"N"],
-["5754 · AlMg3 · 3.3535",800,0.25,"N"],
-["57NiCrMoV77 · 1.2744",1700,0.24,"P"],
-["600",4700,0.25,"S"],
-["6061 · AlMgSiCu · 3.3211",800,0.25,"N"],
-["6063 · AlMgSi0,5 · 3.3206",800,0.25,"N"],
-["6070",800,0.25,"N"],
-["60SPb20",4700,0.25,"S"],
-["610",2150,0.2,"P"],
-["611",2150,0.2,"P"],
-["6150 · 50CrV4 · 1.8159",1775,0.24,"P"],
-["6151",800,0.25,"N"],
-["6262",800,0.25,"N"],
-["6351 · AlMgSi1 · 3.2315",800,0.25,"N"],
-["6463 · EAlMgSi0,5 · 3.3207",800,0.25,"N"],
-["6F3 · 56NiCrMoV7 · 1.2714",2450,0.23,"P"],
-["6F5 · 55NiCr10 · 1.2718",2450,0.23,"P"],
-["7001",800,0.25,"N"],
-["7003",800,0.25,"N"],
-["7020 · AlZn4,5Mg1 · 3.4335",800,0.25,"N"],
-["7022 · AlZnMgCu0,5 · 3.4345",800,0.25,"N"],
-["7050",800,0.25,"N"],
-["7075 · AlZnMgCu1,5 · 3.4365",800,0.25,"N"],
-["70SPb20",4700,0.25,"S"],
-["7175",800,0.25,"N"],
-["7178",800,0.25,"N"],
-["7475",800,0.25,"N"],
-["75CrMoNiW67 · 1.2762",2450,0.23,"P"],
-["8017",800,0.25,"N"],
-["8024",750,0.25,"N"],
-["8090",750,0.25,"N"],
-["8091",750,0.25,"N"],
-["8093",750,0.25,"N"],
-["8620 · 21NiCrMo2 · 1.6523",1775,0.24,"P"],
-["8630 · 27CrNiMo2 · 1.6545",1775,0.24,"P"],
-["8740 · 40NiCrMo22 · 1.6546",1775,0.24,"P"],
-["X1CrNiMoCu25-20-5 · 904 L · 1.4539",2150,0.2,"M"],
-["90MnCrV8 · 90MCV8 · 1.2842",1775,0.24,"P"],
-["9254 · 55Si7 · 9255 · 1.0904",1775,0.24,"P"],
-["9262 · 60SiCr7 · 1.0961",1775,0.24,"P"],
-["9310 · 14NiCrMo134 · 1.6657",1775,0.24,"P"],
-["9840 · 36CrNiMo4 · 1.6511",1775,0.24,"P"],
-["ASTM 368 · X5NiCrTi2515 · A-286 · 1.4980",3100,0.24,"S"],
-["A100",4700,0.25,"S"],
-["A105 · C22-8",1775,0.24,"P"],
-["P235GH · A106GB",1775,0.24,"P"],
-["A12875 · GX120Mn12 · A128.75 · 1.3401",2450,0.23,"P"],
-["ASTMA182F22 · 10CrMo910 · A182 · 1.7380",1775,0.24,"P"],
-["ASTMA182F11-F12 · 13CrMo44 · A182 · 1.7335",1775,0.24,"P"],
-["A2 · X100CrMoV51 · 1.2363",2450,0.23,"P"],
-["A2 · X100CrMoV5 1 · A2 (Hardenned) · 1.2363",4700,0.25,"P"],
-["ASTMA204Gr.A · 15Mo3 · A204Gr.A · 1.5415",1775,0.24,"P"],
-["A234WPB",1775,0.24,"P"],
-["A234WPL6",1775,0.24,"P"],
-["A27 65.35 · GS.45 · 1.0443",1350,0.21,"P"],
-["Fe310.0 (St33) · A33 · 1.0035",1350,0.21,"P"],
-["P265GH · A333G6",1775,0.24,"P"],
-["Ust34-2 · A34-2 · 1.0028",1350,0.21,"P"],
-["RSt34-2 · A34-2NE · 1.0034",1350,0.21,"P"],
-["A350LF2",1775,0.24,"P"],
-["ASTMA350LF5 · 14Ni6 · A350LF5 · 1.5622",1775,0.24,"P"],
-["A335A · A355A · 1.4545",2450,0.23,"M"],
-["A36 · ST-37-2 · 1.0117",1350,0.21,"P"],
-["A515 65 · H I · A515.65 · 1.0345",1350,0.21,"P"],
-["A516Gr.70 · 17Mn4/ A515Gr.70/ A414Gr.F · A516 · 1.0481",1500,0.22,"P"],
-["P265GH · A516G60",1500,0.22,"P"],
-["P295GH · A516G70",1500,0.22,"P"],
-["A537Cl.1/ A414Gr.G/A612 · 19Mn6 · A537 · 1.0473",1500,0.22,"P"],
-["A570Gr.50/ A572Gr.50 · Fe490-2 (St50-2) · A570 · 1.0050",1500,0.22,"P"],
-["S355JR · Fe510 · St52 · 1.0045",1500,0.22,"P"],
-["A570Gr.33,36 · Fe360B (Ust37-2) · A570 · 1.0036",1500,0.22,"P"],
-["A570Gr.40 · Fe430B (St44-2) · A570 · 1.0044",1500,0.22,"P"],
-["A570 36 · RSt37.2 · A570.36 · 1.0038",1350,0.21,"P"],
-["A572Gr.65 · Fe590-2 (St60-2) · A572 · 1.0060",1500,0.22,"P"],
-["A572.60",1500,0.22,"P"],
-["A573Gr.70/ A611Gr.D · Fe430D1 (St44-3) · A573 · 1.0144",1350,0.21,"P"],
-["A573.81 65 · St37.3 · A573.81.65 · 1.0116",1775,0.24,"P"],
-["A6",2450,0.23,"P"],
-["A619(1008) · RRSt3 · A619 · 1.0347",2450,0.23,"P"],
-["A633Gr.C · StE355 · A633 · 1.0562",1350,0.21,"P"],
-["A7",2450,0.23,"P"],
-["Fe690-2 (St70-2) · A70-2 · 1.0070",1500,0.22,"P"],
-["A738 · Fe510D2 (Ast52) · 1.0577",1500,0.22,"P"],
-["AMS 6532 · Aermet 100",1875,0.21,"P"],
-["Aermet 310",1875,0.21,"P"],
-["Aermet 340",1875,0.21,"P"],
-["AL 29-4C",2150,0.2,"N"],
-["ASTM B753 · AL 4750",3300,0.24,"S"],
-["AL-6XN",2150,0.2,"N"],
-["AL-6XN Plus",2150,0.2,"N"],
-["Allcorr",3300,0.24,"S"],
-["AM 350",2150,0.2,"P"],
-["Armco 18",2600,0.24,"P"],
-["Armco 20-45-5",3300,0.24,"P"],
-["AlSi7Mg · AS7G",800,0.25,"N"],
-["Astroloy",3300,0.24,"P"],
-["B-148-52 · G-CuAl10Ni · 2.0975",700,0.27,"N"],
-["B163 · X10NiCrAlTi32-20 · 1.4876",2150,0.2,"S"],
-["420F MOD · X 22 CrMoNiS 13 1 · Bioline 4C27A",2150,0.2,"P"],
-["C18200 · CuCrZr · 2.1293",700,0.27,"N"],
-["C2300 · G-CuPb15Sn · 2.1182",700,0.27,"N"],
-["1025 · C25 · 1.0406",1500,0.22,"P"],
-["C27200 · CuZn37 · 2.0321",700,0.27,"N"],
-["C36000 · CuZn36Pb3 · 2.0375",700,0.27,"N"],
-["C63000 · CuAl10Ni5Fe4 · 2.0966",700,0.27,"N"],
-["C81500 · G-CuCrF35 · 2.1292",700,0.27,"N"],
-["C83600 · G-CuSn5ZnPb · 2.1096",700,0.27,"N"],
-["C83600 · G-CuSn2ZnPb · 2.1098",700,0.27,"N"],
-["C86200 · G-CuZn34Al2 · 2.0596",700,0.27,"N"],
-["C86500 · G-CuZn35Al1 · 2.0592",700,0.27,"N"],
-["C90700 · G-CuSn10 · 2.1050",700,0.27,"N"],
-["C90800 · G-CuSn12 · 2.1052",700,0.27,"N"],
-["C93200 · G-CuSn75Pb · 2.1090",700,0.27,"N"],
-["CF-8 · X6CrNi18-9 · 1.4308",2150,0.2,"M"],
-["CF-8M · X6CrNiMo18-10 · 1.4408",2150,0.2,"M"],
-["AMS 5936 · Custom 465",2150,0.2,"P"],
-["CuZn15 · 2.0240",700,0.27,"N"],
-["D2 · X165CrMoV12 · 1.2601",2450,0.23,"P"],
-["D3 · X210Cr12 · 1.2080",2450,0.23,"P"],
-["D4(D6) · X210CrW12 · 1.2436",2450,0.23,"P"],
-["Datalloy 2",2150,0.2,"P"],
-["5725 · Discaloy 16",3100,0.24,"P"],
-["ASTM A638 · Discaloy 24",3100,0.24,"P"],
-["ASTM A182 Grade F51 · Duplex 1803 (F51)",2150,0.2,"M"],
-["Duplex 2003",2150,0.2,"M"],
-["Duplex 2102",2150,0.2,"M"],
-["ASTM A182 Grade F60 · X2CrNiMoN22-5-3 · Duplex 2205 (F60 / F51) · 1.4462",2150,0.2,"M"],
-["ASTM A182 Grade F68 · X2CrNiN23-4 · Duplex 2304 (F68) · 1.4362",2150,0.2,"M"],
-["Duplex 255",2150,0.2,"M"],
-["ASTM A182 Grade F61 · X2CrNiMoN25-6-3 · Duplex 2550 (F61) · 1.4507",2150,0.2,"M"],
-["ASTM A182 Grade F55 · X2CrNiMoCuWN25-7-4 · Duplex 2760 (F55) · 1.4501",2150,0.2,"M"],
-["Duplex LDX2101",2150,0.2,"M"],
-["Duraloy 22H",3300,0.24,"P"],
-["Duraloy Super 22H",3300,0.24,"P"],
-["X2NiCoMoTi180905 · Durimphy",4600,0.25,"S"],
-["ASTM B625 · E-Brite Alloy",2150,0.2,"N"],
-["E-Cu57 · 2.0060",700,0.27,"N"],
-["EV8 · X53CrMnNiN21-9 · 1.4871",2150,0.2,"M"],
-["ASTM F1537 · F 1537",3300,0.24,"P"],
-["Ferrium® S53®",4600,0.25,"S"],
-["FV535",2450,0.23,"P"],
-["FV607",2150,0.2,"P"],
-["G-CuZn40Fe · 2.0590",700,0.27,"N"],
-["A48-20B · GG10 · 0.6010",1150,0.2,"K"],
-["A48-25B · GG15 · 0.6015",1150,0.2,"K"],
-["A48-30B · GG20 · 0.6020",1150,0.2,"K"],
-["A48-35B · GG25 · 0.6025",1350,0.28,"K"],
-["A48-45B · GG30 · 0.6030",1350,0.28,"K"],
-["A48-50B · GG35 · 0.6035",1350,0.28,"K"],
-["A48-55B · GG40 · 0.6040",1350,0.28,"K"],
-["65-45-12 · GGG-50 · GGG--40Mo0.5 · 0.7050",1225,0.25,"K"],
-["GGG-35.3 · 0.7033",1225,0.25,"K"],
-["60-40-18 · GGG-40 · 0.7040",1225,0.25,"K"],
-["GGG-50",1350,0.28,"K"],
-["80-55-06 · GGG-60 · 0.7060",1350,0.28,"K"],
-["100-70-03 · GGG-70 · 0.7070",1350,0.28,"K"],
-["120-90-02 · GGG-80 · 0.7080",1350,0.28,"K"],
-["A 439 Type D-2C · GGG-Ni22 · 0.7670",1225,0.25,"K"],
-["A 439 Type D-5 · GGG-Ni35 · 0.7683",1225,0.25,"K"],
-["A 439 Type D-2B · GGG-NiCr20.3 · 0.7661",1350,0.28,"K"],
-["A 439 Type D-2 · GGG-NiCr20.2 · GGG-NiCr202 · 0.7660",1225,0.25,"K"],
-["A 439 Type D-3A · GGG-NiCr30.1 · 0.7677",1350,0.28,"K"],
-["A 439 Type D-3 · GGG-NiCr30.3 · GGG-NiCr303 · 0.7676",1225,0.25,"K"],
-["A 439 Type D-5B · GGG-NiCr35.3 · GGG-NiCr353 · 0.7685",1225,0.25,"K"],
-["GGG-NiCrNb20.2 · 0.7659",1350,0.28,"K"],
-["GGG-NiMn13.7 · 0.7652",1350,0.28,"K"],
-["A 571 Type D-2M · GGG-NiMn23.4 · GGG-NiMn234 · 0.7673",1225,0.25,"K"],
-["A 439 Type D-4 · GGG-NiSiCr30.5.5 · GGG-NiSi3055 · 0.7680",1350,0.28,"K"],
-["GGG-NiSiCr20.5.2 · 0.7665",1350,0.28,"K"],
-["GGG-NiSiCr30.5.2 · 0.7679",1350,0.28,"K"],
-["GGG-NiSiCr35.5.2 · 0.7688",1350,0.28,"K"],
-["GGG120B",4600,0.25,"K"],
-["GGG140B",4600,0.25,"K"],
-["GGG80B",4600,0.25,"K"],
-["GGG90B",4600,0.25,"K"],
-["AlSl 686 · GMR 235",3300,0.24,"S"],
-["NiCr16MoAl · GMR 235-D",3300,0.24,"P"],
-["5508 · Greek Ascoloy - 418",3100,0.24,"P"],
-["32510 · GTS-35-10 · 0.8135",1225,0.25,"P"],
-["GTS-45-06",1225,0.25,"P"],
-["GTS-55-04",1420,0.3,"P"],
-["70003 · GTS-65-02 · 0.8165",1420,0.3,"P"],
-["A220-80002 · GTS-70-02 · 0.8170",1420,0.3,"P"],
-["GTW-35-04 · 0.8035",1225,0.25,"P"],
-["GTW-40-05 · 0.8040",1225,0.25,"P"],
-["GTW-45-07 · 0.8045",1225,0.25,"P"],
-["H10 · X32CrMoV33 · 1.2365",2450,0.23,"P"],
-["H10",4600,0.25,"S"],
-["H10A · X32CrMoCoV33.3 · 1.2885",2450,0.23,"P"],
-["H11 · X38CrMoV51 · 1.2343",2450,0.23,"P"],
-["H11",4600,0.25,"S"],
-["H12",4600,0.25,"S"],
-["H13 · X40CrMoV51 · 1.2344",2450,0.23,"P"],
-["H19",4600,0.25,"S"],
-["H21 · X30WCrV93 · 1.2581",2450,0.23,"P"],
-["H21",4600,0.25,"S"],
-["H46",2150,0.2,"P"],
-["Hardox 450",4600,0.25,"S"],
-["Hardox 500",4600,0.25,"S"],
-["Hardox 550",4700,0.25,"S"],
-["Hardox 600",4700,0.25,"S"],
-["Hardox400",2450,0.23,"P"],
-["HardoxHiTuf",2450,0.23,"P"],
-["5396A · S.NiMo30 · Hastelloy B · 2.48",3300,0.24,"S"],
-["Hastelloy B-2",3300,0.24,"S"],
-["Hastelloy C-22",3300,0.24,"S"],
-["G-NiMo30 · Hastelloy C-276 · 2.4819",3300,0.24,"S"],
-["Hastelloy C-4",3300,0.24,"S"],
-["Hastelloy G",3300,0.24,"S"],
-["Hastelloy G-3 · 2.4619",3300,0.24,"S"],
-["Hastelloy N",3300,0.24,"S"],
-["Hastelloy R235",3300,0.24,"S"],
-["Hastelloy S",3300,0.24,"S"],
-["Hastelloy W",3300,0.24,"S"],
-["5536 · NiCr22FeMo · Hastelloy X · 2.4603",3300,0.24,"S"],
-["5772 · Haynes 188",3300,0.24,"P"],
-["5759 · LW2.4964 · Haynes 25",3300,0.24,"P"],
-["Haynes 263",3300,0.24,"P"],
-["5768 · X12CrCoNi2120 · Haynes 556",3300,0.24,"P"],
-["5540 · NiCr15Fe · Haynes 600 · 2.4816",3300,0.24,"S"],
-["5715 · Haynes 601 · 2.4851",3300,0.24,"S"],
-["ASME SB443 · NiCr22Mo9Nb · Haynes 625 · 2.4856",3300,0.24,"S"],
-["NiCr29Fe · Haynes 690 · 2.4642",3300,0.24,"S"],
-["Haynes 75",3300,0.24,"P"],
-["5542 · Haynes X-750 · 2.4669",3300,0.24,"S"],
-["HNV3 · X45CrSi9-3 · 1.4718",1875,0.21,"M"],
-["ASTM F-75 · CoCr28Mo · HS 21",3300,0.24,"P"],
-["AlSl 670 · CoCr20W15Ni · HS 25",3300,0.24,"S"],
-["5380 · CoCr26Ni14Mo · HS 30",3300,0.24,"P"],
-["ASTM A567 · CoCr25NiW · HS 31",3300,0.24,"P"],
-["CoCr19W14NiB · HS 36",3300,0.24,"P"],
-["HW3 · X45GrSi93 · 1.4718",2450,0.23,"M"],
-["A276 · X2CrNiMoCoN28-8-5-1 · Hyper Duplex 2707 (A276) · 1.4658",2150,0.2,"M"],
-["5397 · NiCo15Cr10MoAlTi · IN100 · 2.4674",3300,0.24,"S"],
-["ASTM B463 · Incoloy 020 · 2.4660",2600,0.24,"S"],
-["ASME SB409 · X10NiCrAlTi3220 · Incoloy 800",2600,0.24,"S"],
-["5552 · G.X50CrNi3030 · Incoloy 801 · 1.4868",2600,0.24,"S"],
-["Incoloy 802",2600,0.24,"S"],
-["Incoloy 803",2600,0.24,"S"],
-["Incoloy 804",3300,0.24,"S"],
-["ASME SB163 · NiCr21Mo · Incoloy 825 · 2.4858",3300,0.24,"S"],
-["5660 · NiFe35Cr14MoTi · Incoloy 901 · 2.4662",3300,0.24,"S"],
-["NiFe42K15Nb · Incoloy 903",3300,0.24,"S"],
-["Incoloy 925",3300,0.24,"S"],
-["X12NiCrSi3616 · Incoloy DS",2600,0.24,"S"],
-["Inconel 050",3300,0.24,"S"],
-["Inconel 182",3300,0.24,"S"],
-["ASME SB575 · Inconel 22",3300,0.24,"S"],
-["Inconel 230",3300,0.24,"S"],
-["5540 · NiCr15Fe · Inconel 600 · 2.4640",3300,0.24,"S"],
-["Inconel 600SP",3300,0.24,"S"],
-["5715 · Inconel 601 · 2.4851",3300,0.24,"S"],
-["Inconel 601GC",3300,0.24,"S"],
-["Inconel 603XL",3300,0.24,"S"],
-["Inconel 604",3300,0.24,"S"],
-["Inconel 606",3300,0.24,"S"],
-["Inconel 613",3300,0.24,"S"],
-["NiCr23Co12Mo · Inconel 617 · 2.4663",3300,0.24,"S"],
-["Inconel 62",3300,0.24,"S"],
-["Inconel 622 · 2.4602",3300,0.24,"S"],
-["ASME SB443.4 · NiCr22Mo9Nb · Inconel 625 · 2.4856",3300,0.24,"S"],
-["Inconel 625LCF",3300,0.24,"S"],
-["Inconel 657",3300,0.24,"S"],
-["Inconel 671",3300,0.24,"S"],
-["Inconel 672",3300,0.24,"S"],
-["Inconel 686",3300,0.24,"S"],
-["Inconel 690 · 2.4642",3300,0.24,"S"],
-["Inconel 691",3300,0.24,"S"],
-["Inconel 693",3300,0.24,"S"],
-["5550 · Inconel 702",3300,0.24,"S"],
-["AMS 5702 · Inconel 706",3300,0.24,"S"],
-["5383 · NiCr19Fe19NbMo · Inconel 718 · 2.4668",3300,0.24,"S"],
-["Inconel 718 DA",3300,0.24,"S"],
-["Inconel 718 OP",3300,0.24,"S"],
-["Inconel 718 Plus",3300,0.24,"S"],
-["Inconel 720",3300,0.24,"S"],
-["Inconel 721",3300,0.24,"S"],
-["5541 · NiCr16FeTi · Inconel 722",3300,0.24,"S"],
-["Inconel 725",3300,0.24,"S"],
-["Inconel 725HS",3300,0.24,"S"],
-["Inconel 738",3300,0.24,"S"],
-["Inconel 740",3300,0.24,"S"],
-["Inconel 783",3300,0.24,"S"],
-["Inconel 800",2600,0.24,"S"],
-["Inconel 800H",2600,0.24,"S"],
-["Inconel 82",3300,0.24,"S"],
-["Inconel 939",3300,0.24,"S"],
-["Inconel C-276",3300,0.24,"S"],
-["Inconel G",3300,0.24,"S"],
-["Inconel G-3",3300,0.24,"S"],
-["NiCr22Fe18Mo · Inconel HX",3300,0.24,"S"],
-["Inconel MA 6000",3300,0.24,"S"],
-["Inconel MA754",3300,0.24,"S"],
-["Inconel MA758",3300,0.24,"S"],
-["5542 · NiCr16FeTi · Inconel X-750 · 2.4669",3300,0.24,"S"],
-["Inconel X-751",3300,0.24,"S"],
-["ASTM F1684 · Invar 36",2600,0.24,"P"],
-["ASTM F30 · Invar 42",2600,0.24,"P"],
-["NiCr20Co18Ti · Jessop G81",3300,0.24,"P"],
-["Jetalloy 209",3300,0.24,"P"],
-["5718.9 · X12CrNiMoV12-3 · Jethete M152 · 1.4939",2150,0.2,"M"],
-["Jethete M448",2150,0.2,"P"],
-["X19CrMoNbVN11-1 · Jethete X19",2150,0.2,"P"],
-["X21CrMoV12-1 · Jethete X20 · 1.4923",2150,0.2,"M"],
-["K12",4600,0.25,"S"],
-["K12 (HT)",4700,0.25,"S"],
-["L 251",3300,0.24,"P"],
-["5759 · CoCr20W15Ni · L 605 · 2.4964",3300,0.24,"S"],
-["L1",2450,0.23,"P"],
-["L3 · 100Cr6 · 1.2067",2450,0.23,"P"],
-["L6 · 55NiCrMoV6 · 1.2713",2450,0.23,"P"],
-["L6",4700,0.25,"S"],
-["M 203",3300,0.24,"P"],
-["M 204",3300,0.24,"P"],
-["M 205",3300,0.24,"P"],
-["5551 · G-NiCr19Co · M-252",3300,0.24,"P"],
-["M2 · HS-6-5-2C · 1.3343",2450,0.23,"P"],
-["M3",2450,0.23,"P"],
-["M35 · S6/5/2/5 · 1.3243",2450,0.23,"P"],
-["M7",2450,0.23,"P"],
-["MAR-M 247",3300,0.24,"P"],
-["CoCrW10TaZrB · MAR-M 302",3300,0.24,"P"],
-["CoCr22W9TaZrNb · MAR-M 322",3300,0.24,"P"],
-["CoCr24Ni10WTaZrB · MAR-M 509",3300,0.24,"P"],
-["MAR-M 905",3300,0.24,"P"],
-["CoCr20Ni20Ta · MAR-M 918",3300,0.24,"P"],
-["Maraging C200",4600,0.25,"S"],
-["6501, 6512, 6520 · Maraging C250",4600,0.25,"S"],
-["6514 · Maraging C300",4600,0.25,"S"],
-["Maraging C350",4600,0.25,"S"],
-["Maraging T200",4600,0.25,"S"],
-["6518, 6519, 6591 · Maraging T250",4600,0.25,"S"],
-["Maraging T300",4600,0.25,"S"],
-["Marval 18",3100,0.24,"P"],
-["Marval X12",3100,0.24,"P"],
-["Mh97+Pb",4700,0.25,"S"],
-["4544 · NiCu30Fe · Monel 400 · 2.4360",3300,0.24,"S"],
-["4676 · NiCu30Al · Monel K500 · 2.4375",3300,0.24,"S"],
-["4674 · Monel R405",3300,0.24,"S"],
-["MP159",3300,0.24,"P"],
-["MP35N",3300,0.24,"P"],
-["5768 · Multimet N-155 · 1.4971",3300,0.24,"M"],
-["Multimet N-156",3300,0.24,"P"],
-["ASME SB-160 - SB-163 · 17750-17754 · Nickel 200 Alloy",3300,0.24,"S"],
-["AMS 5553 · 17740 · Nickel 201 Alloy",3300,0.24,"S"],
-["5391A · G.NiCr13Al16MoNb · Nimocast 713",3300,0.24,"P"],
-["Nimocast 80",3300,0.24,"P"],
-["Nimocast 90",3300,0.24,"P"],
-["NiFe33Cr17Mo · Nimocast PD16",3300,0.24,"P"],
-["Nimocast PE10",3300,0.24,"P"],
-["Nimocast PK24",3300,0.24,"P"],
-["Nimonic 101",3300,0.24,"S"],
-["NiCo20Cr15MoAlTi · Nimonic 105 · 2.4634",3300,0.24,"S"],
-["NiCo15Cr15MoAlTi · Nimonic 115 · 2.4636",3300,0.24,"S"],
-["NiCr20Ti · Nimonic 75 · 2.4630",3300,0.24,"S"],
-["NiCr20TiAl · Nimonic 80A · 2.4631",3300,0.24,"S"],
-["Nimonic 86",3300,0.24,"S"],
-["NiCr20Co18Ti · Nimonic 90 · 2.4632",3300,0.24,"S"],
-["5660, 5661 · NiCr15MoTi · Nimonic 901 · 2.4662",3300,0.24,"S"],
-["Nimonic 91",3300,0.24,"S"],
-["Nimonic 95",3300,0.24,"S"],
-["ASME SB575 · Nimonic C22",3300,0.24,"S"],
-["NiCr20CoMoTi · Nimonic C263 · 2.4650",3300,0.24,"S"],
-["ASME SB575 · Nimonic C276 · 2.4819",3300,0.24,"S"],
-["5536E · NiCr22Fe18Mo · Nimonic PE13",3300,0.24,"S"],
-["NiFe33Cr17Mo · Nimonic PE16",3300,0.24,"S"],
-["5751A · NiCr18CoMo · Nimonic PK25 · 2.4666",3300,0.24,"S"],
-["Nimonic PK31",3300,0.24,"S"],
-["NiCr20Co16MoTi · Nimonic PK33",3300,0.24,"S"],
-["Nitronic 50",2150,0.2,"P"],
-["Nitronic 60",2150,0.2,"P"],
-["O1 · 100MnCrW4 · 1.2510",2450,0.23,"P"],
-["P2 · 21MnCr5 · 1.2162",2450,0.23,"P"],
-["P20 · 40CrMnMo7 · 1.2311",2450,0.23,"P"],
-["P20+S · 40CrMnMoS86 · 1.2312",2450,0.23,"P"],
-["P21 · X19NiCrMo4 · 1.2764",2450,0.23,"P"],
-["P4 · X6CrMo4 · 1.2341",2450,0.23,"P"],
-["AISI 686 · R-235",3300,0.24,"P"],
-["5592, 5716 · RA 330",2600,0.24,"P"],
-["AlSl 690 · Refractaloy 26",3300,0.24,"S"],
-["NiCo15Cr10MoAlTi · René 100 · 2.4674",3300,0.24,"S"],
-["René 104",3300,0.24,"P"],
-["René 125",3300,0.24,"P"],
-["5712, 5713 · NiCr19Co11MoTi · René 41 · 2.4973",3300,0.24,"S"],
-["René 63",3300,0.24,"P"],
-["René 77",3300,0.24,"P"],
-["René 80",3300,0.24,"P"],
-["René 95",3300,0.24,"P"],
-["ASTM F1586 · REX 734",2150,0.2,"P"],
-["5533 · X40CoCrNi2020 · S 590",3300,0.24,"P"],
-["5534 · CoCr20Ni20W · S 816 · 2.4979",3300,0.24,"S"],
-["S1 · 45WCrV7 · 1.2542",2450,0.23,"P"],
-["S240",2150,0.2,"P"],
-["S4 · 60MnSiCr4 · 1.2826",2450,0.23,"P"],
-["S7",2450,0.23,"P"],
-["X2NiCrAlTi3220 · Sanicro 30",3300,0.24,"S"],
-["Staballoy AG17",2150,0.2,"P"],
-["X2CrNi18-13-3 · Staybrite® 4435NCu",2150,0.2,"P"],
-["Stellite 1",3300,0.24,"S"],
-["Stellite 100",3300,0.24,"S"],
-["Stellite 12",3300,0.24,"S"],
-["Stellite 151",3300,0.24,"S"],
-["Stellite 188",3300,0.24,"S"],
-["Stellite 19",3300,0.24,"S"],
-["Stellite 20",3300,0.24,"S"],
-["Stellite 21",3300,0.24,"S"],
-["Stellite 23",3300,0.24,"S"],
-["5759 · CoCr20W15Ni · Stellite 25 (L605) · 2.4964",3300,0.24,"S"],
-["Stellite 3",3300,0.24,"S"],
-["Stellite 30",3300,0.24,"S"],
-["ASTM A567 · CoCr25NiW · Stellite 31 (X40)",3300,0.24,"S"],
-["Stellite 4",3300,0.24,"S"],
-["Stellite 45",3300,0.24,"S"],
-["Stellite 6",3300,0.24,"S"],
-["Stellite 7",3300,0.24,"S"],
-["Stellite 8 (F75)",3300,0.24,"S"],
-["NiCo32Cr26Mo · Stelloy HS27",3300,0.24,"P"],
-["X2CrNiMoCuN25-6-3 · Super duplex 2507",2150,0.2,"M"],
-["Super Duplex 4565",2150,0.2,"M"],
-["Super Invar 32-5",2600,0.24,"P"],
-["T1 · S18.0.1 · 1.3355",2450,0.23,"P"],
-["T4 · S18.1.2.5 · 1.3255",2450,0.23,"P"],
-["Ti-10.2.3",2110,0.22,"S"],
-["Ti-11.5Mo-6Zr-4.5Sn",2110,0.22,"S"],
-["Ti-12Mo-6Zr-2Fe (TMZF)",2110,0.22,"S"],
-["Ti-13Nb-13Zr",2110,0.22,"S"],
-["4917 · TiV13Cr11Al3 · Ti-13V-11Cr-3Al",2110,0.22,"S"],
-["Ti-15-333",2110,0.22,"S"],
-["Ti-15Mo (Alpha + Beta)",2110,0.22,"S"],
-["Ti-15Mo (Beta)",2110,0.22,"S"],
-["ASTM Grade 21 · Ti-15Mo-3Nb-3Al-0.2Si",2110,0.22,"S"],
-["4943, 4944 · Ti-3Al-2.5V",2110,0.22,"S"],
-["Ti-3Al-8V-6Cr-4Mo-4Zr",2110,0.22,"S"],
-["Ti-425",2110,0.22,"S"],
-["Ti-425 MIL",2110,0.22,"S"],
-["Ti-45Nb",2110,0.22,"S"],
-["Ti-48Al-2Cr-2Nb",2110,0.22,"S"],
-["TiAl4Mo4Sn2Si0.5 · Ti-4Al-4Mo-2Sn-0.5Si",2110,0.22,"S"],
-["TiAl4Mo4Sn4Si0.5 · Ti-4Al-4Mo-4Sn-0.5Si",2110,0.22,"S"],
-["Ti-5Al-2.5Fe (Tikrutan)",2110,0.22,"S"],
-["ASTM B 265 · TiAl5Sn2 · Ti-5Al-2.5Sn · 3.7115",3300,0.24,"S"],
-["4995 · Ti5Al2Sn2Zr4Cr4Mo · Ti-5Al-2Sn-2Zr-4Cr-4Mo",2110,0.22,"S"],
-["Ti-5Al-5Mo-5V-1Cr-1Fe",2110,0.22,"S"],
-["Ti-5Al-5V-5Mo-3Cr",2110,0.22,"S"],
-["4981 · Ti-6-2-4-6",2110,0.22,"S"],
-["Ti-6-7",2110,0.22,"S"],
-["Ti-6Al-2Sn-2Zr-2Mn-2Cr-0.2Si",2110,0.22,"S"],
-["4906, 4920, 4928, · TiAl6V4 · Ti-6Al-4V (Grade 5)",2110,0.22,"S"],
-["4907, 4930, 4931 · Ti-6Al-4V ELI",2110,0.22,"S"],
-["4906, 4920, 4928, · TiAl6V4 · Ti-6Al-4V MIL",2110,0.22,"S"],
-["4906, 4920, 4928, · TiAl6V4 · Ti-6Al-4V MIL (HT)",2110,0.22,"S"],
-["Ti-6Al-4Zr-2Mo-2Sn",2110,0.22,"S"],
-["4919, 4975, 4976 · TiAl6Zr4Mo2Sn2 · Ti-6Al-4Zr-2Mo-2Sn-0.2Si",2110,0.22,"S"],
-["TiA6Zr5Mo0.5Si0.25 · Ti-6Al-5Zr-0.5Mo-0.25Si",2110,0.22,"S"],
-["TiAl6Zr5Mo4CuSi0.2 · Ti-6Al-5Zr-4Mo-Cu-0.2Si",2110,0.22,"S"],
-["4971 · TiAl16V6Sn2 · Ti-6Al-6V-2Sn",2110,0.22,"S"],
-["TiAl7Nb · Ti-6Al-7Nb",2110,0.22,"S"],
-["ASTM B381 · TiAl7Mo4 · Ti-7Al-4Mo",2110,0.22,"S"],
-["4915, 4933, 4972 · TiAl8Mo1V1 · Ti-8Al-1Mo-1V",2110,0.22,"S"],
-["Ti-8Mo-8V-2Fe-3Al",2110,0.22,"S"],
-["Grade 1 B381F4 · Ti-99.5 · Ti-99.5 (Grade 1)",1700,0.23,"S"],
-["Grade 2 B381F3 · Ti-99.6 · Ti-99.6 (Grade 2)",1700,0.23,"S"],
-["Grade 3 B381F2 · Ti-99.7 · Ti-99.7 (Grade 3)",1700,0.23,"S"],
-["Grade 4 B381F1 · Ti-99.8 · Ti-99.8 (grade 4)",1700,0.23,"S"],
-["NiTa9Co8W6CrAl · TRW VIA",3300,0.24,"P"],
-["AlSl 684 · NiCr18CoMoAlTi · Udimet 500 · 2.4983",3300,0.24,"S"],
-["Udimet 520",3300,0.24,"S"],
-["NiCr19NbMo · Udimet 630",3300,0.24,"S"],
-["AlSl 687 · NiCo15Cr15MoAlTi · Udimet 700 · 2.4636",3300,0.24,"S"],
-["Udimet 710",3300,0.24,"S"],
-["5383 · NiCr19Fe19NbMo · Udimet 718 · 2.4668",3300,0.24,"S"],
-["Udimet 720",3300,0.24,"S"],
-["Udimet B-250",3100,0.24,"S"],
-["Udimet B-300",3100,0.24,"S"],
-["X2CrNiN23-4 · Uranus 35N",2150,0.2,"P"],
-["X2CrNiMoN22-5-3 · Uranus 45N22CrMo",2150,0.2,"P"],
-["X2CrNiMoCuN25-6-3 · Uranus 52N+",2150,0.2,"P"],
-["X1CrNi25-21 · Uranus 65",2150,0.2,"P"],
-["X1NiCrMoCuN20-18-7 · Uranus B25 6Mo",2150,0.2,"P"],
-["X1NiCrMoCuN25-20-7 · Uranus B26 6Mo",2150,0.2,"P"],
-["X1NiCrMoCu31-27-4 · Uranus B28",2150,0.2,"P"],
-["X1NiCrMoCuN25-20-5 · Uranus B6 · 1.4539",2150,0.2,"M"],
-["X1NiCrMoCu22-24-6 · Uranus B66",2150,0.2,"P"],
-["X1CrNiSi18-15-4 · Uranus S1 4%Si",2150,0.2,"P"],
-["CoCr25Ni20MoWNb · V-36",3300,0.24,"P"],
-["AlSl:665 · W-545",3100,0.24,"N"],
-["W110",1775,0.24,"P"],
-["W112 · C125W · 1.1663",1700,0.24,"P"],
-["W210 · 100V1 · 1.2833",1775,0.24,"P"],
-["5544 · NiCr20Co14MoTi · Waspaloy® · 2.4654",3300,0.24,"S"],
-["CoCr21Mo11W · WI-52",3300,0.24,"P"],
-["ASTM A567 · CoCr25NiW · X 40",3300,0.24,"P"],
-["X 45",3300,0.24,"P"],
-["X 50",3300,0.24,"P"],
-["X 63",3300,0.24,"P"],
-["X10CrAl18 · 1.4742",1875,0.21,"M"],
-["X12CrNiMoS18-11 · 1.4427",1875,0.21,"M"],
-["X12CrNiWTi16-3",1875,0.21,"S"],
-["X17CrNi16-02 · 1.4057",1875,0.21,"M"],
-["X20CrNi17-2",1875,0.21,"P"],
-["X20CrNiMo22-5-3",1875,0.21,"P"],
-["ASTM A437-76 Grade B4B · X22CrMoV12-1 = ST12T · X22CrMoV12.1",1875,0.21,"P"],
-["X2CrNiMo18-15-3",1875,0.21,"P"],
-["X30Cr13",1875,0.21,"P"],
-["X30CrMoN15-1 · 1.4028",1875,0.21,"M"],
-["X3CrNiCuTiNb12-9",1875,0.21,"P"],
-["ASTM F899 · X40CrMoVN16-2 · 1.4123",2150,0.2,"M"],
-["X40CrNiSi25-20 · 1.4848",2150,0.2,"M"],
-["X40CrSiMo10-2 · 1.4731",2150,0.2,"M"],
-["X40NiCrSi38-18 · 1.4865",2150,0.2,"M"],
-["X45CrNiW18-9 · 1.4873",2150,0.2,"M"],
-["X46CrS13",1875,0.21,"P"],
-["X4CrNiMo16-5-1 · 1.4418",1875,0.21,"M"],
-["X8CrCoNiMo10-6",2150,0.2,"P"],
-["X8CrMnMoN23-21-1",2150,0.2,"P"],
-["X8CrNiSCu18-9",1875,0.21,"P"],
-["X90CrMoV18",1875,0.21,"P"],
-["ASTM F1314 · XM19",2150,0.2,"P"],
-["X3NiCoMoTi18.9.5 · Z2NKDT18-10-5 · 1.2709",2450,0.23,"S"],
-["Z38CDV5",4700,0.25,"S"],
-["X40CrMoV53 · Z38CDV5-3 · 1.2367",2450,0.23,"P"],
-];
+var KC_CHIPS=[['Acciaio C45','C45 \u00b7 1045'],['Inox 316L','X2CrNiMo17-12-2'],['Alluminio','AlSi7Mg'],['Ghisa GJL-250','EN-GJL-250'],['Titanio Ti6Al4V','TiAl6V4'],['42CrMo4 bonificato','42CrMo4 \u00b7 4140 \u00b7 1.7225 (bonificato)']];
+/* Le sigle dei materiali dal catalogo: una riga per sigla E condizione,
+   perche' 42CrMo4 ricotto (P6) e bonificato (P8) non si tagliano uguale.
+   Forma della riga, invariata rispetto a prima: [etichetta, kc, mc, gruppo].
+   Il gruppo adesso e' il codice vero ('P8'), non piu' la sola lettera. */
+var KCDB=(function(){
+  var out=[],i,m,g,pz,lab;
+  for(i=0;i<EPB.materiali.length;i++){
+    m=EPB.materiali[i]; g=GRPX[m.g]; if(!g)continue;
+    pz=[]; if(m.en)pz.push(m.en); if(m.aisi)pz.push(m.aisi); if(m.wnr)pz.push(m.wnr);
+    if(m.uni&&m.uni!==m.en)pz.push(m.uni);
+    lab=pz.join(' \u00b7 '); if(!lab)continue;
+    if(m.nota)lab+=' ('+m.nota+')';
+    out.push([lab,g.kc||0,g.mc||0,m.g]);
+  }
+  /* Il gruppo si puo' anche chiamare per nome: chi sa gia' di stare su un P8
+     non deve passare da una sigla che non e' la sua. */
+  for(i=0;i<EPB.gruppi.length;i++){
+    g=EPB.gruppi[i];
+    out.push([g.g+' \u00b7 '+g.fam+(g.cond?' ('+g.cond+')':''),g.kc||0,g.mc||0,g.g]);
+  }
+  return out;
+})();
 /* Aiuto contestuale per campo (a prova di principiante, resta tecnico) */
 var HELP={
   Dc:'Diametro dell’utensile (fresa/punta) o del pezzo (tornitura), in mm. Determina giri e velocità.',
@@ -2345,11 +1684,84 @@ var CS_MAP={secMat:1,matChips:1,matHint:1,toolTypeBar:1,
   secIn:2,secInLock:2,csRecall:2,spintaWrap:2,
   readout:3,moreDiv:3,pwCard:3,pwReadout:3,ecoCard:3,ecoReadout:3,kcNote:3,chartCard:3,
   jobCard:3,toolCard:3,cmpPanel:3,cmpOut:3,archCard:3,cutNote:3};
+/* ============ Tabelle e utensili del catalogo (file a parte) ============
+   366 KB: troppi per stare dentro index.html, e non indispensabili. Il
+   service worker se li mette in cache, quindi in officina ci sono comunque.
+   Se non arrivano l'app non si ferma: ripiega sui range del gruppo ISO e
+   continua a calcolare, dicendo da dove vengono i numeri. */
+var EPU=null,EPUST='idle';
+function loadEPU(poi,riprova){
+  if(EPU){if(poi)poi();return;}
+  if(EPUST==='load')return;
+  /* Un buco di rete non deve essere definitivo: al tocco successivo del campo
+     si ritenta. Non a ogni tasto pero', o si spara una richiesta per lettera. */
+  if(EPUST==='err'&&!riprova)return;
+  EPUST='load'; renderToolHint();
+  fetch('./matrix-utensili.json').then(function(r){
+    if(!r.ok)throw new Error('http '+r.status); return r.json();
+  }).then(function(j){
+    if(!j||!j.ut||!j.tab)throw new Error('file incompleto');
+    EPU=j; EPUST='ok';
+  })['catch'](function(){ EPUST='err'; })
+  .then(function(){ if(poi)poi(); renderToolHint(); renderSpinta(); csRecall(); applyMatHint(); });
+}
+/* Gli utensili con un codice che assomiglia a quello digitato. Il confronto
+   butta via spazi e punti: sul catalogo lo stesso codice si scrive in tre modi
+   e chi lo copia dalla bolla non deve indovinare quale. */
+function findTools(t){
+  t=(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!t||!EPU)return [];
+  var out=[],k;
+  for(k in EPU.ut){
+    if(k.toUpperCase().replace(/[^A-Z0-9]/g,'').indexOf(t)>=0){
+      out.push(k); if(out.length>=40)break;
+    }
+  }
+  out.sort(function(a,b){return a.length-b.length||(a<b?-1:1);});
+  return out;
+}
+/* L'intervallo che vale per quello che si ha in mano: quello stampato sul
+   catalogo per QUESTO utensile su QUESTO gruppo, se c'e'. Altrimenti il
+   generico della lettera ISO. Chi legge deve sapere quale dei due sta
+   guardando, quindi torna anche da dove viene. */
+function rangeCat(){
+  if(!EPU||!cut.epTool)return null;
+  var u=EPU.ut[cut.epTool]; if(!u)return null;
+  var t=EPU.tab[u.t]; if(!t||!t.righe)return null;
+  var r=t.righe[cut.matGroup]; if(!r)return null;
+  var o={cod:cut.epTool,grado:null,vc:null,lav:null,ap:null,f:null},k,x;
+  if(r.vc){
+    k=(cut.epGrado&&r.vc[cut.epGrado])?cut.epGrado:null;
+    if(!k&&u.ins&&r.vc[u.ins])k=u.ins;
+    if(!k)for(x in r.vc){k=x;break;}
+    if(k){o.grado=k; o.vc=r.vc[k];}
+  }
+  if(r.op){
+    k=(cut.epLav&&r.op[cut.epLav])?cut.epLav:null;
+    if(!k)for(x in r.op){k=x;break;}
+    if(k){o.lav=k; o.ap=r.op[k].ap; o.f=r.op[k].fz;}
+  }
+  return (o.vc||o.f!=null)?o:null;
+}
+/* Le lavorazioni e le qualita' inserto che la tabella prevede per questo
+   utensile su questo gruppo. */
+function rigaDi(){
+  if(!EPU||!cut.epTool)return null;
+  var u=EPU.ut[cut.epTool]; if(!u)return null;
+  var t=EPU.tab[u.t]; if(!t||!t.righe)return null;
+  return t.righe[cut.matGroup]||null;
+}
+function chiaviDi(c){
+  var r=rigaDi(); if(!r||!r[c])return [];
+  var out=[],k; for(k in r[c])out.push(k); out.sort(); return out;
+}
+function lavDi(){return chiaviDi('op');}
+function gradiDi(){return chiaviDi('vc');}
 var CSTEP=1;
 function csMax(){ return !cut.mat ? 1 : (CUTLAST==null ? 2 : 3); }
 function csSummary(n){
   var m=cut.mode,d=cut[m]||{};
-  if(n===1) return cut.mat ? (cut.mat.split(' · ')[0]+(cut.matGroup?' · ISO '+cut.matGroup:'')) : 'da scegliere';
+  if(n===1) return cut.mat ? (cut.mat.split(' · ')[0]+(cut.matGroup?' · '+cut.matGroup:'')) : 'da scegliere';
   if(n===2){ var pz=[]; if(num(d.Dc)>0)pz.push('Ø'+itc(fmt(d.Dc,2)));
     if(m==='mill'){ if(num(d.z)>0)pz.push('z'+d.z); if(num(d.ap)>0)pz.push('aₚ'+itc(fmt(d.ap,2))); if(num(d.ae)>0)pz.push('aₑ'+itc(fmt(d.ae,2))); }
     else if(num(d.ap)>0)pz.push('aₚ'+itc(fmt(d.ap,2)));
@@ -2359,43 +1771,66 @@ function csSummary(n){
 }
 function csRecall(){
   var box=$('#csRecall'); if(!box)return;
-  var g=GRP[cut.matGroup],m=cut.mode,on=!!(cut.mat&&CSTEP===2&&GRP[cut.matGroup]);
+  var g=GRP[isoOf()],m=cut.mode,on=!!cut.mat;
   box.hidden=!on; if(!on)return;
   $('#csRecallCap').textContent='Dal passo 1 · '+cut.mat;
   function c(k,v,u,d){return '<div class="c"><div class="k">'+esc(k)+'</div><div class="v">'+v+
     (u?'<span class="u">'+u+'</span>':'')+'</div><div class="d">'+esc(d||'')+'</div></div>';}
-  var h=c('Gruppo','ISO '+(cut.matGroup||'—'),'',g?g.label:'');
+  var gx=GRPX[cut.matGroup];
+  var h=c('Gruppo',esc(cut.matGroup||'—'),'',gx?gx.fam:(g?g.label:''));
   if(cut.kc11)h+=c('kc₁.₁',itc(fmt(cut.kc11,0)),'N/mm²','forza specifica a h=1 mm');
-  var r=g&&g[m]&&g[m].vc; if(r)h+=c('Vc',itc(fmt(r[0],0))+'–'+itc(fmt(r[1],0)),'m/min','intervallo consigliato');
-  var fr=g&&g[m]&&(g[m].fz||g[m].fn);
-  if(fr)h+=c(m==='mill'?'fz':'fn',itc(fmt(fr[0],2))+'–'+itc(fmt(fr[1],2)),m==='mill'?'mm/dente':'mm/giro','consigliato per il gruppo');
+  var bd=bande(),ct=rangeCat(),fonte=bd.cat?('catalogo · '+bd.src):'intervallo consigliato';
+  function ra(v,d){return v[0]===v[1]?itc(fmt(v[0],d)):itc(fmt(v[0],d))+'–'+itc(fmt(v[1],d));}
+  if(bd.vc)h+=c('Vc',ra(bd.vc,0),'m/min',fonte);
+  if(bd.f)h+=c(bd.fk,ra(bd.f,2),bd.fk==='fz'?'mm/dente':'mm/giro',
+               bd.cat&&ct&&ct.f!=null?('catalogo · '+(ct.lav||'')):'consigliato per il gruppo');
+  if(bd.ap)h+=c('aₚ',ra(bd.ap,1),'mm','catalogo · '+((ct&&ct.lav)||''));
   $('#csRecallRows').innerHTML=h;
 }
 /* Il segmento muove Vc e l'avanzamento DENTRO l'intervallo consigliato del
    gruppo ISO: estremo basso, meta', estremo alto. Non e' una modalita'
    persistente: applica valori e basta, cosi' una correzione a mano non viene
    ricombattuta. Il pulsante si accende se i valori correnti coincidono. */
+/* Gli intervalli che valgono adesso, e da dove vengono. Decide QUI una volta
+   sola: il segmento, il riquadro consigli, gli aiuti e il richiamo devono
+   dire tutti la stessa cosa, o l'app si contraddice da sola. */
+function bande(){
+  var m=cut.mode,c=rangeCat(),g=GRP[isoOf()],gm=g&&g[m];
+  var o={vc:null,f:null,ap:null,fk:(m==='mill')?'fz':'fn',src:'',cat:false};
+  if(c){
+    if(c.vc){o.vc=c.vc; o.cat=true;}
+    if(c.f!=null){o.f=(c.f instanceof Array)?c.f:[c.f,c.f]; o.cat=true;}
+    if(c.ap!=null)o.ap=(c.ap instanceof Array)?c.ap:[c.ap,c.ap];
+    if(o.cat)o.src=c.grado?(c.cod+' · '+c.grado):c.cod;
+  }
+  if(!o.vc&&gm&&gm.vc)o.vc=gm.vc;
+  if(!o.f&&gm)o.f=gm.fz||gm.fn||null;
+  if(!o.src)o.src=cut.matGroup||'';
+  return o;
+}
 function spintaVals(t){
-  var g=GRP[cut.matGroup],m=cut.mode;
-  if(!g||!g[m]||!g[m].vc)return null;
-  var r=g[m].vc, fr=g[m].fz||g[m].fn, fk=(m==='mill')?'fz':'fn';
-  return {vc:Math.round(r[0]+(r[1]-r[0])*t), fk:fk,
-          f:fr?+(fr[0]+(fr[1]-fr[0])*t).toFixed(3):null};
+  var b=bande();
+  if(!b.vc)return null;
+  return {vc:Math.round(b.vc[0]+(b.vc[1]-b.vc[0])*t), fk:b.fk,
+          f:b.f?+(b.f[0]+(b.f[1]-b.f[0])*t).toFixed(3):null, src:b.src};
 }
 function applySpinta(t){
   var v=spintaVals(t); if(!v)return;
   var m=cut.mode,d=cut[m];
   d.vc=v.vc; var e=$('#c_vc'); if(e)e.value=v.vc;
   if(v.f!=null){ d[v.fk]=v.f; var e2=$('#c_'+v.fk); if(e2)e2.value=v.f; }
+  /* L'ap di catalogo vale quanto la Vc: se c'e', si applica con lei. */
+  var ba=bande();
+  if(ba.ap){ var ap=ba.ap[ba.ap.length-1]; d.ap=ap; var e3=$('#c_ap'); if(e3)e3.value=ap; }
   /* Vc guida i giri, non il contrario. */
   cut.lastSpeed='vc'; if(m==='mill')cut.lastFeed='fz';
   recompute(null); persistCut();
 }
 function renderSpinta(){
   var wrap=$('#spintaWrap'),box=$('#spinta'); if(!wrap||!box)return;
-  var m=cut.mode,g=GRP[cut.matGroup];
+  var m=cut.mode,g=GRP[isoOf()];
   /* In filettatura l'avanzamento e' il passo del filetto: niente intervallo. */
-  var ok=!!(g&&g[m]&&g[m].vc);
+  var ok=!!(spintaVals(0)&&cut.mat);
   wrap.hidden=!ok; if(!ok)return;
   var cur=cut[m]||{},fk=(m==='mill')?'fz':'fn',bs=box.querySelectorAll('button'),att=null;
   for(var i=0;i<bs.length;i++){
@@ -2406,8 +1841,8 @@ function renderSpinta(){
   var d=$('#spintaD'); if(!d)return;
   var v0=spintaVals(0),v1=spintaVals(1);
   d.innerHTML=att
-    ? 'Vc <b>'+att.vc+'</b> m/min'+(att.f!=null?(' · '+fk+' <b>'+itc(''+att.f)+'</b> mm'):'')+' — dentro il consigliato per ISO '+esc(cut.matGroup)+'.'
-    : 'Valori a mano. Il consigliato per ISO '+esc(cut.matGroup)+' va da Vc '+v0.vc+' a '+v1.vc+' m/min.';
+    ? 'Vc <b>'+att.vc+'</b> m/min'+(att.f!=null?(' · '+fk+' <b>'+itc(''+att.f)+'</b> mm'):'')+' — dentro l\'intervallo '+esc(att.src||cut.matGroup)+'.'
+    : 'Valori a mano. Per '+esc((v0&&v0.src)||cut.matGroup)+' si va da Vc '+v0.vc+' a '+v1.vc+' m/min.';
 }
 if($('#spinta'))$('#spinta').addEventListener('click',function(e){
   var b=e.target.closest('button[data-t]'); if(b)applySpinta(+b.getAttribute('data-t'));
@@ -2461,14 +1896,15 @@ function updateGuide(){
 
 function advClass(v,r){return (v>=r[0]&&v<=r[1])?'ok':'warn';}
 function renderAdvice(m,vc,fk,fv){
-  var box=$('#roAdvice'); if(!box)return; var md=GRP[cut.matGroup];
-  if(!md||m==='tap'){box.innerHTML=''; return;}
+  var box=$('#roAdvice'); if(!box)return;
+  if(!cut.mat||m==='tap'){box.innerHTML=''; return;}
+  var bd=bande(),da=bd.cat?(' · da '+esc(bd.src)):'';
   var out='';
-  if(md[m]&&md[m].vc){var r=md[m].vc,c=advClass(vc,r);
-    out+='<span class="adv '+c+'">'+(c==='ok'?'✓':'⚠')+' Vc <span class="av">'+fmt(vc,0)+'</span> m/min'+(c==='ok'?' · ok':(' · consigliata '+r[0]+'–'+r[1]))+'</span>';}
-  var fr=md[m]&&(md[m].fz||md[m].fn);
+  if(bd.vc){var r=bd.vc,c=advClass(vc,r);
+    out+='<span class="adv '+c+'">'+(c==='ok'?'✓':'⚠')+' Vc <span class="av">'+fmt(vc,0)+'</span> m/min'+(c==='ok'?' · ok':(' · consigliata '+itc(fmt(r[0],0))+'–'+itc(fmt(r[1],0))))+da+'</span>';}
+  var fr=bd.f;
   if(fr&&fv>0){var c2=advClass(fv,fr);
-    out+='<span class="adv '+c2+'">'+(c2==='ok'?'✓':'⚠')+' '+fk+' <span class="av">'+itc(fmt(fv,3))+'</span> mm'+(c2==='ok'?' · ok':(' · consigliato '+itc(fmt(fr[0],2))+'–'+itc(fmt(fr[1],2))))+'</span>';}
+    out+='<span class="adv '+c2+'">'+(c2==='ok'?'✓':'⚠')+' '+fk+' <span class="av">'+itc(fmt(fv,3))+'</span> mm'+(c2==='ok'?' · ok':(' · consigliato '+itc(fmt(fr[0],2))+'–'+itc(fmt(fr[1],2))))+da+'</span>';}
   if(cut.kc11>0){out+='<span class="adv ok">kc <span class="av">'+fmt(cut.pw.kc,0)+'</span> N/mm² · da kc₁.₁ '+cut.kc11+'</span>';}
   box.innerHTML=out;
 }
@@ -2515,7 +1951,7 @@ function chartKc(kc11,mc,hm,kcEff){
 }
 function chartFeed(m,d,n,vc,curFeed){
   if(m==='tap')return ''; var fl=(m==='mill'?'fz':'fn'),re=d.re||0.8,z=d.z||(m==='drill'?2:1);
-  var fmax=Math.max((curFeed||0)*2,0.1),g=GRP[cut.matGroup],band=null;
+  var fmax=Math.max((curFeed||0)*2,0.1),g=GRP[isoOf()],band=null;
   if(g&&g[m]){band=g[m].fz||g[m].fn; if(band)fmax=Math.max(fmax,band[1]*1.25);}
   function mrrOf(f){ if(m==='mill')return d.ap*d.ae*(f*z*n)/1000; if(m==='turn')return vc*d.ap*f; if(m==='drill')return (Math.PI/4)*d.Dc*d.Dc*(f*n)/1000; return 0;}
   function raOf(f){return raTeorica(f,re);}
@@ -2548,7 +1984,7 @@ function renderCharts(m,d,n,vc,curFeed,hOp){
 var _toastT=null;
 function showToast(msg){var t=$('#toast'); if(!t)return; t.textContent=msg; t.classList.add('show'); if(_toastT)clearTimeout(_toastT); _toastT=setTimeout(function(){t.classList.remove('show');},1900);}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
-function persistCutNow(){store.set('cut',JSON.stringify({mode:cut.mode,mat:cut.mat,matGroup:cut.matGroup,kc11:cut.kc11,mc:cut.mc,toolType:cut.toolType,toolId:cut.toolId,mill:cut.mill,turn:cut.turn,drill:cut.drill,tap:cut.tap,pw:cut.pw,cmp:cut.cmp,cmpNames:cut.cmpNames,lastSpeed:cut.lastSpeed,lastFeed:cut.lastFeed}));}
+function persistCutNow(){store.set('cut',JSON.stringify({mode:cut.mode,mat:cut.mat,matGroup:cut.matGroup,kc11:cut.kc11,mc:cut.mc,toolType:cut.toolType,toolId:cut.toolId,mill:cut.mill,turn:cut.turn,drill:cut.drill,tap:cut.tap,pw:cut.pw,cmp:cut.cmp,cmpNames:cut.cmpNames,lastSpeed:cut.lastSpeed,lastFeed:cut.lastFeed,epTool:cut.epTool,epLav:cut.epLav,epGrado:cut.epGrado}));}
 var _pcTimer=null;
 function persistCut(){ if(_pcTimer)clearTimeout(_pcTimer); _pcTimer=setTimeout(function(){_pcTimer=null; persistCutNow();},300); }
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&_pcTimer){clearTimeout(_pcTimer);_pcTimer=null;persistCutNow();}});
@@ -2924,7 +2360,7 @@ function fillDynFilters(list){
   fillDynSel('#fOperator','Tutti gli operatori',op);
 }
 function updateArchCount(){var n=archLoad().length,e=$('#archHomeCount'); if(e)e.textContent=n+(n===1?' prova':' prove');}
-function metaFromForm(m){return {article:gv('#a_article'),material:(cut.matGroup&&GRP[cut.matGroup]?GRP[cut.matGroup].family:''),norm:gv('#j_norm'),hardness:gv('#j_hardness'),
+function metaFromForm(m){return {article:gv('#a_article'),material:(cut.matGroup&&GRP[isoOf()]?GRP[isoOf()].family:''),norm:gv('#j_norm'),hardness:gv('#j_hardness'),
   condition:gv('#j_heat'),machine:gv('#j_machine'),tool:toolLabel(),
   application:gv('#a_application'),result:gv('#a_result'),operator:gv('#a_operator'),coolant:gv('#a_coolant'),coolbar:gv('#a_coolbar'),
   toollife:(cut.pw.life?''+cut.pw.life:''),weartype:gv('#a_weartype'),wearlevel:gv('#a_wearlevel'),
@@ -3364,28 +2800,122 @@ function resolveMaterial(text){
   if(!rec){cut.mat=(''+text).trim(); cut.matGroup=''; cut.kc11=0; cut.mc=0; cut.pw.kc=0; var pkx=$('#p_kc'); if(pkx){pkx.readOnly=false; pkx.title=''; pkx.value='';} applyMatHint(); markChips(); persistCut(); recompute(null); return;}
   cut.mat=rec[0]; cut.kc11=rec[1]; cut.mc=rec[2]; cut.matGroup=rec[3];
   var ms=$('#c_matSearch'); if(ms&&ms.value!==rec[0])ms.value=rec[0];
-  applyMatHint(); markChips(); persistCut(); recompute(null);}
+  applyMatHint(); markChips(); renderToolHint(); persistCut(); recompute(null);}
+/* ---------------- secondo ingresso: si parte dal codice utensile --------
+   Chi ha l'utensile in mano non deve ricopiarne le quote: digita il codice e
+   arrivano diametro, taglienti, ap e fz dal catalogo, piu' le Vc vere della
+   sua qualita' inserto su quel materiale. L'altro ingresso, dal materiale,
+   resta dov'era: servono tutti e due, e nessuno dei due e' obbligatorio. */
+function renderToolHint(){
+  var h=$('#toolHint'),iso=$('#toolIso'),clr=$('#toolClear'),f=$('#c_toolSearch');
+  if(iso)iso.textContent='';
+  if(clr)clr.hidden=!cut.epTool;
+  if(!h)return;
+  if(EPUST==='load'){h.innerHTML='Carico le tabelle del catalogo\u2026';return;}
+  if(EPUST==='err'){h.innerHTML='Tabelle del catalogo non disponibili: vado avanti con i range del gruppo ISO. Giri, avanzamento, potenza e tempi si calcolano lo stesso.';return;}
+  if(cut.epTool&&EPU){
+    var u=EPU.ut[cut.epTool]||{},c=rangeCat(),pz=[];
+    if(u.D!=null)pz.push('\u2300 '+itc(fmt(u.D,2))+' mm');
+    if(u.z!=null)pz.push('z '+u.z);
+    if(u.ins)pz.push('inserto <b>'+esc(u.ins)+'</b>');
+    if(iso&&u.ins)iso.textContent=u.ins;
+    h.innerHTML='<b>'+esc(cut.epTool)+'</b>'+(pz.length?' \u00b7 '+pz.join(' \u00b7 '):'')
+      +(c&&c.vc?' \u00b7 Vc di catalogo <b>'+itc(fmt(c.vc[0],0))+'\u2013'+itc(fmt(c.vc[1],0))+'</b> m/min su '+esc(cut.matGroup):'')
+      +(!cut.mat?' \u2014 scegli il materiale e arrivano anche le Vc.':'')
+      +(cut.mat&&!c?' \u2014 il catalogo non d\u00e0 parametri per '+esc(cut.matGroup)+' con questo utensile: uso i range del gruppo.':'');
+    h.innerHTML+=pastiglie('Qualit\u00e0 inserto',gradiDi(),c&&c.grado,'grado')
+               + pastiglie('Lavorazione',lavDi(),c&&c.lav,'lav');
+    return;
+  }
+  var q=f?(f.value||'').trim():'';
+  if(q.length>=2&&EPU){
+    var lst=findTools(q);
+    if(lst.length){
+      var g='Trovati: ';
+      for(var j=0;j<lst.length&&j<8;j++)g+='<button type="button" class="ut-op" data-cod="'+esc(lst[j])+'">'+esc(lst[j])+'</button>';
+      if(lst.length>8)g+=' <small>e altri '+(lst.length-8)+'</small>';
+      h.innerHTML=g; return;
+    }
+    h.innerHTML='Nessun utensile con questo codice. Puoi lasciar perdere: il materiale basta per calcolare.'; return;
+  }
+  h.innerHTML='Hai il codice dell\'utensile? Digitalo e prendo <b>\u2300, taglienti, a\u209a e avanzamento</b> dal catalogo, e le <b>Vc vere</b> della sua qualit\u00e0 inserto su questo materiale. Senza, si calcola comunque.';
+}
+/* Una fila di scelte dentro la riga d'aiuto. Una sola possibilita' non e' una
+   scelta: si mostra e basta, senza far credere che ci sia da decidere. */
+function pastiglie(tit,lst,cur,attr){
+  if(!lst||!lst.length)return '';
+  var h=' <span class="ut-lav">'+esc(tit)+': ';
+  for(var i=0;i<lst.length;i++)
+    h+='<button type="button" class="ut-op'+(lst[i]===cur?' on':'')
+      +(lst.length<2?' sola':'')+'" data-'+attr+'="'+esc(lst[i])+'">'+esc(lst[i])+'</button>';
+  return h+'</span>';
+}
+function resolveTool(cod){
+  if(!EPU){loadEPU(function(){resolveTool(cod);});return;}
+  var u=EPU.ut[cod];
+  if(!u){var l=findTools(cod); if(l.length===1){cod=l[0]; u=EPU.ut[cod];}}
+  if(!u){renderToolHint();return;}
+  cut.epTool=cod; cut.epLav=null; cut.epGrado=null;
+  var f=$('#c_toolSearch'); if(f&&f.value!==cod)f.value=cod;
+  var m=cut.mode,d=cut[m];
+  function metti(k,v){ if(v==null)return; d[k]=v; var e=$('#c_'+k); if(e)e.value=v; }
+  metti('Dc',u.D);
+  if(m==='mill')metti('z',u.z);
+  /* L'ap dell'articolo e' il MASSIMO che l'utensile regge; quello della
+     tabella e' il consigliato per la lavorazione. Vince il consigliato: su una
+     fresa a inserti tondi il massimo e' 8 mm e il consigliato 0,3, e partire
+     da 8 vuol dire rompere l'inserto al primo passaggio. */
+  var ct=rangeCat(),ap=u.ap;
+  if(ct&&ct.ap!=null)ap=(ct.ap instanceof Array)?ct.ap[ct.ap.length-1]:ct.ap;
+  metti('ap',ap);
+  var fz=u.fz;
+  if(ct&&ct.f!=null){var ff=(ct.f instanceof Array)?ct.f:[ct.f,ct.f]; fz=ff[0];}
+  if(fz!=null)metti(m==='mill'?'fz':'fn',fz);
+  if(m==='mill')cut.lastFeed='fz';
+  renderToolHint(); applyMatHint(); persistCut(); recompute(null);
+}
+function clearTool(){
+  cut.epTool=null; cut.epLav=null; cut.epGrado=null;
+  var f=$('#c_toolSearch'); if(f)f.value='';
+  renderToolHint(); renderSpinta(); csRecall(); applyMatHint(); persistCut();
+}
 function clearMaterial(){cut.mat=''; cut.matGroup=''; cut.kc11=0; cut.mc=0;
   var ms=$('#c_matSearch'); if(ms)ms.value=''; var pk=$('#p_kc'); if(pk){pk.readOnly=false; pk.title='';}
   applyMatHint(); markChips(); persistCut(); recompute(null);}
 function markChips(){var ch=$('#matChips'); if(!ch)return; Array.prototype.forEach.call(ch.children,function(b){
   var rec=findMat(b.getAttribute('data-term')); b.classList.toggle('on',!!(rec&&cut.mat===rec[0]));});}
-function applyMatHint(){var g=GRP[cut.matGroup],h=$('#matHint'),iso=$('#matIso'),clr=$('#matClear');
+function applyMatHint(){var g=GRP[isoOf()],h=$('#matHint'),iso=$('#matIso'),clr=$('#matClear');
   if(iso)iso.textContent=cut.matGroup?cut.matGroup:'';
   if(clr)clr.hidden=!cut.mat;
   if(!h)return;
   if(!cut.mat){h.innerHTML='Cerca il <b>materiale</b> (sigla SAE/DIN/Werkstoff): imposto in automatico <b>kc</b> dal database aziendale e i <b>range consigliati</b>. Puoi sempre modificare a mano.';return;}
-  if(!cut.kc11){h.innerHTML='Materiale <b>'+esc(cut.mat)+'</b> non in database: inserisci <b>kc</b> a mano nel riquadro Potenza.';return;}
+  if(!cut.kc11){
+    var gn=GRPX[cut.matGroup];
+    h.innerHTML=gn
+      ? '<b>'+esc(cut.mat)+'</b> · '+esc(gn.fam)+' · <b>'+esc(cut.matGroup)+'</b> — il modello di Kienzle non vale sui non metallici, quindi <b>la potenza non si calcola</b>. Giri, avanzamento e tempi sì.'
+      : 'Materiale <b>'+esc(cut.mat)+'</b> non in database: inserisci <b>kc</b> a mano nel riquadro Potenza.';
+    return;}
   var m=cut.mode,ranges='';
-  if(g&&m!=='tap'){var vc=g[m]&&g[m].vc,fr=g[m]&&(g[m].fz||g[m].fn),fl=(m==='mill'?'fz':'fn');
-    ranges=(vc?(' · Vc <b>'+vc[0]+'–'+vc[1]+'</b>'):'')+(fr?(' · '+fl+' <b>'+itc(fmt(fr[0],2))+'–'+itc(fmt(fr[1],2))+'</b> mm'):'');}
-  h.innerHTML='<b>'+esc(cut.mat)+'</b> · '+(g?g.label+' ':'')+'(ISO '+cut.matGroup+') · kc₁.₁ <b>'+cut.kc11+'</b> N/mm² · mc <b>'+cut.mc+'</b>'+ranges;}
-function rangeText(key){var g=GRP[cut.matGroup]; if(!g)return ''; var m=cut.mode,r=null,lbl='';
-  if(key==='vc'&&g[m]&&g[m].vc){r=g[m].vc;lbl='Vc';}
-  else if(key==='fz'&&m==='mill'&&g.mill.fz){r=g.mill.fz;lbl='fz';}
-  else if(key==='fn'&&g[m]&&g[m].fn){r=g[m].fn;lbl='fn';}
+  if(m!=='tap'){
+    var bd=bande();
+    function rr(v,d){return v[0]===v[1]?itc(fmt(v[0],d)):itc(fmt(v[0],d))+'–'+itc(fmt(v[1],d));}
+    ranges=(bd.vc?(' · Vc <b>'+rr(bd.vc,0)+'</b>'):'')
+          +(bd.f?(' · '+bd.fk+' <b>'+rr(bd.f,2)+'</b> mm'):'')
+          +(bd.cat?(' <small>(dal catalogo, '+esc(bd.src)+')</small>'):'');}
+  var gx=GRPX[cut.matGroup];
+  h.innerHTML='<b>'+esc(cut.mat)+'</b> · '+(gx?esc(gx.fam)+(gx.cond?', '+esc(gx.cond):''):(g?g.label:''))
+    +' · <b>'+esc(cut.matGroup)+'</b> · kc₁.₁ <b>'+itc(fmt(cut.kc11,0))+'</b> N/mm² · mc <b>'+itc(''+cut.mc)+'</b>'
+    +(gx&&gx.dur?' · '+itc(fmt(gx.dur,0))+' '+esc(gx.durU||''):'')
+    +(gx&&gx.rm?' · Rm '+itc(fmt(gx.rm,0))+' N/mm²':'')+ranges;}
+function rangeText(key){
+  if(!cut.mat)return '';
+  var bd=bande(),m=cut.mode,r=null,lbl='';
+  if(key==='vc'&&bd.vc){r=bd.vc;lbl='Vc';}
+  else if((key==='fz'&&m==='mill')||(key==='fn'&&m!=='mill')){r=bd.f;lbl=key;}
+  else if(key==='ap'&&bd.ap){r=bd.ap;lbl='aₚ';}
   if(!r)return '';
-  return '<br><b>Consigliato '+(g.label||'')+':</b> '+lbl+' '+itc(fmt(r[0],r[0]<10?2:0))+'–'+itc(fmt(r[1],r[1]<10?2:0));}
+  return '<br><b>Consigliato '+(bd.cat?('dal catalogo, '+esc(bd.src)):esc(bd.src))+':</b> '+lbl+' '
+    +itc(fmt(r[0],r[0]<10?2:0))+(r[0]===r[1]?'':'–'+itc(fmt(r[1],r[1]<10?2:0)));}
 function toggleHint(key,tid){var fh=$('#'+(tid||('fhint_'+key))); if(!fh)return;
   if(fh.hidden){fh.innerHTML=HELP[key]+rangeText(key); fh.hidden=false;} else fh.hidden=true;}
 function attachHints(sel){var root=$(sel); if(!root)return;
@@ -3410,7 +2940,26 @@ function wireGuide(){
     ms.addEventListener('input',function(){ if(KCMAP[(this.value||'').trim().toLowerCase()])resolveMaterial(this.value); });}
   var clr=$('#matClear'); if(clr)clr.addEventListener('click',clearMaterial);
   var ch=$('#matChips'); if(ch)ch.addEventListener('click',function(e){var b=e.target.closest('button[data-term]'); if(b)resolveMaterial(b.getAttribute('data-term'));});
-  applyMatHint(); markChips();
+  var ts=$('#c_toolSearch');
+  if(ts){
+    ts.value=cut.epTool||'';
+    /* Le tabelle arrivano al primo tocco del campo, non al caricamento: chi
+       parte dal materiale non deve pagare 366 KB che non gli servono. */
+    ts.addEventListener('focus',function(){loadEPU(null,true);});
+    ts.addEventListener('input',function(){ if(cut.epTool){cut.epTool=null;cut.epLav=null;cut.epGrado=null;} loadEPU(); renderToolHint(); });
+    ts.addEventListener('change',function(){ if((this.value||'').trim())resolveTool(this.value.trim()); else clearTool(); });
+  }
+  var tclr=$('#toolClear'); if(tclr)tclr.addEventListener('click',clearTool);
+  var th=$('#toolHint'); if(th)th.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button'); if(!b)return;
+    if(b.getAttribute('data-cod'))resolveTool(b.getAttribute('data-cod'));
+    else if(b.getAttribute('data-lav')||b.getAttribute('data-grado')){
+      if(b.getAttribute('data-lav'))cut.epLav=b.getAttribute('data-lav');
+      else cut.epGrado=b.getAttribute('data-grado');
+      renderToolHint(); renderSpinta(); csRecall(); applyMatHint(); persistCut();
+    }
+  });
+  applyMatHint(); markChips(); renderToolHint();
   attachHints('#jobCard'); attachHints('#archCard'); attachHints('#tab-tol'); attachHints('#tab-thread'); attachHints('#tab-rough'); attachHints('#tab-units');
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.qmark'); if(b){e.preventDefault(); toggleHint(b.getAttribute('data-k'),b.getAttribute('data-t'));}});
   wireCollapse('#cmpToggle','#cmpPanel'); wireCollapse('#detToggle','#archDetails'); wireCollapse('#archFiltToggle','#archFilters');
@@ -3533,7 +3082,7 @@ if($('#useg'))$('#useg').addEventListener('click',function(e){var b=e.target.clo
   var HVL=$('#cv_hval');if(HVL)HVL.addEventListener('input',hardConv); var HS=$('#cv_hscale');if(HS)HS.addEventListener('change',hardConv); var RA=$('#cv_ra');if(RA)RA.addEventListener('input',cvRough);})();
 /* Ripristino stato calcolatrice salvato (materiale, tariffe, dati utensile, confronto A/B) */
 (function(){try{var cs=store.get('cut'); if(!cs)return; var c2=JSON.parse(cs); if(!c2||typeof c2!=='object')return;
-  ['mat','matGroup','toolType','lastSpeed','lastFeed'].forEach(function(k){if(typeof c2[k]==='string')cut[k]=c2[k];});
+  ['mat','matGroup','toolType','lastSpeed','lastFeed','epTool','epLav','epGrado'].forEach(function(k){if(typeof c2[k]==='string')cut[k]=c2[k];});
   ['kc11','mc'].forEach(function(k){if(typeof c2[k]==='number')cut[k]=c2[k];});
   ['mill','turn','drill','tap','pw','cmp','cmpNames','toolId'].forEach(function(k){if(c2[k]&&typeof c2[k]==='object')cut[k]=c2[k];});
   var ms=$('#c_matSearch'); if(ms)ms.value=cut.mat||'';
