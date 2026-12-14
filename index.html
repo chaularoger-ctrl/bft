@@ -88,6 +88,7 @@ button{font-family:inherit; cursor:pointer}
 
 /* ---------- Passi veri: un passo per volta ----------
    La visibilita' e' solo a schermo: in stampa il report deve restare intero. */
+/* .cs-hide non viene piu' applicata: le sezioni restano tutte a schermo. */
 @media screen{ .cs-hide{display:none!important} }
 /* Il nastro mostra le scelte gia' fatte: e' cio' che distingue B2 da uno
    stepper decorativo — chi torna indietro vede cosa aveva deciso. */
@@ -2358,7 +2359,7 @@ function csSummary(n){
 }
 function csRecall(){
   var box=$('#csRecall'); if(!box)return;
-  var g=GRP[cut.matGroup],m=cut.mode,on=!!(cut.mat&&CSTEP===2);
+  var g=GRP[cut.matGroup],m=cut.mode,on=!!(cut.mat&&CSTEP===2&&GRP[cut.matGroup]);
   box.hidden=!on; if(!on)return;
   $('#csRecallCap').textContent='Dal passo 1 · '+cut.mat;
   function c(k,v,u,d){return '<div class="c"><div class="k">'+esc(k)+'</div><div class="v">'+v+
@@ -2394,7 +2395,7 @@ function renderSpinta(){
   var wrap=$('#spintaWrap'),box=$('#spinta'); if(!wrap||!box)return;
   var m=cut.mode,g=GRP[cut.matGroup];
   /* In filettatura l'avanzamento e' il passo del filetto: niente intervallo. */
-  var ok=!!(g&&g[m]&&g[m].vc&&CSTEP===2);
+  var ok=!!(g&&g[m]&&g[m].vc);
   wrap.hidden=!ok; if(!ok)return;
   var cur=cut[m]||{},fk=(m==='mill')?'fz':'fn',bs=box.querySelectorAll('button'),att=null;
   for(var i=0;i<bs.length;i++){
@@ -2423,12 +2424,19 @@ function csNav(){
 }
 function setCStep(n){
   var mx=csMax(); if(n>mx)n=mx; if(n<1)n=1; CSTEP=n;
-  for(var id in CS_MAP){ var e=$('#'+id); if(e)e.classList.toggle('cs-hide',CS_MAP[id]!==n); }
+  /* Le sezioni NON si nascondono piu'. Nasconderle rendeva irraggiungibile la
+     scelta del materiale a chi riapriva l'app con uno stato gia' salvato, e
+     toglieva la visione d'insieme che rende la calcolatrice leggibile.
+     Il passo ora serve solo a indicare dove si e' e a portarci. */
   csRecall(); renderSpinta(); csNav(); updateGuide();
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-cs-go]');
-  if(b){e.preventDefault(); setCStep(+b.getAttribute('data-cs-go'));}
+  if(!b)return; e.preventDefault();
+  var n=+b.getAttribute('data-cs-go'); setCStep(n);
+  var id=({1:'secMat',2:'secIn',3:'readout'})[n],t=id&&$('#'+id);
+  if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+  if(n===1){var f=$('#c_matSearch'); if(f)setTimeout(function(){f.focus();},260);}
 });
 function updateGuide(){
   var step = !cut.mat ? 1 : (CUTLAST==null ? 2 : 3);
