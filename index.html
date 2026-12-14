@@ -632,6 +632,44 @@ svg.chart .barval{fill:var(--text);font-weight:700}
 .rcell.hero .v{font-size:26px;color:var(--yellow-text)}
 .rcell.hero .k::after{content:" ★";color:var(--yellow);font-size:9px;vertical-align:2px}
 /* sezione collassabile generica (dati prova, filtri, confronto) */
+/* Le sezioni avanzate: chiuse di serie, e si ricordano come le lasci. Non si
+   usa hidden sui pezzi dentro, perche' il riquadro dei grafici ha gia' un suo
+   hidden governato dal codice e i due si pesterebbero i piedi. */
+/* La calcolatrice da banco: riquadri piccoli, uno per conto. Non e' la
+   completa con meno campi: e' un'altra cosa, come le calcolatrici da officina
+   che la gente ha gia' in tasca. */
+.rapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px;align-items:start}
+.rapcard{background:var(--panel);border:1px solid var(--hair);border-radius:var(--r-card);
+  box-shadow:var(--sh-1);overflow:hidden;transition:box-shadow .24s var(--ease),border-color .18s}
+.rapcard:hover{box-shadow:var(--sh-2)}
+.rapcard .rch{padding:14px 16px 12px;border-bottom:1px solid var(--hair)}
+.rapcard .rch b{display:block;font-family:var(--display);font-weight:700;text-transform:uppercase;
+  letter-spacing:.02em;font-size:17px;color:var(--text);line-height:1.15}
+.rapcard .rch small{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:4px}
+.rapcard .rcb{padding:14px 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:11px}
+/* Il campo che l'app sta calcolando si vede: e' giallo e lo dice. Toccalo e
+   l'uscita si sposta su un altro, cosi' lo stesso riquadro risolve in tutte
+   le direzioni senza che ce ne siano tre uguali al contrario. */
+.rapcard .f.rout input{background:var(--sel);border-color:var(--yellow-dim);color:var(--yellow-text);font-weight:700}
+.rapcard .f.rout label .rtag{color:var(--yellow-text);font-weight:700}
+.rapcard .f .rtag{display:none}
+.rapcard .f.rout .rtag{display:inline}
+.raptools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px}
+.rapnota{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:10px;max-width:70ch}
+.avz{margin-bottom:14px}
+.avz-h{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:var(--panel);
+  border:1px solid var(--hair);border-radius:var(--r-card);padding:13px 16px;cursor:pointer;
+  box-shadow:var(--sh-1);transition:box-shadow .24s var(--ease),border-color .18s}
+.avz-h:hover{box-shadow:var(--sh-2)}
+.avz-h .avz-t{display:flex;flex-direction:column;min-width:0;flex:1}
+.avz-h .avz-t b{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.02em;
+  font-size:15px;color:var(--text);line-height:1.15}
+.avz-h .avz-t small{font-size:12px;color:var(--muted);margin-top:2px}
+.avz-h .avz-c{flex:0 0 auto;color:var(--muted-2);font-size:19px;line-height:1;transition:transform .3s var(--ease)}
+.avz.open .avz-h .avz-c{transform:rotate(90deg);color:var(--yellow-text)}
+.avz.open .avz-h{border-color:var(--yellow-dim)}
+.avz-b{padding-top:14px}
+.avz:not(.open) .avz-b{display:none}
 .collapse-h{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--rs);padding:11px 14px;cursor:pointer;font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.4px;font-size:13.5px;color:var(--text)}
 .collapse-h:hover{border-color:var(--yellow-dim)}
 .collapse-h .chev{margin-left:auto;transition:transform .15s;color:var(--muted);font-size:13px}
@@ -903,6 +941,20 @@ footer b{color:var(--text)}
       </div>
     </div>
 
+    <div class="hubcard">
+      <button class="top" data-go="rapido">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M7.5 6.5h9"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h4"/></svg></span>
+        <span class="ttx"><span class="h">Calcolo rapido</span><span class="p">Da banco · senza materiale, niente da salvare</span></span>
+        <span class="arr">›</span>
+      </button>
+      <div class="hubitems">
+        <button class="hubitem" data-go="rapido"><span class="dot"></span><span class="lab">Giri e velocità</span><span class="desc">Ø · Vc · n</span><span class="chev">›</span></button>
+        <button class="hubitem" data-go="rapido"><span class="dot"></span><span class="lab">Avanzamenti</span><span class="desc">fz · fn · vf</span><span class="chev">›</span></button>
+        <button class="hubitem" data-go="rapido"><span class="dot"></span><span class="lab">Asportazione e tempo</span><span class="desc">Q · Tc</span><span class="chev">›</span></button>
+        <button class="hubitem" data-go="rapido"><span class="dot"></span><span class="lab">Punta: altezza cono</span><span class="desc">Ø · θ · h</span><span class="chev">›</span></button>
+      </div>
+    </div>
+
     <div class="hubcard wide">
       <button class="top" data-go="archive">
         <span class="ico arch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h18M4.5 7.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V7.5"/><path d="M3 4.5h18v3H3z"/><path d="M9.5 11.5h5"/></svg></span>
@@ -916,6 +968,25 @@ footer b{color:var(--text)}
 
   </div>
   <div class="hubhint">Suggerimento: salva una prova dalla <b>Calcolatrice</b> (sezione “Dati prova”) per ritrovarla qui nell’archivio.</div>
+</section>
+
+<!-- ===================== CALCOLO RAPIDO ===================== -->
+<section id="view-rapido" class="view">
+  <div class="sechead">
+    <span class="eyebrow">Calcolo rapido</span>
+    <h2>Calcolatrice da banco</h2>
+    <span class="sub">senza materiale e senza niente da salvare · scrivi i numeri che hai, esce quello che manca</span>
+  </div>
+  <div class="rapgrid" id="rapGrid"></div>
+  <div class="raptools no-print">
+    <button class="ctbtn ghost" id="rapClear">↺ Svuota tutto</button>
+    <button class="lp-all" id="rapToCalc" type="button">Porta nella calcolatrice completa →</button>
+  </div>
+  <p class="rapnota">In giallo c’è il valore che sto calcolando io. <b>Lascia vuoto il campo che non sai</b>
+  e calcolo quello. Se invece sono pieni tutti e ne vuoi un altro, scrivi dentro il giallo: l’uscita
+  passa al campo che hai toccato appena prima, così il diametro che hai messo all’inizio resta fermo.
+  Qui non c’è il materiale di proposito — è quello a renderla veloce. Per kc, potenza, costo,
+  confronto e archivio c’è la <b>Calcolatrice</b>, e il pulsante qui sopra ci porta i numeri.</p>
 </section>
 
 <!-- ===================== CALCOLATRICE ===================== -->
@@ -981,7 +1052,7 @@ footer b{color:var(--text)}
     <div class="rgrid" id="rgrid"></div>
     <div class="advice" id="roAdvice"></div>
   </div>
-  <div class="subdiv no-print" id="moreDiv">Approfondimenti · potenza · economia · grafici · consulenza · confronto</div>
+  <div class="subdiv no-print" id="moreDiv">Approfondimenti — tocca una sezione per aprirla</div>
 
   <div class="card" id="pwCard">
     <div class="ch"><span>Potenza, coppia &amp; tempo</span><span class="tag">kc operatore</span></div>
@@ -1359,6 +1430,7 @@ function buildCrumb(){var c=$('#crumb');
   if(V.view==='home'){c.textContent='Home'; return;}
   if(V.view==='calc'){c.textContent='Calcolatrice'; return;}
   if(V.view==='archive'){c.textContent='Archivio'; return;}
+  if(V.view==='rapido'){c.textContent='Calcolo rapido'; return;}
   var name={tol:'Tolleranze',thread:'Filettature',rough:'Rugosità',units:'Convertitore'}[V.tsub];
   c.innerHTML='Tabelle<span class="sep">/</span><span class="dim">'+name+'</span>';}
 /* Il video hero resta in loop anche con la Home nascosta (display:none non ferma
@@ -1377,6 +1449,7 @@ function render(){
   sn.classList.remove('hidden');
   var st=$('#subtabs'); st.innerHTML='';
   if(V.view==='archive'){ renderArchive(); buildCrumb(); persistNav(); window.scrollTo(0,0); return; }
+  if(V.view==='rapido'){ rapBuild(); buildCrumb(); persistNav(); window.scrollTo(0,0); return; }
   var tabs=V.view==='calc'?CALC_TABS:TABLE_TABS, active=V.view==='calc'?V.mode:V.tsub;
   tabs.forEach(function(t){var b=el('button',{'class':'stab'+(t[0]===active?' on':'')},t[1]);
     b.addEventListener('click',function(){ if(V.view==='calc')V.mode=t[0]; else V.tsub=t[0]; render(); });
@@ -2993,6 +3066,209 @@ function attachHints(sel){var root=$(sel); if(!root)return;
     var b=el('button',{type:'button','class':'qmark','data-k':key,'data-t':hid,'aria-label':'Aiuto'}); b.textContent='?'; lab.appendChild(b);
     if(!$('#'+hid)){var fh=el('div',{'class':'fhint',id:hid}); fh.hidden=true; f.appendChild(fh);}
   });}
+/* ================= CALCOLO RAPIDO =================
+   Sei conti, uno per riquadro, nessuno stato condiviso con la calcolatrice
+   completa: un calcolo al volo al centro di lavoro non deve toccare il lavoro
+   che qualcuno ha aperto di la'. Ogni riquadro risolve in tutte le direzioni:
+   l'uscita e' il campo giallo e si sposta se gli scrivi dentro. */
+var RAP=[
+ {id:'nvc',t:'Giri \u21c4 velocit\u00e0 di taglio',s:'n = Vc \u00b7 1000 / (\u03c0 \u00b7 \u00d8)',out:'n',
+  f:[['D','\u00d8 utensile o pezzo','mm'],['vc','Velocit\u00e0 di taglio Vc','m/min'],['n','Giri mandrino n','giri/min']],
+  c:function(v,o){
+   if(o==='n') return v.D>0?v.vc*1000/(Math.PI*v.D):null;
+   if(o==='vc')return v.D>0?Math.PI*v.D*v.n/1000:null;
+   if(o==='D') return v.n>0?v.vc*1000/(Math.PI*v.n):null;
+   return null;}},
+ {id:'avf',t:'Avanzamento fresa',s:'vf = n \u00b7 z \u00b7 fz',out:'vf',
+  f:[['n','Giri n','giri/min'],['z','Taglienti z','z'],['fz','Avanz./dente fz','mm'],['vf','Avanz. tavola vf','mm/min']],
+  c:function(v,o){
+   if(o==='vf')return v.n*v.z*v.fz;
+   if(o==='fz')return (v.n*v.z)>0?v.vf/(v.n*v.z):null;
+   if(o==='z') return (v.n*v.fz)>0?v.vf/(v.n*v.fz):null;
+   if(o==='n') return (v.z*v.fz)>0?v.vf/(v.z*v.fz):null;
+   return null;}},
+ {id:'avt',t:'Avanzamento tornio',s:'vf = n \u00b7 fn',out:'vf',
+  f:[['n','Giri n','giri/min'],['fn','Avanz./giro fn','mm'],['vf','Avanzamento vf','mm/min']],
+  c:function(v,o){
+   if(o==='vf')return v.n*v.fn;
+   if(o==='fn')return v.n>0?v.vf/v.n:null;
+   if(o==='n') return v.fn>0?v.vf/v.fn:null;
+   return null;}},
+ {id:'mrr',t:'Truciolo asportato',s:'Q = a\u209a \u00b7 a\u2091 \u00b7 vf / 1000',out:'Q',
+  f:[['ap','Prof. assiale a\u209a','mm'],['ae','Prof. radiale a\u2091','mm'],['vf','Avanzamento vf','mm/min'],['Q','Asportazione Q','cm\u00b3/min']],
+  c:function(v,o){
+   if(o==='Q') return v.ap*v.ae*v.vf/1000;
+   if(o==='vf')return (v.ap*v.ae)>0?v.Q*1000/(v.ap*v.ae):null;
+   if(o==='ae')return (v.ap*v.vf)>0?v.Q*1000/(v.ap*v.vf):null;
+   if(o==='ap')return (v.ae*v.vf)>0?v.Q*1000/(v.ae*v.vf):null;
+   return null;}},
+ {id:'tc',t:'Tempo di taglio',s:'Tc = L / vf',out:'Tc',
+  f:[['L','Percorso L','mm'],['vf','Avanzamento vf','mm/min'],['Tc','Tempo Tc','min']],
+  c:function(v,o){
+   if(o==='Tc')return v.vf>0?v.L/v.vf:null;
+   if(o==='L') return v.vf*v.Tc;
+   if(o==='vf')return v.Tc>0?v.L/v.Tc:null;
+   return null;}},
+ /* L'altezza del cono della punta: serve per sapere quanto affondare in piu'
+    per far uscire il diametro pieno dal fondo del foro. */
+ {id:'pta',t:'Punta: altezza del cono',s:'h = (\u00d8 / 2) / tan(\u03b8 / 2)',out:'h',
+  f:[['D','\u00d8 punta','mm'],['ang','Angolo al vertice \u03b8','\u00b0'],['h','Altezza cono h','mm']],
+  c:function(v,o){
+   var r=Math.PI/180;
+   if(o==='h')  return (v.ang>0&&v.ang<180)?(v.D/2)/Math.tan(v.ang*r/2):null;
+   if(o==='D')  return (v.ang>0&&v.ang<180)?2*v.h*Math.tan(v.ang*r/2):null;
+   if(o==='ang')return (v.h>0)?2*Math.atan((v.D/2)/v.h)/r:null;
+   return null;}}
+];
+var RAPMAP=Object.create(null);
+function rapCampo(c,k){return $('#rap_'+c.id+'_'+k);}
+function rapBuild(){
+  var g=$('#rapGrid'); if(!g||g.children.length)return;
+  for(var i=0;i<RAP.length;i++){
+    var c=RAP[i]; RAPMAP[c.id]=c;
+    c._out=store.get('rap_out_'+c.id)||c.out; c._ord=[];
+    var box=el('div',{'class':'rapcard',id:'rapc_'+c.id});
+    var h=el('div',{'class':'rch'});
+    var b=el('b'); b.textContent=c.t; h.appendChild(b);
+    var sm=el('small'); sm.textContent=c.s; h.appendChild(sm);
+    box.appendChild(h);
+    var body=el('div',{'class':'rcb'});
+    for(var j=0;j<c.f.length;j++){
+      var f=c.f[j],wrap=el('div',{'class':'f',id:'rapf_'+c.id+'_'+f[0]});
+      var lab=el('label');
+      lab.appendChild(document.createTextNode(f[1]+' '));
+      var u=el('span',{'class':'u'}); u.textContent=f[2]; lab.appendChild(u);
+      var tg=el('span',{'class':'rtag'}); tg.textContent=' \u00b7 calcolato'; lab.appendChild(tg);
+      wrap.appendChild(lab);
+      var inp=el('input',{id:'rap_'+c.id+'_'+f[0],type:'number',step:'any',
+                          inputmode:'decimal',autocomplete:'off'});
+      wrap.appendChild(inp); body.appendChild(wrap);
+    }
+    box.appendChild(body); g.appendChild(box);
+  }
+  g.addEventListener('input',function(e){
+    var t=e.target; if(!t||!t.id||t.id.indexOf('rap_')!==0)return;
+    var pz=t.id.split('_'); rapTocca(RAPMAP[pz[1]],pz[2]);
+  });
+  for(var m=0;m<RAP.length;m++)rapOut(RAP[m],RAP[m]._out);
+}
+/* Dove va l'uscita, in ordine di evidenza.
+   1) Se resta UN campo vuoto, e' lui: e' quello che chiunque si aspetta, e
+      copre il caso di gran lunga piu' comune (svuoti, scrivi i due che sai).
+   2) Altrimenti, se stai scrivendo proprio dentro il giallo, l'uscita passa
+      al campo toccato PIU' di recente fra gli altri. Il diametro scritto per
+      primo resta fermo: e' l'utensile che hai in mano, non l'incognita.
+   Senza la regola 1 l'uscita rimbalzava fra i primi due campi dopo uno
+   svuota, e il terzo non si calcolava mai. */
+function rapTocca(c,k){
+  if(!c)return;
+  c._ord=[k].concat(c._ord.filter(function(x){return x!==k;}));
+  var vuoti=[],i,kk,e;
+  for(i=0;i<c.f.length;i++){
+    kk=c.f[i][0]; if(kk===k)continue;
+    e=rapCampo(c,kk); if(!(num(e&&e.value)>0))vuoti.push(kk);
+  }
+  if(vuoti.length===1){ rapOut(c,vuoti[0]); return; }
+  if(k===c._out){
+    var nuovo=null,o=c._ord;
+    for(i=0;i<o.length;i++){if(o[i]!==k){nuovo=o[i];break;}}
+    if(!nuovo)for(i=0;i<c.f.length;i++){if(c.f[i][0]!==k){nuovo=c.f[i][0];break;}}
+    rapOut(c,nuovo); return;
+  }
+  rapCalc(c);
+}
+function rapOut(c,k){
+  c._out=k; store.set('rap_out_'+c.id,k);
+  for(var i=0;i<c.f.length;i++){
+    var w=$('#rapf_'+c.id+'_'+c.f[i][0]);
+    if(w)w.classList.toggle('rout',c.f[i][0]===k);
+  }
+  rapCalc(c);
+}
+function rapCalc(c){
+  var v={},i,k,e,manca=false;
+  for(i=0;i<c.f.length;i++){
+    k=c.f[i][0]; e=rapCampo(c,k); v[k]=num(e&&e.value);
+    if(k!==c._out&&!(v[k]>0))manca=true;
+  }
+  e=rapCampo(c,c._out);
+  /* Con un ingresso mancante il risultato non e' zero: non c'e'. Scrivere 0
+     farebbe credere che il conto sia stato fatto. */
+  if(manca){ if(e)e.value=''; return; }
+  var r=null;
+  try{ r=c.c(v,c._out); }catch(err){ r=null; }
+  e=rapCampo(c,c._out); if(!e)return;
+  if(r==null||!isFinite(r)||r<0){ e.value=''; return; }
+  var d=(Math.abs(r)>=100)?0:(Math.abs(r)>=10?2:3);
+  e.value=+r.toFixed(d);
+}
+function rapSvuota(){
+  for(var i=0;i<RAP.length;i++){
+    var c=RAP[i];
+    for(var j=0;j<c.f.length;j++){var e=rapCampo(c,c.f[j][0]); if(e)e.value='';}
+    c._ord=[];
+  }
+}
+/* Il ponte verso la completa: porta quello che hai scritto, non di piu'. */
+function rapPorta(){
+  var m=V.mode||'mill',d=cut[m],preso=[];
+  function da(cid,k,dest){
+    var c=RAPMAP[cid]; if(!c)return;
+    var x=num((rapCampo(c,k)||{}).value);
+    if(x>0){ d[dest]=x; preso.push(dest); }
+  }
+  da('nvc','D','Dc'); da('nvc','vc','vc');
+  if(m==='mill'){ da('avf','z','z'); da('avf','fz','fz'); da('avf','vf','vf'); }
+  else { da('avt','fn','fn'); da('avt','vf','vf'); }
+  da('mrr','ap','ap'); if(m==='mill')da('mrr','ae','ae');
+  if(preso.indexOf('vc')>=0)cut.lastSpeed='vc';
+  if(preso.indexOf('fz')>=0)cut.lastFeed='fz';
+  persistCut(); go('calc');
+}
+/* ============ SEZIONI AVANZATE DELLA CALCOLATRICE ============
+   Il nucleo (materiale, utensile, ingressi, risultati) resta sempre aperto:
+   quella e' la calcolatrice. Potenza, costo, grafici, consulenza e archivio
+   si aprono quando servono e restano come li lasci. Niente modi, niente
+   interruttori: non c'e' nessuno stato in cui un pezzo sparisce senza che tu
+   l'abbia chiuso tu. */
+var AVZ=[
+  ['pw',  'Potenza, coppia e tempo', 'Pc \u00b7 P motore \u00b7 Mc \u00b7 Tc di taglio',
+   ['pwCard','pwReadout']],
+  ['eco', 'Costo del pezzo e del lotto', 'vita tagliente \u00b7 inserti \u00b7 fermi macchina',
+   ['ecoCard','ecoReadout','kcNote']],
+  ['graf','Grafici', 'kc contro spessore truciolo \u00b7 MRR contro Ra',
+   ['chartCard']],
+  ['cons','Dati prova e utensile', 'quello che finisce nel report e in archivio',
+   ['jobCard','toolCard']],
+  ['arch','Salva la prova in archivio', 'per ritrovarla e confrontarla dopo',
+   ['archCard']]
+];
+function avzBuild(){
+  for(var i=0;i<AVZ.length;i++){
+    var a=AVZ[i],k=a[0];
+    if($('#avz-'+k))continue;
+    var primo=$('#'+a[3][0]); if(!primo||!primo.parentNode)continue;
+    var sez=el('div',{'class':'avz',id:'avz-'+k});
+    var h=el('button',{type:'button','class':'avz-h','aria-expanded':'false','aria-controls':'avzb-'+k});
+    var t=el('div',{'class':'avz-t'});
+    var b1=el('b'); b1.textContent=a[1]; t.appendChild(b1);
+    var s1=el('small'); s1.textContent=a[2]; t.appendChild(s1);
+    h.appendChild(t);
+    var c=el('span',{'class':'avz-c'}); c.textContent='\u203a'; h.appendChild(c);
+    var corpo=el('div',{'class':'avz-b',id:'avzb-'+k});
+    primo.parentNode.insertBefore(sez,primo);
+    sez.appendChild(h); sez.appendChild(corpo);
+    for(var j=0;j<a[3].length;j++){var e2=$('#'+a[3][j]); if(e2)corpo.appendChild(e2);}
+    (function(kk,ss,hh){ hh.addEventListener('click',function(){avzApri(kk,!ss.classList.contains('open'));}); })(k,sez,h);
+    avzApri(k, store.get('avz_'+k)==='1');
+  }
+}
+function avzApri(k,apri){
+  var sez=$('#avz-'+k); if(!sez)return;
+  sez.classList.toggle('open',!!apri);
+  var h=sez.querySelector('.avz-h'); if(h)h.setAttribute('aria-expanded',apri?'true':'false');
+  store.set('avz_'+k,apri?'1':'0');
+}
 function wireCollapse(btnSel,panelSel){var b=$(btnSel),p=$(panelSel); if(!b||!p)return;
   b.addEventListener('click',function(){var open=p.hidden; p.hidden=!open; b.setAttribute('aria-expanded',open?'true':'false');});}
 function updateDetCnt(){var c=$('#detCnt'); if(!c)return; var ids=['a_application','a_coolant','a_coolbar','a_weartype','a_wearlevel','a_ra','a_video','a_photo','a_notes'];
@@ -3157,7 +3433,9 @@ if($('#useg'))$('#useg').addEventListener('click',function(e){var b=e.target.clo
   if(cut.cmpNames){var nA=$('#nameA'),nB=$('#nameB'); if(nA)nA.value=cut.cmpNames.A||''; if(nB)nB.value=cut.cmpNames.B||'';}
   applyMatHint(); markChips();
 }catch(e){}})();
-setCStep(csMax()); buildTolLetters(); renderTol(); buildThreadFamilies(); fillDrawFam(); fillDrawSize('mc'); (function(){var rs=THR.fam.mc.rows; for(var i=0;i<rs.length;i++){if(rs[i][0]===8&&rs[i][1]===1.25){$('#drawSize').value=i;break;}}})(); renderDraw(); wireThreadRows(); renderRoughTbl(); renderTurnFin(); renderMillFin(); setRsub(V.rsub); cvLen('mm'); cvAng('deg'); hardConv(); cvRough(); setUsub(V.usub); renderCmp(); archInit(); themeInit(); wireGuide();
+setCStep(csMax()); buildTolLetters(); renderTol(); buildThreadFamilies(); fillDrawFam(); fillDrawSize('mc'); (function(){var rs=THR.fam.mc.rows; for(var i=0;i<rs.length;i++){if(rs[i][0]===8&&rs[i][1]===1.25){$('#drawSize').value=i;break;}}})(); renderDraw(); wireThreadRows(); renderRoughTbl(); renderTurnFin(); renderMillFin(); setRsub(V.rsub); cvLen('mm'); cvAng('deg'); hardConv(); cvRough(); setUsub(V.usub); renderCmp(); archInit(); themeInit(); wireGuide(); avzBuild();
+(function(){var a=$('#rapClear'); if(a)a.addEventListener('click',rapSvuota);
+            var b=$('#rapToCalc'); if(b)b.addEventListener('click',rapPorta);})();
 go('home');
 })();
 </script>
