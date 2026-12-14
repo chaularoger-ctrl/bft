@@ -551,12 +551,22 @@ td.key{color:var(--text); font-weight:700}
 .tt-opt.on{background:var(--yellow);color:#1a1500}
 .tt-opt:not(.on):hover{color:var(--text);background:var(--card)}
 /* ---------- STEPPER GUIDATO ---------- */
-.cstepper{position:sticky;top:calc(var(--testata) + 41px);z-index:30;display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;margin-bottom:14px;box-shadow:0 6px 14px rgba(0,0,0,.18);
+.cstepper{position:sticky;top:calc(var(--testata) + 41px);z-index:30;display:flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--hair);border-radius:var(--r-sm);padding:5px 7px;margin-bottom:18px;box-shadow:var(--sh-1);
   /* I tre riquadri non stanno in 412 px e spingevano la pagina di lato:
      scorrono dentro la loro barra, come fanno le schede qui sopra. */
   overflow-x:auto;scrollbar-width:none}
 .cstepper::-webkit-scrollbar{display:none}
-.cstep{flex:1 0 auto;min-width:132px}
+/* Un passo e' «fatto» quando il suo dato c'e', ed e' «qui» quando la sua
+   sezione e' quella che stai guardando. Due cose diverse: la prima dice a che
+   punto sei del lavoro, la seconda dove sei con gli occhi. */
+.cstep{flex:1 1 0;min-width:0;padding:6px 9px;border-radius:var(--r-xs)}
+.cstep .cs-t{font-size:11.5px;letter-spacing:.06em}
+.cstep .cs-gia{font-size:10.5px}
+.cstep .cs-n{width:20px;height:20px;font-size:11.5px}
+.cstep.done .cs-n::after{font-size:11.5px}
+.cstepper .cs-bar{flex:0 0 12px}
+.cstep.qui{background:var(--sel)}
+.cstep.qui .cs-t{color:var(--yellow-text)}
 @media(max-width:560px){.cstepper{top:calc(var(--testata) + 45px)}}
 .cstep{flex:1 1 0;display:flex;align-items:center;gap:8px;min-width:0;background:transparent;border:1px solid transparent;border-radius:var(--r-sm);padding:7px 9px;cursor:pointer;color:var(--muted);font-family:var(--sans);text-align:left}
 .cstep .cs-n{flex:0 0 auto;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:13px;background:var(--card);border:1px solid var(--line-2);color:var(--muted)}
@@ -638,6 +648,34 @@ svg.chart .barval{fill:var(--text);font-weight:700}
 /* La calcolatrice da banco: riquadri piccoli, uno per conto. Non e' la
    completa con meno campi: e' un'altra cosa, come le calcolatrici da officina
    che la gente ha gia' in tasca. */
+/* Il campo a sinistra, la scheda riassuntiva a destra. Prima tutti questi
+   numeri stavano in una riga sola lunga due righe di schermo, piu' un
+   riquadro «dal passo 1» che li ripeteva: gruppo, kc e Vc comparivano
+   quattro volte nella stessa schermata. */
+.blocco{display:grid; grid-template-columns:minmax(0,1fr) 310px; gap:22px; align-items:start; margin-bottom:14px}
+@media (max-width:1000px){.blocco{grid-template-columns:1fr}}
+.blocco .bl-main{min-width:0}
+.blocco .bl-rail{display:flex; flex-direction:column; gap:14px; position:sticky; top:calc(var(--testata) + 41px + 56px)}
+@media (max-width:1000px){.blocco .bl-rail{position:static}}
+.scheda{background:var(--panel); border:1px solid var(--hair); border-radius:var(--r-card);
+  box-shadow:var(--sh-1); overflow:hidden}
+.scheda[hidden]{display:none}
+.scheda .sc-h{font-family:var(--display); font-weight:600; text-transform:uppercase; letter-spacing:.1em;
+  font-size:11.5px; color:var(--muted); padding:11px 14px; border-bottom:1px solid var(--hair);
+  background:var(--panel-2); display:flex; justify-content:space-between; gap:8px}
+.scheda .sc-h .sc-f{font-family:var(--mono); letter-spacing:0; text-transform:none; color:var(--yellow-text)}
+.scheda dl{margin:0; padding:2px 14px 10px}
+.scheda dl>div{display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+  padding:8px 0; border-bottom:1px solid var(--hair)}
+.scheda dl>div:last-child{border-bottom:0}
+.scheda dt{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em;
+  font-weight:600; flex-shrink:0}
+.scheda dd{margin:0; font-family:var(--mono); font-size:13.5px; font-weight:600; color:var(--text);
+  text-align:right; min-width:0}
+.scheda dd .u{font-family:var(--sans); font-size:10.5px; font-weight:400; color:var(--muted); margin-left:3px}
+.scheda dd small{display:block; font-family:var(--sans); font-size:11px; font-weight:400;
+  color:var(--muted); line-height:1.35; margin-top:2px}
+.scheda dl>div.dal-cat dd{color:var(--yellow-text)}
 .rapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px;align-items:start}
 .rapcard{background:var(--panel);border:1px solid var(--hair);border-radius:var(--r-card);
   box-shadow:var(--sh-1);overflow:hidden;transition:box-shadow .24s var(--ease),border-color .18s}
@@ -914,6 +952,20 @@ footer b{color:var(--text)}
   <div class="hub">
 
     <div class="hubcard">
+      <button class="top" data-go="rapido">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M7.5 6.5h9"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h4"/></svg></span>
+        <span class="ttx"><span class="h">Calcolo rapido</span><span class="p">Da banco · senza materiale, niente da salvare</span></span>
+        <span class="arr">›</span>
+      </button>
+      <div class="hubitems">
+        <button class="hubitem" data-go="rapido"><span class="dot"></span><span class="lab">Giri e velocità</span><span class="desc">Ø · Vc · n</span><span class="chev">›</span></button>
+        <button class="hubitem" data-go="rapido"><span class="dot"></span><span class="lab">Avanzamenti</span><span class="desc">fz · fn · vf</span><span class="chev">›</span></button>
+        <button class="hubitem" data-go="rapido"><span class="dot"></span><span class="lab">Asportazione e tempo</span><span class="desc">Q · Tc</span><span class="chev">›</span></button>
+        <button class="hubitem" data-go="rapido"><span class="dot"></span><span class="lab">Punta: altezza cono</span><span class="desc">Ø · θ · h</span><span class="chev">›</span></button>
+      </div>
+    </div>
+
+    <div class="hubcard">
       <button class="top" data-go="calc">
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><line x1="7.5" y1="6.5" x2="16.5" y2="6.5"/><line x1="8" y1="11" x2="8" y2="11"/><line x1="12" y1="11" x2="12" y2="11"/><line x1="16" y1="11" x2="16" y2="11"/><line x1="8" y1="14.5" x2="8" y2="14.5"/><line x1="12" y1="14.5" x2="12" y2="14.5"/><line x1="16" y1="14.5" x2="16" y2="14.5"/><line x1="8" y1="18" x2="16" y2="18"/></svg></span>
         <span class="ttx"><span class="h">Calcolatrice</span><span class="p">Parametri di taglio · 4 lavorazioni</span></span>
@@ -942,20 +994,6 @@ footer b{color:var(--text)}
     </div>
 
     <div class="hubcard">
-      <button class="top" data-go="rapido">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M7.5 6.5h9"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h4"/></svg></span>
-        <span class="ttx"><span class="h">Calcolo rapido</span><span class="p">Da banco · senza materiale, niente da salvare</span></span>
-        <span class="arr">›</span>
-      </button>
-      <div class="hubitems">
-        <button class="hubitem" data-go="rapido"><span class="dot"></span><span class="lab">Giri e velocità</span><span class="desc">Ø · Vc · n</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="rapido"><span class="dot"></span><span class="lab">Avanzamenti</span><span class="desc">fz · fn · vf</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="rapido"><span class="dot"></span><span class="lab">Asportazione e tempo</span><span class="desc">Q · Tc</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="rapido"><span class="dot"></span><span class="lab">Punta: altezza cono</span><span class="desc">Ø · θ · h</span><span class="chev">›</span></button>
-      </div>
-    </div>
-
-    <div class="hubcard wide">
       <button class="top" data-go="archive">
         <span class="ico arch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h18M4.5 7.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V7.5"/><path d="M3 4.5h18v3H3z"/><path d="M9.5 11.5h5"/></svg></span>
         <span class="ttx"><span class="h">Archivio</span><span class="p">Registro delle prove salvate · ricerca e filtri</span></span>
@@ -1003,8 +1041,8 @@ footer b{color:var(--text)}
     <span class="cs-bar"></span>
     <button class="cstep" data-go-step="readout" type="button"><span class="cs-n"><span>3</span></span><span class="cs-t">Risultati</span><span class="cs-gia" id="gia_readout">—</span></button>
   </nav>
-  <div class="avviso" id="csAvviso"><b>Valori di partenza, non una ricetta.</b> Valgono a utensile sano,
-  pezzo staffato saldamente e macchina in grado di reggerli. Parti dal valore basso e sali guardando il truciolo.</div>
+  <div class="blocco">
+   <div class="bl-main">
   <div class="gstep" id="secMat">
     <span class="g-num">1</span>
     <div class="g-lab"><b>Materiale</b><small>kc dal gruppo ISO 513</small></div>
@@ -1014,7 +1052,7 @@ footer b{color:var(--text)}
     <button class="g-clear" id="matClear" type="button" title="Azzera materiale" hidden>×</button>
   </div>
   <div class="g-chips" id="matChips"></div>
-  <div class="g-hint" id="matHint">Cerca il <b>materiale</b> (sigla EN/AISI/Werkstoff/UNI): imposto in automatico <b>kc</b> e <b>mc</b> del suo gruppo ISO 513 e i <b>range consigliati</b> di Vc e avanzamento. Puoi sempre modificare a mano.</div>
+  <div class="g-hint" id="matHint"></div>
   <div class="gstep" id="secTool">
     <span class="g-num">⌀</span>
     <div class="g-lab"><b>Codice utensile</b><small>facoltativo, dal catalogo</small></div>
@@ -1031,26 +1069,30 @@ footer b{color:var(--text)}
     </div>
   </div>
   <div class="ctools"><button class="ctbtn ghost" id="btnClear">↺ Svuota campi</button></div>
-  <div class="recall" id="csRecall" hidden><div class="cap" id="csRecallCap"></div><div class="righe" id="csRecallRows"></div></div>
   <div class="card cs-big" id="secIn">
     <div class="ch"><span id="inHdr">2 · Ingressi di taglio</span><span class="tag" id="inTag"></span></div>
     <div class="cb"><div class="grid" id="inGrid"></div></div>
   </div>
   <div class="lockmsg" id="secInLock">🔒&nbsp;<b>Scegli prima il materiale</b> (passo 1): poi qui inserisci Ø e Vc.</div>
   <div class="spintaw" id="spintaWrap" hidden>
-    <div class="side-h">Quanto spingere, dentro l'intervallo</div>
-    <div class="spinta" id="spinta" role="group" aria-label="Quanto spingere">
-      <button type="button" data-t="0">Prudente</button>
-      <button type="button" data-t="0.5">Nominale</button>
-      <button type="button" data-t="1">Spinto</button>
+    <div class="side-h">Vc di catalogo · estremi dell'intervallo</div>
+    <div class="spinta" id="spinta" role="group" aria-label="Porta la Vc a un estremo dell'intervallo di catalogo">
+      <button type="button" data-t="0">Minimo</button>
+      <button type="button" data-t="0.5">Metà</button>
+      <button type="button" data-t="1">Massimo</button>
     </div>
     <p class="d" id="spintaD"></p>
   </div>
-  <div class="csnav no-print" id="csNav"></div>
   <div class="readout" id="readout">
     <div class="rh"><span id="roMode">FRESATURA</span><span>OUTPUT&nbsp;·&nbsp;<b id="roStatus">LIVE</b></span></div>
     <div class="rgrid" id="rgrid"></div>
     <div class="advice" id="roAdvice"></div>
+  </div>
+   </div>
+   <aside class="bl-rail">
+     <div class="scheda" id="schedaMat" hidden></div>
+     <div class="scheda" id="schedaUt" hidden></div>
+   </aside>
   </div>
   <div class="subdiv no-print" id="moreDiv">Approfondimenti — tocca una sezione per aprirla</div>
 
@@ -1528,7 +1570,7 @@ var GRP={
   S:{label:'Titanio / superleghe',family:'Titanio/Superleghe',mill:{vc:[30,80],fz:[0.05,0.15]},turn:{vc:[30,90],fn:[0.08,0.30]},drill:{vc:[8,30],fn:[0.05,0.20]}},
   O:{label:'Plastica / composito',family:'Plastica/Composito',mill:{vc:[200,800],fz:[0.05,0.30]},turn:{vc:[200,800],fn:[0.05,0.40]},drill:{vc:[50,200],fn:[0.10,0.40]}}
 };
-var KC_CHIPS=[['Acciaio C45','C45 \u00b7 1045'],['Inox 316L','X2CrNiMo17-12-2'],['Alluminio','AlSi7Mg'],['Ghisa GJL-250','EN-GJL-250'],['Titanio Ti6Al4V','TiAl6V4'],['42CrMo4 bonificato','42CrMo4 \u00b7 4140 \u00b7 1.7225 (bonificato)']];
+var KC_CHIPS=[['Acciaio C45','C45 \u00b7 1045'],['Inox 316L','X2CrNiMo17-12-2'],['Alluminio','AlSi7Mg'],['Ghisa GJL-250','EN-GJL-250'],['Titanio Ti6Al4V','TiAl6V4'],['42CrMo4 bonificato','42 CrMo 4 (bonificato)']];
 /* Le sigle dei materiali dal catalogo: una riga per sigla E condizione,
    perche' 42CrMo4 ricotto (P6) e bonificato (P8) non si tagliano uguale.
    Forma della riga, invariata rispetto a prima: [etichetta, kc, mc, gruppo].
@@ -1717,7 +1759,7 @@ function renderLiveBar(){
   $('#liveNums').innerHTML=
     lbCell('n · giri',fmt(o.n,o.n>=1000?0:1),'giri/min',F.n)+
     lbCell('vf · avanzamento',fmt(o.vf,0),'mm/min',F.vf)+terzo;
-  var st=$('#liveSt'); if(st)st.innerHTML='Valori di partenza, non una ricetta · <b>Pc '+
+  var st=$('#liveSt'); if(st)st.innerHTML='<b>Pc '+
     itc(fmt(o.Pc,2))+' kW · Mc '+itc(fmt(o.Mc,2))+' Nm · Tc '+itc(fmt(o.Tc,3))+' min</b>';
 }
 function cell(k,v,u,cls){return '<div class="rcell '+(cls||'')+'"><div class="k">'+k+'</div><div class="v">'+v+(u?' <small>'+u+'</small>':'')+'</div></div>';}
@@ -1820,7 +1862,7 @@ function recompute(edited){
 var GUIDE_STEP=0;
 /* Un passo per volta. La mappa evita di marcare a mano 17 punti del markup. */
 var CS_MAP={secMat:1,matChips:1,matHint:1,toolTypeBar:1,
-  secIn:2,secInLock:2,csRecall:2,spintaWrap:2,
+  secIn:2,secInLock:2,spintaWrap:2,
   readout:3,moreDiv:3,pwCard:3,pwReadout:3,ecoCard:3,ecoReadout:3,kcNote:3,chartCard:3,
   jobCard:3,toolCard:3,cmpPanel:3,cmpOut:3,archCard:3,cutNote:3};
 /* ============ Tabelle e utensili del catalogo (file a parte) ============
@@ -1908,24 +1950,7 @@ function csSummary(n){
     return pz.length?pz.join(' · '):'da compilare'; }
   return CUTLAST ? ('n '+fmt(CUTLAST.n,0)+' · vf '+fmt(CUTLAST.vf,0)) : 'non ancora pronto';
 }
-function csRecall(){
-  var box=$('#csRecall'); if(!box)return;
-  var g=GRP[isoOf()],m=cut.mode,on=!!cut.mat;
-  box.hidden=!on; if(!on)return;
-  $('#csRecallCap').textContent='Dal passo 1 · '+cut.mat;
-  function c(k,v,u,d){return '<div class="c"><div class="k">'+esc(k)+'</div><div class="v">'+v+
-    (u?'<span class="u">'+u+'</span>':'')+'</div><div class="d">'+esc(d||'')+'</div></div>';}
-  var gx=GRPX[cut.matGroup];
-  var h=c('Gruppo',esc(cut.matGroup||'—'),'',gx?gx.fam:(g?g.label:''));
-  if(cut.kc11)h+=c('kc₁.₁',itc(fmt(cut.kc11,0)),'N/mm²','forza specifica a h=1 mm');
-  var bd=bande(),ct=rangeCat(),fonte=bd.cat?('catalogo · '+bd.src):'intervallo consigliato';
-  function ra(v,d){return v[0]===v[1]?itc(fmt(v[0],d)):itc(fmt(v[0],d))+'–'+itc(fmt(v[1],d));}
-  if(bd.vc)h+=c('Vc',ra(bd.vc,0),'m/min',fonte);
-  if(bd.f)h+=c(bd.fk,ra(bd.f,2),bd.fk==='fz'?'mm/dente':'mm/giro',
-               bd.cat&&ct&&ct.f!=null?('catalogo · '+(ct.lav||'')):'consigliato per il gruppo');
-  if(bd.ap)h+=c('aₚ',ra(bd.ap,1),'mm','catalogo · '+((ct&&ct.lav)||''));
-  $('#csRecallRows').innerHTML=h;
-}
+function csRecall(){}   /* assorbito dalla scheda materiale */
 /* Il segmento muove Vc e l'avanzamento DENTRO l'intervallo consigliato del
    gruppo ISO: estremo basso, meta', estremo alto. Non e' una modalita'
    persistente: applica valori e basta, cosi' una correzione a mano non viene
@@ -1967,9 +1992,12 @@ function applySpinta(t){
 }
 function renderSpinta(){
   var wrap=$('#spintaWrap'),box=$('#spinta'); if(!wrap||!box)return;
-  var m=cut.mode,g=GRP[isoOf()];
-  /* In filettatura l'avanzamento e' il passo del filetto: niente intervallo. */
-  var ok=!!(spintaVals(0)&&cut.mat);
+  var m=cut.mode,bd=bande();
+  /* Compare solo quando l'intervallo viene dal catalogo. Interpolare dentro
+     una fascia generica senza fonte vorrebbe dire inventare un giudizio: e'
+     la cosa che qui non si fa. In filettatura, poi, l'avanzamento e' il passo
+     del filetto e un intervallo non esiste proprio. */
+  var ok=!!(cut.mat&&bd.cat&&bd.vc&&spintaVals(0));
   wrap.hidden=!ok; if(!ok)return;
   var cur=cut[m]||{},fk=(m==='mill')?'fz':'fn',bs=box.querySelectorAll('button'),att=null;
   for(var i=0;i<bs.length;i++){
@@ -1980,29 +2008,19 @@ function renderSpinta(){
   var d=$('#spintaD'); if(!d)return;
   var v0=spintaVals(0),v1=spintaVals(1);
   d.innerHTML=att
-    ? 'Vc <b>'+att.vc+'</b> m/min'+(att.f!=null?(' · '+fk+' <b>'+itc(''+att.f)+'</b> mm'):'')+' — dentro l\'intervallo '+esc(att.src||cut.matGroup)+'.'
-    : 'Valori a mano. Per '+esc((v0&&v0.src)||cut.matGroup)+' si va da Vc '+v0.vc+' a '+v1.vc+' m/min.';
+    ? 'Vc <b>'+att.vc+'</b> m/min'+(att.f!=null?(' · '+fk+' <b>'+itc(''+att.f)+'</b> mm'):'')+' — dal catalogo, '+esc(att.src||'')+'.'
+    : 'Valori tuoi. Il catalogo, per '+esc((v0&&v0.src)||'')+', stampa da Vc '+v0.vc+' a '+v1.vc+' m/min.';
 }
 if($('#spinta'))$('#spinta').addEventListener('click',function(e){
   var b=e.target.closest('button[data-t]'); if(b)applySpinta(+b.getAttribute('data-t'));
 });
-function csNav(){
-  var el=$('#csNav'); if(!el)return;
-  var mx=csMax(),h='';
-  if(CSTEP>1)h+='<button type="button" data-cs-go="'+(CSTEP-1)+'">‹ Indietro</button>';
-  if(CSTEP<3){ var ok=CSTEP<mx, lbl=CSTEP===1?'Vai ai parametri ›':'Vai ai risultati ›';
-    h+='<button type="button" class="prim" data-cs-go="'+(CSTEP+1)+'"'+(ok?'':' disabled')+'>'+lbl+'</button>';
-    if(!ok)h+='<span class="why">'+(CSTEP===1?'Scegli prima il materiale.':'Inserisci Ø e Vc (oppure i giri).')+'</span>';
-  }
-  el.innerHTML=h;
-}
 function setCStep(n){
   var mx=csMax(); if(n>mx)n=mx; if(n<1)n=1; CSTEP=n;
   /* Le sezioni NON si nascondono piu'. Nasconderle rendeva irraggiungibile la
      scelta del materiale a chi riapriva l'app con uno stato gia' salvato, e
      toglieva la visione d'insieme che rende la calcolatrice leggibile.
      Il passo ora serve solo a indicare dove si e' e a portarci. */
-  csRecall(); renderSpinta(); csNav(); updateGuide();
+  csRecall(); renderSpinta(); updateGuide();
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-cs-go]');
@@ -2012,6 +2030,22 @@ document.addEventListener('click',function(e){
   if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
   if(n===1){var f=$('#c_matSearch'); if(f)setTimeout(function(){f.focus();},260);}
 });
+/* Scroll-spy: segna «qui» il passo la cui sezione sta davanti agli occhi.
+   Senza, la barra diceva solo a che punto erano i dati, e scorrendo restava
+   accesa su un passo che non stavi guardando. */
+var CS_SEZ=[['secMat',1],['secIn',2],['readout',3]];
+function csSpiaInit(){
+  if(!window.IntersectionObserver)return;
+  var vis={};
+  var obs=new IntersectionObserver(function(ent){
+    for(var i=0;i<ent.length;i++)vis[ent[i].target.id]=ent[i].isIntersecting;
+    var n=0;
+    for(var j=0;j<CS_SEZ.length;j++)if(vis[CS_SEZ[j][0]])n=CS_SEZ[j][1];
+    var st=document.querySelectorAll('#cstepper .cstep');
+    for(var k=0;k<st.length;k++)st[k].classList.toggle('qui',n===k+1);
+  },{rootMargin:'-'+(84+41+56)+'px 0px -55% 0px'});
+  for(var m=0;m<CS_SEZ.length;m++){var e=$('#'+CS_SEZ[m][0]); if(e)obs.observe(e);}
+}
 function updateGuide(){
   var step = !cut.mat ? 1 : (CUTLAST==null ? 2 : 3);
   var steps=document.querySelectorAll('#cstepper .cstep');
@@ -2025,12 +2059,8 @@ function updateGuide(){
   }
   /* Scelto il materiale mentre si e' al passo 1, si avanza da soli: oltre no,
      i risultati li si apre quando si vuole (le cifre sono gia' nella barra). */
-  if(CSTEP===1&&cut.mat)setCStep(2); else {csNav(); csRecall(); renderSpinta();}
-  if(step!==GUIDE_STEP){
-    var tgt= step===1?secMat : (step===2?secIn : null);
-    if(tgt){tgt.classList.add('flash'); (function(t){setTimeout(function(){t.classList.remove('flash');},1600);})(tgt);}
-    GUIDE_STEP=step;
-  }
+  if(CSTEP===1&&cut.mat)setCStep(2); else {csRecall(); renderSpinta();}
+  GUIDE_STEP=step;
 }
 
 function advClass(v,r){return (v>=r[0]&&v<=r[1])?'ok':'warn';}
@@ -2039,9 +2069,13 @@ function renderAdvice(m,vc,fk,fv){
   if(!cut.mat||m==='tap'){box.innerHTML=''; return;}
   var bd=bande(),da=bd.cat?(' · da '+esc(bd.src)):'';
   var out='';
-  if(bd.vc){var r=bd.vc,c=advClass(vc,r);
+  /* Si giudica solo quello che ha una fonte. Le fasce generiche per lettera
+     ISO non sono dati BFT: segnalare «Vc fuori dal consigliato» basandosi su
+     quelle vuol dire dare un verdetto a nome del catalogo senza averne il
+     diritto. Restano nell'aiuto «?», scritte per quello che sono. */
+  if(bd.cat&&bd.vc){var r=bd.vc,c=advClass(vc,r);
     out+='<span class="adv '+c+'">'+(c==='ok'?'✓':'⚠')+' Vc <span class="av">'+fmt(vc,0)+'</span> m/min'+(c==='ok'?' · ok':(' · consigliata '+itc(fmt(r[0],0))+'–'+itc(fmt(r[1],0))))+da+'</span>';}
-  var fr=bd.f;
+  var fr=bd.cat?bd.f:null;
   if(fr&&fv>0){var c2=advClass(fv,fr);
     out+='<span class="adv '+c2+'">'+(c2==='ok'?'✓':'⚠')+' '+fk+' <span class="av">'+itc(fmt(fv,3))+'</span> mm'+(c2==='ok'?' · ok':(' · consigliato '+itc(fmt(fr[0],2))+'–'+itc(fmt(fr[1],2))))+da+'</span>';}
   if(cut.kc11>0){out+='<span class="adv ok">kc <span class="av">'+fmt(cut.pw.kc,0)+'</span> N/mm² · da kc₁.₁ '+cut.kc11+'</span>';}
@@ -2949,21 +2983,18 @@ function renderToolHint(){
   var h=$('#toolHint'),iso=$('#toolIso'),clr=$('#toolClear'),f=$('#c_toolSearch');
   if(iso)iso.textContent='';
   if(clr)clr.hidden=!cut.epTool;
+  renderSchedaUt();
   if(!h)return;
   if(EPUST==='load'){h.innerHTML='Carico le tabelle del catalogo\u2026';return;}
-  if(EPUST==='err'){h.innerHTML='Tabelle del catalogo non disponibili: vado avanti con i range del gruppo ISO. Giri, avanzamento, potenza e tempi si calcolano lo stesso.';return;}
+  if(EPUST==='err'){h.innerHTML='Tabelle del catalogo non disponibili. Giri, avanzamento, potenza e tempi si calcolano lo stesso: a mancare sono solo i parametri stampati per il singolo utensile.';return;}
   if(cut.epTool&&EPU){
     var u=EPU.ut[cut.epTool]||{},c=rangeCat(),pz=[];
     if(u.D!=null)pz.push('\u2300 '+itc(fmt(u.D,2))+' mm');
     if(u.z!=null)pz.push('z '+u.z);
     if(u.ins)pz.push('inserto <b>'+esc(u.ins)+'</b>');
     if(iso&&u.ins)iso.textContent=u.ins;
-    h.innerHTML='<b>'+esc(cut.epTool)+'</b>'+(pz.length?' \u00b7 '+pz.join(' \u00b7 '):'')
-      +(c&&c.vc?' \u00b7 Vc di catalogo <b>'+itc(fmt(c.vc[0],0))+'\u2013'+itc(fmt(c.vc[1],0))+'</b> m/min su '+esc(cut.matGroup):'')
-      +(!cut.mat?' \u2014 scegli il materiale e arrivano anche le Vc.':'')
-      +(cut.mat&&!c?' \u2014 il catalogo non d\u00e0 parametri per '+esc(cut.matGroup)+' con questo utensile: uso i range del gruppo.':'');
-    h.innerHTML+=pastiglie('Qualit\u00e0 inserto',gradiDi(),c&&c.grado,'grado')
-               + pastiglie('Lavorazione',lavDi(),c&&c.lav,'lav');
+    h.innerHTML=pastiglie('Qualit\u00e0 inserto',gradiDi(),c&&c.grado,'grado')
+              + pastiglie('Lavorazione',lavDi(),c&&c.lav,'lav');
     return;
   }
   var q=f?(f.value||'').trim():'';
@@ -3023,29 +3054,63 @@ function clearMaterial(){cut.mat=''; cut.matGroup=''; cut.kc11=0; cut.mc=0;
   applyMatHint(); markChips(); persistCut(); recompute(null);}
 function markChips(){var ch=$('#matChips'); if(!ch)return; Array.prototype.forEach.call(ch.children,function(b){
   var rec=findMat(b.getAttribute('data-term')); b.classList.toggle('on',!!(rec&&cut.mat===rec[0]));});}
-function applyMatHint(){var g=GRP[isoOf()],h=$('#matHint'),iso=$('#matIso'),clr=$('#matClear');
+/* Una riga sola e corta: quello che c'e' da dire, non il riassunto di tutto.
+   I numeri stanno nella scheda qui di fianco, una volta sola. */
+function applyMatHint(){
+  var h=$('#matHint'),iso=$('#matIso'),clr=$('#matClear');
   if(iso)iso.textContent=cut.matGroup?cut.matGroup:'';
   if(clr)clr.hidden=!cut.mat;
+  renderSchedaMat();
   if(!h)return;
-  if(!cut.mat){h.innerHTML='Cerca il <b>materiale</b> (sigla SAE/DIN/Werkstoff): imposto in automatico <b>kc</b> dal database aziendale e i <b>range consigliati</b>. Puoi sempre modificare a mano.';return;}
+  if(!cut.mat){
+    h.innerHTML='Cerca il <b>materiale</b> per sigla EN, AISI, Werkstoff o UNI: prendo <b>kc</b> e <b>mc</b> dal suo gruppo ISO 513. Tutti i valori restano modificabili a mano.';
+    return;}
   if(!cut.kc11){
     var gn=GRPX[cut.matGroup];
     h.innerHTML=gn
-      ? '<b>'+esc(cut.mat)+'</b> · '+esc(gn.fam)+' · <b>'+esc(cut.matGroup)+'</b> — il modello di Kienzle non vale sui non metallici, quindi <b>la potenza non si calcola</b>. Giri, avanzamento e tempi sì.'
-      : 'Materiale <b>'+esc(cut.mat)+'</b> non in database: inserisci <b>kc</b> a mano nel riquadro Potenza.';
+      ? 'Il modello di Kienzle non vale sui non metallici: <b>la potenza non si calcola</b>. Giri, avanzamento e tempi s\u00ec.'
+      : 'Materiale non in elenco: inserisci <b>kc</b> a mano nella sezione Potenza.';
     return;}
-  var m=cut.mode,ranges='';
-  if(m!=='tap'){
-    var bd=bande();
-    function rr(v,d){return v[0]===v[1]?itc(fmt(v[0],d)):itc(fmt(v[0],d))+'–'+itc(fmt(v[1],d));}
-    ranges=(bd.vc?(' · Vc <b>'+rr(bd.vc,0)+'</b>'):'')
-          +(bd.f?(' · '+bd.fk+' <b>'+rr(bd.f,2)+'</b> mm'):'')
-          +(bd.cat?(' <small>(dal catalogo, '+esc(bd.src)+')</small>'):'');}
-  var gx=GRPX[cut.matGroup];
-  h.innerHTML='<b>'+esc(cut.mat)+'</b> · '+(gx?esc(gx.fam)+(gx.cond?', '+esc(gx.cond):''):(g?g.label:''))
-    +' · <b>'+esc(cut.matGroup)+'</b> · kc₁.₁ <b>'+itc(fmt(cut.kc11,0))+'</b> N/mm² · mc <b>'+itc(''+cut.mc)+'</b>'
-    +(gx&&gx.dur?' · '+itc(fmt(gx.dur,0))+' '+esc(gx.durU||''):'')
-    +(gx&&gx.rm?' · Rm '+itc(fmt(gx.rm,0))+' N/mm²':'')+ranges;}
+  h.innerHTML='';
+}
+/* Le schede: una riga per dato, sempre allo stesso posto. */
+function scRiga(k,v,nota,cat){
+  return '<div'+(cat?' class="dal-cat"':'')+'><dt>'+esc(k)+'</dt><dd>'+v
+       +(nota?'<small>'+esc(nota)+'</small>':'')+'</dd></div>';
+}
+function renderSchedaMat(){
+  var box=$('#schedaMat'); if(!box)return;
+  if(!cut.mat){box.hidden=true; box.innerHTML=''; return;}
+  var g=GRPX[cut.matGroup],h='';
+  h+='<div class="sc-h"><span>Materiale</span><span class="sc-f">'+esc(cut.matGroup||'')+'</span></div><dl>';
+  if(g)h+=scRiga('Famiglia','<span style="font-family:var(--sans);font-weight:400">'+esc(g.fam)+'</span>',g.cond||'');
+  h+= cut.kc11 ? scRiga('kc\u2081.\u2081',itc(fmt(cut.kc11,0))+'<span class="u">N/mm\u00b2</span>','forza specifica a h=1 mm')
+               : scRiga('kc\u2081.\u2081','\u2014','non definito sui non metallici');
+  if(cut.mc)h+=scRiga('mc',itc(''+cut.mc),'esponente di Kienzle');
+  if(g&&g.dur)h+=scRiga('Durezza',itc(fmt(g.dur,0))+'<span class="u">'+esc(g.durU||'')+'</span>');
+  if(g&&g.rm)h+=scRiga('Rm',itc(fmt(g.rm,0))+'<span class="u">N/mm\u00b2</span>');
+  box.innerHTML=h+'</dl>'; box.hidden=false;
+}
+/* Quello che il catalogo dice di QUESTO utensile su QUESTO materiale. Se non
+   ne parla, lo dice, invece di riempirsi con numeri presi da un'altra parte. */
+function renderSchedaUt(){
+  var box=$('#schedaUt'); if(!box)return;
+  if(!cut.epTool||!EPU){box.hidden=true; box.innerHTML=''; return;}
+  var u=EPU.ut[cut.epTool]||{},c=rangeCat(),h='';
+  function ra(v,d){return v[0]===v[1]?itc(fmt(v[0],d)):itc(fmt(v[0],d))+'\u2013'+itc(fmt(v[1],d));}
+  h+='<div class="sc-h"><span>Utensile</span><span class="sc-f">'+esc(u.ins||'')+'</span></div><dl>';
+  h+=scRiga('Codice','<span style="font-size:12px">'+esc(cut.epTool)+'</span>');
+  if(u.D!=null)h+=scRiga('\u2300',itc(fmt(u.D,2))+'<span class="u">mm</span>');
+  if(u.z!=null)h+=scRiga('Taglienti',''+u.z);
+  if(c&&c.vc)h+=scRiga('Vc',ra(c.vc,0)+'<span class="u">m/min</span>','catalogo \u00b7 '+(c.grado||''),1);
+  if(c&&c.f!=null){var ff=(c.f instanceof Array)?c.f:[c.f,c.f];
+    h+=scRiga(cut.mode==='mill'?'fz':'fn',ra(ff,2)+'<span class="u">mm</span>','catalogo \u00b7 '+(c.lav||''),1);}
+  if(c&&c.ap!=null){var aa=(c.ap instanceof Array)?c.ap:[c.ap,c.ap];
+    h+=scRiga('a\u209a',ra(aa,2)+'<span class="u">mm</span>','catalogo \u00b7 '+(c.lav||''),1);}
+  if(cut.mat&&!c)h+=scRiga('Parametri','\u2014','il catalogo non d\u00e0 valori per '+cut.matGroup+' con questo utensile');
+  if(!cut.mat)h+=scRiga('Parametri','\u2014','scegli il materiale e arrivano le Vc');
+  box.innerHTML=h+'</dl>'; box.hidden=false;
+}
 function rangeText(key){
   if(!cut.mat)return '';
   var bd=bande(),m=cut.mode,r=null,lbl='';
@@ -3053,8 +3118,12 @@ function rangeText(key){
   else if((key==='fz'&&m==='mill')||(key==='fn'&&m!=='mill')){r=bd.f;lbl=key;}
   else if(key==='ap'&&bd.ap){r=bd.ap;lbl='aₚ';}
   if(!r)return '';
-  return '<br><b>Consigliato '+(bd.cat?('dal catalogo, '+esc(bd.src)):esc(bd.src))+':</b> '+lbl+' '
-    +itc(fmt(r[0],r[0]<10?2:0))+(r[0]===r[1]?'':'–'+itc(fmt(r[1],r[1]<10?2:0)));}
+  var val=lbl+' '+itc(fmt(r[0],r[0]<10?2:0))+(r[0]===r[1]?'':'–'+itc(fmt(r[1],r[1]<10?2:0)));
+  return bd.cat
+    ? '<br><b>Dal catalogo BFT</b> ('+esc(bd.src)+'): '+val
+    : '<br><b>Fascia indicativa da manuale</b> per il gruppo ISO '+esc(isoOf())+': '+val
+      +'. <i>Non è un dato di catalogo BFT</i>: serve solo come ordine di grandezza. '
+      +'I valori stampati da BFT arrivano quando digiti il codice dell\'utensile.';}
 function toggleHint(key,tid){var fh=$('#'+(tid||('fhint_'+key))); if(!fh)return;
   if(fh.hidden){fh.innerHTML=HELP[key]+rangeText(key); fh.hidden=false;} else fh.hidden=true;}
 function attachHints(sel){var root=$(sel); if(!root)return;
@@ -3433,7 +3502,7 @@ if($('#useg'))$('#useg').addEventListener('click',function(e){var b=e.target.clo
   if(cut.cmpNames){var nA=$('#nameA'),nB=$('#nameB'); if(nA)nA.value=cut.cmpNames.A||''; if(nB)nB.value=cut.cmpNames.B||'';}
   applyMatHint(); markChips();
 }catch(e){}})();
-setCStep(csMax()); buildTolLetters(); renderTol(); buildThreadFamilies(); fillDrawFam(); fillDrawSize('mc'); (function(){var rs=THR.fam.mc.rows; for(var i=0;i<rs.length;i++){if(rs[i][0]===8&&rs[i][1]===1.25){$('#drawSize').value=i;break;}}})(); renderDraw(); wireThreadRows(); renderRoughTbl(); renderTurnFin(); renderMillFin(); setRsub(V.rsub); cvLen('mm'); cvAng('deg'); hardConv(); cvRough(); setUsub(V.usub); renderCmp(); archInit(); themeInit(); wireGuide(); avzBuild();
+setCStep(csMax()); buildTolLetters(); renderTol(); buildThreadFamilies(); fillDrawFam(); fillDrawSize('mc'); (function(){var rs=THR.fam.mc.rows; for(var i=0;i<rs.length;i++){if(rs[i][0]===8&&rs[i][1]===1.25){$('#drawSize').value=i;break;}}})(); renderDraw(); wireThreadRows(); renderRoughTbl(); renderTurnFin(); renderMillFin(); setRsub(V.rsub); cvLen('mm'); cvAng('deg'); hardConv(); cvRough(); setUsub(V.usub); renderCmp(); archInit(); themeInit(); wireGuide(); avzBuild(); csSpiaInit();
 (function(){var a=$('#rapClear'); if(a)a.addEventListener('click',rapSvuota);
             var b=$('#rapToCalc'); if(b)b.addEventListener('click',rapPorta);})();
 go('home');
