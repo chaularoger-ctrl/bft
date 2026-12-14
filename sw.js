@@ -1,8 +1,10 @@
 /* Service worker BFT MATRIX — funzionamento offline e installazione PWA.
  * Cambia CACHE_VERSION quando aggiorni l'app per forzare il refresh della cache. */
-const CACHE_VERSION = 'bft-calc-v53';
+const CACHE_VERSION = 'bft-calc-v54';
 // Cache media separata e NON versionata: il video pesante sopravvive agli update dell'app.
 const MEDIA_CACHE = 'bft-media-v1';
+// Quanto si aspetta la rete per l'HTML prima di servire la cache (ms).
+const ATTESA_RETE = 1500;
 
 // App shell: percorsi relativi alla posizione del service worker.
 const APP_SHELL = [
@@ -70,8 +72,22 @@ self.addEventListener('fetch', (event) => {
             caches.open(CACHE_VERSION).then((c) => c.put('./index.html', copy)).catch(() => {});
           }
           return res;
-        }).catch(() => cached || caches.match('./').then((r) => r || Response.error()));
-        return cached || net;
+        });
+        // Senza copia in cache (prima apertura) si puo' solo aspettare la rete.
+        if (!cached) return net.catch(() => caches.match('./').then((r) => r || Response.error()));
+        // Rete per prima, ma senza far aspettare: se entro ATTESA_RETE non risponde
+        // si serve la cache. Cosi' chi e' online vede SEMPRE la versione appena
+        // pubblicata, e chi e' offline o su rete lenta parte comunque subito.
+        // (Con stale-while-revalidate un aggiornamento restava invisibile per un giro.)
+        return new Promise((resolve) => {
+          let servito = false;
+          const dai = (r) => { if (!servito && r) { servito = true; resolve(r); } };
+          const timer = setTimeout(() => dai(cached), ATTESA_RETE);
+          // Una risposta non valida (500, 404) non deve sostituire un'app che
+          // in cache funziona: in quel caso si ripiega comunque sulla copia.
+          net.then((r) => { clearTimeout(timer); dai(r && r.ok ? r : cached); })
+             .catch(() => { clearTimeout(timer); dai(cached); });
+        });
       })
     );
     return;
