@@ -49,18 +49,29 @@ Strumento da banco per chi programma e manda in macchina lavorazioni di
 
 ### 1. Calcolatrice parametri di taglio
 Quattro lavorazioni: **Fresatura · Tornitura · Foratura · Filettatura**.
-Flusso **guidato a passi** (1 Materiale → 2 Parametri → 3 Risultati) con
-sezioni che si sbloccano man mano e un solo campo "attivo" per volta.
+Flusso **guidato a passi** (1 Materiale → 2 Parametri → 3 Risultati): si vede
+**un passo per volta**, e il nastro in alto mostra **le scelte già fatte** sotto
+ciascuno, così chi torna indietro ritrova le proprie decisioni. L'avanzamento è
+spento finché il passo non è valido, con la ragione scritta accanto.
 
 - **Material‑first**: si parte dal **materiale**. Database interno di **oltre
   700 leghe** (sigle SAE/DIN/Werkstoff) con **kc₁.₁** e **mc** di Kienzle;
   l'app imposta automaticamente **kc** e i **range consigliati** di Vc e
   avanzamento per gruppo ISO 513 (P/M/K/N/S/O).
+- **Quanto spingere**: un segmento **Prudente · Nominale · Spinto** muove Vc e
+  l'avanzamento dentro l'intervallo consigliato del gruppo ISO (estremo basso,
+  metà, estremo alto). Non è una modalità persistente: applica i valori, e una
+  correzione a mano lo spegne invece di essere ricombattuta. Assente in
+  filettatura, dove l'avanzamento è il passo del filetto.
 - **Foratura**: scelta **tipo foro** (passante/cieco) e **lunghezza foro**;
   calcolo di **fn** (e fz/tagliente) e **forza di avanzamento** stimata.
 - **Risultati**: n, Vc, Vf, avanzamento, **Q (MRR)**, hₘ/hₑₓ (spessore
   truciolo, fresatura), **Ra teorica**, **Pc**, **P motore**, **Mc**,
   **Tc** (espresso in **ore/min/secondi**), **percorso utensile totale**.
+- **Barra viva**: giri, avanzamento e truciolo restano **sempre a schermo** in
+  una barra fissa, in giallo monospaziato su fondo inchiostro, **con sotto la
+  formula** che produce ogni cifra. Risolve il difetto per cui modificando un
+  campo il numero che si stava guardando usciva dalla vista.
 
 ### 2. Potenza ed economia (costo reale)
 - **Potenza/coppia/tempo**: Pc, P motore (Pc/η), Mc, Tc; **controllo potenza
@@ -87,7 +98,12 @@ dedicata con le due strategie separate).
 - **Barre di confronto** A/B per MRR, Pc, Tc, Costo.
 
 ### 5. Tabelle tecniche
-- **Tolleranze** ISO 286‑1: quota con tolleranza (albero/foro, lettera + grado IT).
+- **Tolleranze** ISO 286‑1: quota con tolleranza (albero/foro, lettera + grado
+  IT). **27 posizioni su 28**: giochi (a…h, comprese le intermedie cd/ef/fg
+  come media geometrica delle adiacenti), transizione (js, k, m, n) e
+  interferenza (p…zc) sull'intero campo 0–500 mm, con le sotto‑fasce fini che
+  la norma usa per queste ultime. Manca solo `j`, che la norma stessa depreca
+  a favore di `js`.
 - **Filettature**: M, passo fine, **trapezia (Tr)**, **Whitworth (BSW/BSP)**,
   **NPT**, **Unificate (UNC/UNF/UNEF)** — con d₂, d₃, D₁, sezione resistente,
   preforo e disegno del profilo.
@@ -115,6 +131,12 @@ dedicata con le due strategie separate).
   scrivere* ("BENVENUTI IN" → "BFT MATRIX").
 - Aiuti contestuali **"?"** su (quasi) tutti i campi.
 - **Tema chiaro/scuro**. Rispetto di **prefers‑reduced‑motion**.
+- **Linea visiva condivisa con e‑PANTHER**, il catalogo interattivo della stessa
+  azienda: inchiostro `#17181A` su fondo `#FAFAFB`, giallo `#F4C400` come unico
+  accento, famiglia Roboto, testata nera con filo giallo. I token di base erano
+  già identici fra le due app; il layout è stato allineato di conseguenza.
+  e‑PANTHER non ha tema scuro, quindi il nostro è **derivato**, non copiato.
+- Campi a **56 px** e bersagli ampi: si usa in piedi, in officina, con i guanti.
 - Avviso **"nuova versione disponibile · Aggiorna"** quando viene pubblicato un
   aggiornamento.
 
@@ -240,10 +262,15 @@ node scripts/gen-icons.js
 
 - Il service worker mette in cache l'app e gli asset (compreso il video hero) e
   serve tutto **offline**.
-- La **navigazione** recupera l'HTML sempre **fresco** quando si è online
-  (`cache: 'no-store'`), così i nuovi aggiornamenti si vedono subito.
+- La **navigazione** usa *stale‑while‑revalidate*: parte subito dalla copia in
+  cache e intanto scarica la versione nuova in sottofondo, che si vede al
+  caricamento successivo (il banner "Aggiorna" avvisa quando c'è).
+- Il **video della home** sta in una cache separata e **non versionata**, così
+  sopravvive agli aggiornamenti dell'app invece di essere riscaricato ogni
+  volta; il precaricamento lo chiede la pagina a browser inattivo, e viene
+  saltato su connessioni 2G o con risparmio dati.
 - Ad ogni rilascio si incrementa **`CACHE_VERSION`** in `sw.js`
-  (es. `bft-calc-v38`): il nuovo service worker viene rilevato e mostra il
+  (oggi `bft-calc-v53`): il nuovo service worker viene rilevato e mostra il
   banner **"Aggiorna"**; toccandolo l'app si aggiorna e ricarica.
 - La chiave cache (`bft-calc-…`), l'`id` PWA del manifest e il prefisso
   `bftcalc_` del localStorage sono **mantenuti stabili** per non invalidare
