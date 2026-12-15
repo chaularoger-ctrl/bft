@@ -676,6 +676,64 @@ svg.chart .barval{fill:var(--text);font-weight:700}
 .scheda dd small{display:block; font-family:var(--sans); font-size:11px; font-weight:400;
   color:var(--muted); line-height:1.35; margin-top:2px}
 .scheda dl>div.dal-cat dd{color:var(--yellow-text)}
+/* ===================== FORMAZIONE =====================
+   Le lezioni non sono filmati: sono disegni che si muovono e si toccano.
+   Una lezione intera sta in pochi kilobyte contro i megabyte di un video,
+   e in un'app che si usa senza linea in reparto quella e' la differenza fra
+   poterlo fare e no. In piu' un video non lo trascini. */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.fgrid[hidden]{display:none}
+.fcop{position:relative;aspect-ratio:16/9;background:#0E0F11;border-radius:var(--r-card);
+  overflow:hidden;border:1px solid #23252A;box-shadow:var(--sh-1);cursor:pointer;padding:0;
+  display:block;width:100%;text-align:left;transition:box-shadow .24s var(--ease),transform .2s var(--ease)}
+.fcop:hover{box-shadow:var(--sh-2);transform:translateY(-2px)}
+.fcop .gr{position:absolute;inset:0;opacity:.55;
+  background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);
+  background-size:26px 26px}
+.fcop .tg{position:absolute;top:13px;left:14px;display:flex;gap:5px;z-index:3}
+.fcop .mk{position:absolute;top:13px;right:14px;z-index:3;font-family:var(--display);font-weight:700;
+  font-size:10px;letter-spacing:.14em;color:#8F9299}
+.fcop .mk b{color:#1a1500;background:var(--yellow);padding:1px 4px;border-radius:3px}
+.ftag{font-family:var(--display);font-weight:700;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:3px}
+.ftag.a{background:#F4C400;color:#1a1500}
+.ftag.b{background:#1E3A8A;color:#BFDBFE}
+.ftag.c{background:#166534;color:#BBF7D0}
+.fcop h3{position:absolute;left:14px;top:42px;right:50%;z-index:3;margin:0;font-family:var(--display);
+  font-weight:700;font-size:23px;line-height:1.08;letter-spacing:.01em;color:#fff;text-transform:uppercase}
+.fcop h3 em{font-style:normal;color:var(--yellow)}
+.fcop h3 i{font-style:normal;color:#5EC8F2}
+.fcop .nm{position:absolute;left:14px;bottom:14px;right:14px;z-index:3;font-family:var(--mono);
+  font-size:11.5px;color:#9A9DA4;line-height:1.3}
+.fcop .nm b{color:var(--yellow);font-size:17px}
+.fcop svg.dis{position:absolute;right:0;top:0;height:76%;width:52%;z-index:2}
+.fdue{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+@media(max-width:1040px){.fdue{grid-template-columns:1fr}}
+.scena{background:#0E0F11;border:1px solid #23252A;border-radius:var(--r-card);box-shadow:var(--sh-1);overflow:hidden}
+.scena>svg{width:100%;height:auto;display:block}
+.scmd{display:flex;align-items:center;gap:14px;padding:13px 18px;border-top:1px solid #23252A;flex-wrap:wrap}
+.scmd label{font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8F9299;white-space:nowrap}
+.scmd input[type=range]{flex:1;min-width:150px;accent-color:#F4C400;min-height:auto}
+.scmd .val{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--yellow);min-width:62px;text-align:right}
+.scmd button{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--yellow);color:#1a1500;border:0;border-radius:var(--r-sm);padding:9px 15px;cursor:pointer}
+.scmd button.gh{background:transparent;color:#C9CCD2;border:1px solid #33363C}
+.sfatti{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#23252A;border-top:1px solid #23252A}
+.sfatti>div{background:#0E0F11;padding:12px 16px}
+.sfatti dt{font-family:var(--display);font-weight:600;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8F9299;margin:0 0 3px}
+.sfatti dd{margin:0;font-family:var(--mono);font-size:20px;font-weight:600;color:#fff}
+.sfatti dd small{font-family:var(--sans);font-size:11px;font-weight:400;color:#8F9299;margin-left:3px}
+.sfatti dd.ev{color:var(--yellow)}
+.fpunti{background:var(--panel);border:1px solid var(--hair);border-radius:var(--r-card);box-shadow:var(--sh-1);padding:16px 18px;margin-bottom:16px}
+.fpunti h4{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:11.5px;color:var(--muted);margin:0 0 10px}
+.fpunti ul{margin:0;padding-left:18px}
+.fpunti li{font-size:13.5px;line-height:1.5;margin-bottom:7px}
+.fapri{display:block;width:100%;text-align:left;background:var(--yellow);border:0;border-radius:var(--r-card);
+  padding:15px 18px;cursor:pointer;box-shadow:var(--sh-1);margin-bottom:16px}
+.fapri b{display:block;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:15.5px;color:#1a1500}
+.fapri small{display:block;color:#5a4a00;font-size:12.5px;margin-top:2px}
+.findietro{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);background:none;border:0;cursor:pointer;padding:0;margin-bottom:14px}
+.findietro:hover{color:var(--yellow-text)}
 .rapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px;align-items:start}
 .rapcard{background:var(--panel);border:1px solid var(--hair);border-radius:var(--r-card);
   box-shadow:var(--sh-1);overflow:hidden;transition:box-shadow .24s var(--ease),border-color .18s}
@@ -994,6 +1052,19 @@ footer b{color:var(--text)}
     </div>
 
     <div class="hubcard">
+      <button class="top" data-go="form">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5h7a2 2 0 0 1 2 2v12a1.6 1.6 0 0 0-1.6-1.6H3z"/><path d="M21 5.5h-7a2 2 0 0 0-2 2v12a1.6 1.6 0 0 1 1.6-1.6H21z"/><path d="M16 9.5h2.5M16 12.5h2.5"/></svg></span>
+        <span class="ttx"><span class="h">Formazione</span><span class="p">Lezioni brevi · si toccano, non si guardano</span></span>
+        <span class="arr">›</span>
+      </button>
+      <div class="hubitems">
+        <button class="hubitem" data-go="form"><span class="dot"></span><span class="lab">Assottigliamento del truciolo</span><span class="desc">aₑ · fz · hₑₓ</span><span class="chev">›</span></button>
+        <button class="hubitem" data-go="form"><span class="dot"></span><span class="lab">Perché il kc cresce</span><span class="desc">Kienzle · potenza</span><span class="chev">›</span></button>
+        <button class="hubitem" data-go="form"><span class="dot"></span><span class="lab">Sbalzo e flessione</span><span class="desc">L³ · Ø⁴</span><span class="chev">›</span></button>
+      </div>
+    </div>
+
+    <div class="hubcard">
       <button class="top" data-go="archive">
         <span class="ico arch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h18M4.5 7.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V7.5"/><path d="M3 4.5h18v3H3z"/><path d="M9.5 11.5h5"/></svg></span>
         <span class="ttx"><span class="h">Archivio</span><span class="p">Registro delle prove salvate · ricerca e filtri</span></span>
@@ -1006,6 +1077,17 @@ footer b{color:var(--text)}
 
   </div>
   <div class="hubhint">Suggerimento: salva una prova dalla <b>Calcolatrice</b> (sezione “Dati prova”) per ritrovarla qui nell’archivio.</div>
+</section>
+
+<!-- ===================== FORMAZIONE ===================== -->
+<section id="view-form" class="view">
+  <div class="sechead" id="fHead">
+    <span class="eyebrow">Formazione</span>
+    <h2>Officina BFT</h2>
+    <span class="sub">lezioni brevi sui parametri di taglio · si toccano, e i numeri sono quelli veri</span>
+  </div>
+  <div class="fgrid" id="fGrid"></div>
+  <div id="fLez" hidden></div>
 </section>
 
 <!-- ===================== CALCOLO RAPIDO ===================== -->
@@ -1473,6 +1555,7 @@ function buildCrumb(){var c=$('#crumb');
   if(V.view==='calc'){c.textContent='Calcolatrice'; return;}
   if(V.view==='archive'){c.textContent='Archivio'; return;}
   if(V.view==='rapido'){c.textContent='Calcolo rapido'; return;}
+  if(V.view==='form'){c.textContent='Formazione'; return;}
   var name={tol:'Tolleranze',thread:'Filettature',rough:'Rugosità',units:'Convertitore'}[V.tsub];
   c.innerHTML='Tabelle<span class="sep">/</span><span class="dim">'+name+'</span>';}
 /* Il video hero resta in loop anche con la Home nascosta (display:none non ferma
@@ -1492,6 +1575,7 @@ function render(){
   var st=$('#subtabs'); st.innerHTML='';
   if(V.view==='archive'){ renderArchive(); buildCrumb(); persistNav(); window.scrollTo(0,0); return; }
   if(V.view==='rapido'){ rapBuild(); buildCrumb(); persistNav(); window.scrollTo(0,0); return; }
+  if(V.view==='form'){ formBuild(); buildCrumb(); persistNav(); window.scrollTo(0,0); return; }
   var tabs=V.view==='calc'?CALC_TABS:TABLE_TABS, active=V.view==='calc'?V.mode:V.tsub;
   tabs.forEach(function(t){var b=el('button',{'class':'stab'+(t[0]===active?' on':'')},t[1]);
     b.addEventListener('click',function(){ if(V.view==='calc')V.mode=t[0]; else V.tsub=t[0]; render(); });
@@ -3135,6 +3219,323 @@ function attachHints(sel){var root=$(sel); if(!root)return;
     var b=el('button',{type:'button','class':'qmark','data-k':key,'data-t':hid,'aria-label':'Aiuto'}); b.textContent='?'; lab.appendChild(b);
     if(!$('#'+hid)){var fh=el('div',{'class':'fhint',id:hid}); fh.hidden=true; f.appendChild(fh);}
   });}
+/* ===================== FORMAZIONE =====================
+   Tre lezioni. Nessuna e' un filmato: sono disegni che si muovono, e si
+   trascinano. Una lezione intera sta in pochi kilobyte dove un video ne
+   vuole milioni, e qui dentro conta: l'app si usa senza linea, in reparto.
+   I numeri non sono messi a occhio, sono gli stessi conti della
+   calcolatrice; dove un valore e' esagerato per farsi vedere, il disegno
+   lo dichiara. */
+var FDIS=null;                 /* la funzione di disegno della lezione aperta */
+var FANIM=null;                /* l'animazione in corso */
+
+function fsvg(id,vb,corpo){
+  return '<svg id="'+id+'" viewBox="'+vb+'" role="img">'
+       + '<rect width="680" height="400" fill="#0E0F11"/>'
+       + '<g opacity=".5" stroke="#ffffff08" stroke-width="1">'
+       + '<path d="M0 40h680M0 80h680M0 120h680M0 160h680M0 200h680M0 240h680M0 280h680M0 320h680M0 360h680"/>'
+       + '<path d="M40 0v400M120 0v400M200 0v400M280 0v400M360 0v400M440 0v400M520 0v400M600 0v400"/></g>'
+       + corpo + '</svg>';
+}
+function fq(id){return document.getElementById(id);}
+function fset(id,a,v){var e=fq(id); if(e)e.setAttribute(a,v);}
+function ftxt(id,t){var e=fq(id); if(e)e.textContent=t;}
+function fhtml(id,t){var e=fq(id); if(e)e.innerHTML=t;}
+
+var LEZ=[
+/* ---------------------------------------------------------------- 1 --- */
+{
+ id:'truciolo', tag:[['Come funziona','a'],['Fresatura','b']],
+ tit:'Assottigliamento del truciolo',
+ sub:'perché con la passata stretta il truciolo esce più sottile dell’avanzamento che hai scritto',
+ occ:'Passata al <em>10%</em><br>del diametro?<br>L’avanzamento<br>va per <i>1,7</i>',
+ nm:'hₑₓ = fz · <b>0,60</b> · il truciolo esce più sottile di quello che hai scritto',
+ cop:'<rect x="0" y="86" width="150" height="188" fill="#22242A"/>'
+    +'<clipPath id="cp1"><rect x="0" y="86" width="150" height="188"/></clipPath>'
+    +'<circle cx="186" cy="180" r="90" fill="#F4C400" opacity=".30" clip-path="url(#cp1)"/>'
+    +'<circle cx="186" cy="180" r="90" fill="none" stroke="#F4C400" stroke-width="2.4"/>'
+    +'<circle cx="186" cy="180" r="3.5" fill="#F4C400"/>'
+    +'<path d="M150 300 L186 300 M150 294 L150 306 M186 294 L186 306" stroke="#5EC8F2" stroke-width="1.6"/>',
+ scena:'<defs><clipPath id="t_cl"><rect x="40" y="40" width="260" height="320"/></clipPath>'
+    +'<linearGradient id="t_g" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F4C400"/><stop offset="1" stop-color="#FFE066"/></linearGradient></defs>'
+    +'<rect x="40" y="40" width="260" height="320" fill="#22242A"/>'
+    +'<g stroke="#52555C" stroke-width="1.4"><path d="M300 52 l14 -12 M300 92 l14 -12 M300 132 l14 -12 M300 172 l14 -12 M300 212 l14 -12 M300 252 l14 -12 M300 292 l14 -12 M300 332 l14 -12"/></g>'
+    +'<text x="54" y="70" fill="#6B6E76" font-family="monospace" font-size="12">PEZZO</text>'
+    +'<circle id="t_len" cx="0" cy="200" r="95" fill="#F4C400" opacity=".26" clip-path="url(#t_cl)"/>'
+    +'<circle id="t_fr" cx="0" cy="200" r="95" fill="none" stroke="#F4C400" stroke-width="2.6"/>'
+    +'<circle id="t_pe" cx="0" cy="200" r="4" fill="#F4C400"/>'
+    +'<path id="t_or" d="" stroke="#55585F" stroke-width="1.4" stroke-dasharray="4 5"/>'
+    +'<path id="t_ra" d="" stroke="#5EC8F2" stroke-width="2" stroke-dasharray="5 4"/>'
+    +'<path id="t_ar" d="" fill="none" stroke="#5EC8F2" stroke-width="2.2"/>'
+    +'<text id="t_fi" x="0" y="0" fill="#5EC8F2" font-family="monospace" font-size="14"></text>'
+    +'<path id="t_qa" d="" stroke="#5EC8F2" stroke-width="1.6"/>'
+    +'<text id="t_ta" x="0" y="384" fill="#5EC8F2" font-family="monospace" font-size="13">aₑ</text>'
+    +'<rect x="496" y="40" width="156" height="320" rx="10" fill="#15161A" stroke="#23252A"/>'
+    +'<text x="538" y="74" fill="#8F9299" font-family="monospace" font-size="10.5" text-anchor="middle">fz scritto</text>'
+    +'<rect x="521" y="88" width="34" height="150" fill="#33363C"/>'
+    +'<text x="610" y="74" fill="#F4C400" font-family="monospace" font-size="10.5" text-anchor="middle">hₑₓ reale</text>'
+    +'<rect id="t_bar" x="593" y="88" width="34" height="150" fill="url(#t_g)"/>'
+    +'<path d="M508 238 L640 238" stroke="#55585F" stroke-width="1.2"/>'
+    +'<text id="t_fa" x="574" y="278" fill="#fff" font-family="monospace" font-size="19" text-anchor="middle">—</text>'
+    +'<text x="574" y="300" fill="#8F9299" font-family="monospace" font-size="10" text-anchor="middle">di quello che hai scritto</text>',
+ sl:{min:3,max:100,val:50,step:1,lab:'Passata radiale aₑ'},
+ anim:{da:50,a:5,dur:3200},
+ fatti:[['aₑ sul diametro',''],['Spessore reale hₑₓ','ev'],['fz da scrivere','ev']],
+ dis:function(v){
+   var p=v/100, R=95, WX=300, CY=200, D=15, FZ=0.53;
+   var cx=WX+R-2*R*p;
+   fset('t_fr','cx',cx); fset('t_len','cx',cx); fset('t_pe','cx',cx);
+   var fi = p<0.5 ? Math.acos(1-2*p) : Math.PI/2;
+   var fatt = p<0.5 ? Math.sin(fi) : 1;
+   fset('t_or','d','M'+cx+' '+CY+' L'+(cx-R-18)+' '+CY);
+   fset('t_ra','d','M'+cx+' '+CY+' L'+(cx-R*Math.cos(fi))+' '+(CY-R*Math.sin(fi)));
+   var ra=44;
+   fset('t_ar','d','M'+(cx-ra)+' '+CY+' A'+ra+' '+ra+' 0 0 1 '+(cx-ra*Math.cos(fi))+' '+(CY-ra*Math.sin(fi)));
+   fset('t_fi','x',cx-ra-34); fset('t_fi','y',CY-13);
+   ftxt('t_fi','φ '+Math.round(fi*180/Math.PI)+'°');
+   var x0=WX-2*R*p;
+   fset('t_qa','d','M'+x0+' 370 L'+WX+' 370 M'+x0+' 364 L'+x0+' 376 M'+WX+' 364 L'+WX+' 376');
+   fset('t_ta','x',Math.max(44,(x0+WX)/2-16));
+   var h=150*fatt; fset('t_bar','y',88+(150-h)); fset('t_bar','height',h);
+   ftxt('t_fa',itc(fatt.toFixed(2))+' ×');
+   return {val:Math.round(p*100)+'%',
+           f:[Math.round(p*100)+'<small>%</small>',
+              itc((FZ*fatt).toFixed(3))+'<small>mm</small>',
+              itc((FZ/fatt).toFixed(3))+'<small>mm</small>'],
+           caso:[['Fresa Ø','15,00','mm'],['fz di catalogo','0,53','mm'],
+                 ['aₑ scelta',itc((D*p).toFixed(2)),'mm'],
+                 ['hₑₓ che esce',itc((FZ*fatt).toFixed(3)),'mm'],
+                 ['fz corretto',itc((FZ/fatt).toFixed(2)),'mm']],
+           porta:{mode:'mill',Dc:15,z:2,ae:+(D*p).toFixed(2),ap:0.3,fz:+(FZ/fatt).toFixed(3),vc:175}};
+ },
+ punti:['Sotto <b>metà diametro</b> il truciolo esce più sottile dell’avanzamento che hai scritto: la fresa entra di striscio.',
+        'A <b>10% di passata</b> lo spessore è <b>0,60 volte</b> l’fz: per tagliare davvero come volevi, l’avanzamento va moltiplicato per <b>1,7</b>.',
+        'Truciolo troppo sottile vuol dire <b>kc alto</b>: è la lezione qui accanto.'],
+ pulsante:'Carico Ø 15, la passata scelta e il fz già corretto'
+},
+/* ---------------------------------------------------------------- 2 --- */
+{
+ id:'kc', tag:[['Perché succede','b'],['Teoria','c']],
+ tit:'Perché il kc cresce',
+ sub:'la forza specifica di taglio sale quando il truciolo si assottiglia · 42CrMo4 bonificato, kc₁.₁ 1725, mc 0,24',
+ occ:'Truciolo a<br><em>0,05 mm</em>?<br>La forza sale<br>del <i>76%</i>',
+ nm:'kc = kc₁.₁ · h<tspan>⁻ᵐᶜ</tspan> · <b>sottile non vuol dire leggero</b>',
+ cop:'<path d="M30 250 C 70 250, 110 230, 150 196 S 230 120, 300 70" fill="none" stroke="#F4C400" stroke-width="3"/>'
+    +'<path d="M30 290 L320 290 M30 290 L30 40" stroke="#55585F" stroke-width="1.6"/>'
+    +'<circle cx="150" cy="196" r="6" fill="#5EC8F2"/>'
+    +'<text x="36" y="56" fill="#8F9299" font-family="monospace" font-size="13">kc</text>'
+    +'<text x="292" y="314" fill="#8F9299" font-family="monospace" font-size="13">h</text>',
+ scena:'<text x="60" y="66" fill="#8F9299" font-family="monospace" font-size="11">kc  N/mm²</text>'
+    +'<text x="560" y="356" fill="#8F9299" font-family="monospace" font-size="11">h  mm  (scala log)</text>'
+    +'<path d="M90 60 L90 320 L600 320" stroke="#55585F" stroke-width="1.6" fill="none"/>'
+    +'<g stroke="#ffffff10" stroke-width="1"><path id="k_gr" d=""/></g>'
+    +'<g id="k_et"></g>'
+    +'<path id="k_cu" d="" fill="none" stroke="#F4C400" stroke-width="3"/>'
+    +'<path id="k_vx" d="" stroke="#5EC8F2" stroke-width="1.4" stroke-dasharray="4 4"/>'
+    +'<path id="k_vy" d="" stroke="#5EC8F2" stroke-width="1.4" stroke-dasharray="4 4"/>'
+    +'<circle id="k_pt" cx="0" cy="0" r="7" fill="#5EC8F2" stroke="#0E0F11" stroke-width="2"/>'
+    +'<text id="k_lb" x="0" y="0" fill="#5EC8F2" font-family="monospace" font-size="13"></text>'
+    +'<path d="M90 320 L600 320" stroke="#55585F" stroke-width="1.6"/>',
+ sl:{min:20,max:600,val:530,step:5,lab:'Spessore del truciolo h'},
+ anim:{da:530,a:30,dur:3400},
+ fatti:[['Spessore h',''],['Forza specifica kc','ev'],['Rispetto a h 0,53','ev']],
+ dis:function(v){
+   var KC=1725, MC=0.24, H0=0.53;
+   var h=v/1000;
+   var LX0=Math.log(0.015), LX1=Math.log(0.70), KY0=1500, KY1=5200;
+   function X(hh){return 90+(Math.log(hh)-LX0)/(LX1-LX0)*510;}
+   function Y(kk){return 320-(kk-KY0)/(KY1-KY0)*260;}
+   if(!fq('k_cu').getAttribute('d')){
+     var d='',g='',et='',i,hh;
+     for(i=0;i<=80;i++){hh=Math.exp(LX0+(LX1-LX0)*i/80); d+=(i?' L':'M')+X(hh).toFixed(1)+' '+Y(KC*Math.pow(hh,-MC)).toFixed(1);}
+     fset('k_cu','d',d);
+     var tick=[0.02,0.05,0.1,0.2,0.5];
+     for(i=0;i<tick.length;i++){g+='M'+X(tick[i]).toFixed(1)+' 60 L'+X(tick[i]).toFixed(1)+' 320 ';
+       et+='<text x="'+X(tick[i]).toFixed(1)+'" y="340" fill="#6B6E76" font-family="monospace" font-size="10.5" text-anchor="middle">'+itc(''+tick[i])+'</text>';}
+     var ky=[2000,3000,4000,5000];
+     for(i=0;i<ky.length;i++){g+='M90 '+Y(ky[i]).toFixed(1)+' L600 '+Y(ky[i]).toFixed(1)+' ';
+       et+='<text x="82" y="'+(Y(ky[i])+4).toFixed(1)+'" fill="#6B6E76" font-family="monospace" font-size="10.5" text-anchor="end">'+ky[i]+'</text>';}
+     fset('k_gr','d',g); fhtml('k_et',et);
+   }
+   var kc=KC*Math.pow(h,-MC), x=X(h), y=Y(kc);
+   fset('k_pt','cx',x); fset('k_pt','cy',y);
+   fset('k_vx','d','M'+x+' '+y+' L'+x+' 320');
+   fset('k_vy','d','M'+x+' '+y+' L90 '+y);
+   fset('k_lb','x',Math.min(x+12,470)); fset('k_lb','y',Math.max(y-14,74));
+   ftxt('k_lb',Math.round(kc)+' N/mm²');
+   var d0=KC*Math.pow(H0,-MC), piu=100*(kc/d0-1);
+   return {val:itc(h.toFixed(3))+' mm',
+           f:[itc(h.toFixed(3))+'<small>mm</small>', Math.round(kc)+'<small>N/mm²</small>',
+              (piu>=0?'+':'')+Math.round(piu)+'<small>%</small>'],
+           caso:[['Materiale','42CrMo4',''],['Gruppo','P8',''],['kc₁.₁','1725','N/mm²'],
+                 ['mc','0,24',''],['h attuale',itc(h.toFixed(3)),'mm'],
+                 ['kc che ne esce',''+Math.round(kc),'N/mm²']],
+           porta:{mode:'mill',mat:'42CrMo4',Dc:15,z:2,fz:+h.toFixed(3),ap:0.3,ae:9,vc:175}};
+ },
+ punti:['Il kc non è una costante del materiale: è <b>una curva</b>. Vale kc₁.₁ solo quando il truciolo è spesso 1 mm.',
+        'Da 0,53 a 0,05 mm di spessore la forza specifica sale del <b>76%</b>: a parità di truciolo asportato l’utensile spinge molto di più.',
+        'È il motivo per cui un truciolo troppo sottile <b>scalda invece di tagliare</b>: la stessa energia su meno materiale.'],
+ pulsante:'Carico il 42CrMo4 bonificato e lo spessore scelto come fz'
+},
+/* ---------------------------------------------------------------- 3 --- */
+{
+ id:'sbalzo', tag:[['Come funziona','a'],['Officina','c']],
+ tit:'Sbalzo doppio, flessione otto volte',
+ sub:'la freccia va col cubo dello sbalzo e con la quarta potenza del diametro · fresa integrale Ø 12 in metallo duro',
+ occ:'Stesso Ø,<br>sbalzo <em>doppio</em>:<br>flessione<br><i>otto volte</i>',
+ nm:'δ = F·L³ / (3·E·I) · <b>L³</b> · raddoppi la sporgenza, ottuplichi la freccia',
+ cop:'<rect x="112" y="40" width="76" height="46" fill="#33363C"/>'
+    +'<path d="M150 86 C150 150, 150 190, 178 250" stroke="#F4C400" stroke-width="11" fill="none" stroke-linecap="round"/>'
+    +'<path d="M150 86 L150 250" stroke="#55585F" stroke-width="1.6" stroke-dasharray="5 5"/>'
+    +'<rect x="40" y="258" width="260" height="60" fill="#22242A"/>'
+    +'<path d="M150 276 L178 276 M150 270 L150 282 M178 270 L178 282" stroke="#5EC8F2" stroke-width="1.6"/>',
+ scena:'<rect x="250" y="44" width="130" height="58" rx="4" fill="#33363C"/>'
+    +'<text x="315" y="78" fill="#8F9299" font-family="monospace" font-size="11" text-anchor="middle">MANDRINO</text>'
+    +'<rect x="60" y="330" width="560" height="46" fill="#22242A"/>'
+    +'<text x="76" y="358" fill="#6B6E76" font-family="monospace" font-size="11">PEZZO</text>'
+    +'<path id="s_dr" d="" stroke="#55585F" stroke-width="1.5" stroke-dasharray="5 5"/>'
+    +'<path id="s_ut" d="" stroke="#F4C400" stroke-width="13" fill="none" stroke-linecap="round"/>'
+    +'<path id="s_qs" d="" stroke="#5EC8F2" stroke-width="1.5"/>'
+    +'<text id="s_ls" x="396" y="0" fill="#5EC8F2" font-family="monospace" font-size="12">L</text>'
+    +'<path id="s_qd" d="" stroke="#5EC8F2" stroke-width="1.6"/>'
+    +'<text id="s_ld" x="0" y="0" fill="#5EC8F2" font-family="monospace" font-size="12.5"></text>'
+    +'<text x="640" y="392" fill="#55585F" font-family="monospace" font-size="9.5" text-anchor="end">la piega è ingrandita per vedersi · i numeri sono veri</text>',
+ sl:{min:20,max:80,val:30,step:1,lab:'Sbalzo, in diametri'},
+ anim:{da:20,a:80,dur:3000},
+ fatti:[['Sbalzo',''],['Freccia in punta','ev'],['Rispetto a 2×Ø','ev']],
+ dis:function(v){
+   var n=v/10, D=12, E=600000, F=500;
+   var I=Math.PI*Math.pow(D,4)/64, L=n*D;
+   var fre=F*Math.pow(L,3)/(3*E*I);            /* mm */
+   var base=F*Math.pow(2*D,3)/(3*E*I);
+   var y0=102, Lpx=30*n, dpx=74*Math.pow(n/8,3);
+   var d='M315 '+y0, i,t,x,y;
+   for(i=1;i<=24;i++){ t=i/24; x=315+dpx*(3*t*t-t*t*t)/2; y=y0+Lpx*t; d+=' L'+x.toFixed(1)+' '+y.toFixed(1); }
+   fset('s_ut','d',d);
+   fset('s_dr','d','M315 '+y0+' L315 '+(y0+Lpx));
+   var yt=y0+Lpx;
+   fset('s_qs','d','M400 '+y0+' L400 '+yt+' M394 '+y0+' L406 '+y0+' M394 '+yt+' L406 '+yt);
+   fset('s_ls','y',(y0+yt)/2+4); ftxt('s_ls','L '+Math.round(L)+' mm');
+   var xt=315+dpx;
+   fset('s_qd','d','M315 '+(yt+22)+' L'+xt.toFixed(1)+' '+(yt+22)+' M315 '+(yt+16)+' L315 '+(yt+28)+' M'+xt.toFixed(1)+' '+(yt+16)+' L'+xt.toFixed(1)+' '+(yt+28));
+   fset('s_ld','x',xt+10); fset('s_ld','y',yt+27);
+   ftxt('s_ld','δ '+itc((fre*1000).toFixed(0))+' µm');
+   return {val:itc(n.toFixed(1))+'×Ø',
+           f:[itc(n.toFixed(1))+'<small>×Ø = '+Math.round(L)+' mm</small>',
+              itc((fre*1000).toFixed(0))+'<small>µm</small>',
+              itc((fre/base).toFixed(1))+'<small>volte</small>'],
+           caso:[['Fresa Ø','12,00','mm'],['Materiale utensile','metallo duro',''],
+                 ['Modulo E','600','GPa'],['Sbalzo',Math.round(L)+'','mm'],
+                 ['Freccia in punta',itc((fre*1000).toFixed(0)),'µm']],
+           porta:{mode:'mill',Dc:12,z:4,fz:0.05,ap:2,ae:3,vc:160}};
+ },
+ punti:['La freccia va col <b>cubo</b> dello sbalzo: raddoppi la sporgenza e la punta si sposta <b>otto volte</b> di più.',
+        'E va con la <b>quarta potenza</b> del diametro: a pari sbalzo, dimezzare il Ø vuol dire <b>sedici volte</b> la flessione.',
+        'Questo numero <b>la calcolatrice non te lo dà</b>, perché lo sbalzo non è un parametro di taglio. È il parametro che non si calcola e che decide il pezzo.'],
+ pulsante:'Carico la fresa Ø 12 a quattro taglienti'
+}];
+var LEZMAP=Object.create(null);
+(function(){for(var i=0;i<LEZ.length;i++)LEZMAP[LEZ[i].id]=LEZ[i];})();
+
+function formBuild(){
+  var g=$('#fGrid'); if(!g)return;
+  if(!g.children.length){
+    var h='',i,L;
+    for(i=0;i<LEZ.length;i++){
+      L=LEZ[i];
+      h+='<button class="fcop" data-lez="'+esc(L.id)+'"><span class="gr"></span>'
+        +'<span class="tg">';
+      for(var j=0;j<L.tag.length;j++)h+='<span class="ftag '+L.tag[j][1]+'">'+esc(L.tag[j][0])+'</span>';
+      h+='</span><span class="mk">BFT <b>MATRIX</b></span>'
+        +'<svg class="dis" viewBox="0 0 340 360" aria-hidden="true">'+L.cop+'</svg>'
+        +'<h3>'+L.occ+'</h3><span class="nm">'+L.nm+'</span></button>';
+    }
+    g.innerHTML=h;
+    g.addEventListener('click',function(e){
+      var b=e.target.closest&&e.target.closest('[data-lez]');
+      if(b)formApri(b.getAttribute('data-lez'));
+    });
+  }
+  formChiudi();
+}
+function formChiudi(){
+  fstop();
+  var g=$('#fGrid'),l=$('#fLez'),h=$('#fHead');
+  if(g)g.hidden=false; if(h)h.hidden=false;
+  if(l){l.hidden=true; l.innerHTML='';}
+  FDIS=null;
+}
+function fstop(){
+  if(FANIM){cancelAnimationFrame(FANIM); FANIM=null;}
+  var b=$('#fGo'); if(b)b.textContent='▶ Avvia';
+}
+function formApri(id){
+  var L=LEZMAP[id]; if(!L)return;
+  var g=$('#fGrid'),box=$('#fLez'),h=$('#fHead');
+  if(g)g.hidden=true; if(h)h.hidden=true;
+  var i,f='';
+  for(i=0;i<L.fatti.length;i++)
+    f+='<div><dt>'+esc(L.fatti[i][0])+'</dt><dd id="fF'+i+'" class="'+L.fatti[i][1]+'">—</dd></div>';
+  var pu='';
+  for(i=0;i<L.punti.length;i++)pu+='<li>'+L.punti[i]+'</li>';
+  box.innerHTML='<button class="findietro" id="fBack">‹ Tutte le lezioni</button>'
+   +'<div class="sechead"><span class="eyebrow">'+esc(L.tag[0][0])+' · '+esc(L.tag[1][0])+'</span>'
+   +'<h2>'+esc(L.tit)+'</h2><span class="sub">'+L.sub+'</span>'
+   +'</div>'
+   +'<div class="fdue"><div><div class="scena">'
+   + fsvg('fScena','0 0 680 400', L.scena)
+   +'<div class="scmd"><label for="fSl">'+esc(L.sl.lab)+'</label>'
+   +'<input id="fSl" type="range" min="'+L.sl.min+'" max="'+L.sl.max+'" step="'+L.sl.step+'" value="'+L.sl.val+'">'
+   +'<span class="val" id="fVal">—</span>'
+   +'<button id="fGo">▶ Avvia</button><button class="gh" id="fRs">↺</button></div>'
+   +'<dl class="sfatti">'+f+'</dl></div>'
+   +'<p class="nota" style="margin-top:18px"><b>Non è un video: è un disegno che si muove.</b> '
+   +'Pesa pochi kilobyte invece di qualche megabyte, resta nitido a ogni misura, funziona senza linea '
+   +'perché è dentro l’app — e si tocca. Trascina, e guarda i numeri.</p></div>'
+   +'<aside><button class="fapri" id="fPorta"><b>Aprila nella calcolatrice →</b><small>'
+   +esc(L.pulsante)+'</small></button>'
+   +'<div class="scheda" id="fCaso"></div>'
+   +'<div class="fpunti"><h4>Quello che resta</h4><ul>'+pu+'</ul></div></aside></div>';
+  box.hidden=false;
+  var sl=$('#fSl');
+  FDIS=function(){
+    var r=L.dis(+sl.value);
+    ftxt('fVal',r.val);
+    for(var k=0;k<r.f.length;k++)fhtml('fF'+k,r.f[k]);
+    var c='<div class="sc-h"><span>Il caso della lezione</span></div><dl>',j;
+    for(j=0;j<r.caso.length;j++)
+      c+='<div><dt>'+esc(r.caso[j][0])+'</dt><dd>'+esc(r.caso[j][1])
+        +(r.caso[j][2]?'<span class="u">'+esc(r.caso[j][2])+'</span>':'')+'</dd></div>';
+    $('#fCaso').innerHTML=c+'</dl>';
+    return r;
+  };
+  sl.addEventListener('input',function(){fstop(); FDIS();});
+  $('#fBack').addEventListener('click',formChiudi);
+  $('#fRs').addEventListener('click',function(){fstop(); sl.value=L.sl.val; FDIS();});
+  $('#fGo').addEventListener('click',function(){
+    if(FANIM){fstop();return;}
+    this.textContent='⏸ Pausa';
+    var t0=null,A=L.anim;
+    (function passo(ts){
+      if(!t0)t0=ts;
+      var u=Math.min(1,(ts-t0)/A.dur), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+      sl.value=Math.round(A.da+(A.a-A.da)*e); FDIS();
+      if(u<1)FANIM=requestAnimationFrame(passo); else {FANIM=null; fstop();}
+    })(performance.now());
+  });
+  $('#fPorta').addEventListener('click',function(){
+    var pp=FDIS().porta, m=pp.mode||'mill';
+    V.mode=m; cut.mode=m;
+    if(pp.mat){var r=findMat(pp.mat); if(r)resolveMaterial(r[0]);}
+    var d=cut[m],kk;
+    for(kk in pp){ if(kk==='mode'||kk==='mat')continue; d[kk]=pp[kk]; }
+    cut.lastSpeed='vc'; if(m==='mill')cut.lastFeed='fz';
+    persistCut(); go('calc');
+  });
+  FDIS();
+  window.scrollTo(0,0);
+}
+
 /* ================= CALCOLO RAPIDO =================
    Sei conti, uno per riquadro, nessuno stato condiviso con la calcolatrice
    completa: un calcolo al volo al centro di lavoro non deve toccare il lavoro
