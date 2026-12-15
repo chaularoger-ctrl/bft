@@ -3433,6 +3433,285 @@ var LEZ=[
         'E va con la <b>quarta potenza</b> del diametro: a pari sbalzo, dimezzare il Ø vuol dire <b>sedici volte</b> la flessione.',
         'Questo numero <b>la calcolatrice non te lo dà</b>, perché lo sbalzo non è un parametro di taglio. È il parametro che non si calcola e che decide il pezzo.'],
  pulsante:'Carico la fresa Ø 12 a quattro taglienti'
+},
+/* ---------------------------------------------------------------- 4 --- */
+{
+ id:'rugosita', tag:[['Come funziona','a'],['Tornitura','b']],
+ tit:'Raggio punta e rugosità',
+ sub:'la Ra teorica va col QUADRATO dell’avanzamento · Ra = fn² · 1000 / (31,2 · rₑ)',
+ occ:'Dimezzi<br>l’avanzamento?<br>La rugosità<br>va a <em>un quarto</em>',
+ nm:'Ra = fn² / (31,2 · rₑ) · <b>il quadrato</b> · non è proporzionale, è al quadrato',
+ cop:'<path d="M20 230 Q 55 170, 90 230 T 160 230 T 230 230 T 300 230" fill="none" stroke="#F4C400" stroke-width="3.5"/>'
+    +'<path d="M20 230 L310 230" stroke="#55585F" stroke-width="2"/>'
+    +'<path d="M20 170 L310 170" stroke="#55585F" stroke-width="1.4" stroke-dasharray="5 5"/>'
+    +'<path d="M296 172 L296 228 M290 172 L302 172 M290 228 L302 228" stroke="#5EC8F2" stroke-width="1.8"/>'
+    +'<text x="248" y="162" fill="#5EC8F2" font-family="monospace" font-size="15">Ra</text>',
+ scena:'<rect x="40" y="250" width="600" height="106" fill="#22242A"/>'
+    +'<text x="52" y="340" fill="#6B6E76" font-family="monospace" font-size="12">PEZZO TORNITO</text>'
+    +'<path id="r_prof" d="" fill="#2E3540" stroke="#F4C400" stroke-width="3"/>'
+    +'<path id="r_cre" d="" stroke="#55585F" stroke-width="1.5" stroke-dasharray="5 5"/>'
+    +'<path id="r_val" d="" stroke="#55585F" stroke-width="1.5" stroke-dasharray="5 5"/>'
+    +'<path id="r_q" d="" stroke="#5EC8F2" stroke-width="2"/>'
+    +'<text id="r_tq" x="0" y="0" fill="#5EC8F2" font-family="monospace" font-size="15" text-anchor="end">Ra</text>'
+    +'<path id="r_qf" d="" stroke="#5EC8F2" stroke-width="2"/>'
+    +'<text id="r_tf" x="0" y="214" fill="#5EC8F2" font-family="monospace" font-size="14" text-anchor="middle">fn</text>'
+    +'<text x="640" y="34" fill="#6B6E76" font-family="monospace" font-size="11" text-anchor="end">profilo teorico · la realtà è sempre peggiore</text>',
+ sl:{min:4,max:40,val:20,step:1,lab:'Avanzamento al giro fn'},
+ anim:{da:40,a:5,dur:3200},
+ fatti:[['Avanzamento fn',''],['Ra teorica','ev'],['Rispetto a fn 0,20','ev']],
+ dis:function(v){
+   var fn=v/100, RE=0.8;
+   var ra=fn*fn*1000/(31.2*RE);
+   var passo=fn*950, h=Math.min(96,ra*11);
+   var d='M40 250',x,i,n=Math.ceil(600/passo)+1;
+   for(i=0;i<n;i++){
+     x=40+i*passo;
+     d+=' L'+Math.min(640,x).toFixed(1)+' 250 Q'+Math.min(640,x+passo/2).toFixed(1)+' '
+       +(250-h).toFixed(1)+' '+Math.min(640,x+passo).toFixed(1)+' 250';
+   }
+   fset('r_prof','d',d+' L640 356 L40 356 Z');
+   fset('r_cre','d','M40 250 L640 250');
+   fset('r_val','d','M40 '+(250-h).toFixed(1)+' L640 '+(250-h).toFixed(1));
+   fset('r_q','d','M596 250 L596 '+(250-h).toFixed(1)+' M590 250 L602 250 M590 '+(250-h).toFixed(1)+' L602 '+(250-h).toFixed(1));
+   fset('r_tq','x',584); fset('r_tq','y',250-h/2+5);
+   ftxt('r_tq',itc(ra.toFixed(2))+' µm');
+   var x0=110,x1=110+passo;
+   fset('r_qf','d','M'+x0+' 226 L'+x1.toFixed(1)+' 226 M'+x0+' 219 L'+x0+' 233 M'+x1.toFixed(1)+' 219 L'+x1.toFixed(1)+' 233');
+   fset('r_tf','x',(x0+x1)/2);
+   ftxt('r_tf','fn '+itc(fn.toFixed(2)));
+   var base=0.20*0.20*1000/(31.2*RE);
+   return {val:itc(fn.toFixed(2))+' mm',
+           f:[itc(fn.toFixed(2))+'<small>mm/giro</small>',
+              itc(ra.toFixed(2))+'<small>µm</small>',
+              itc((ra/base).toFixed(2))+'<small>volte</small>'],
+           caso:[['Raggio punta rₑ','0,80','mm'],['Avanzamento fn',itc(fn.toFixed(2)),'mm/giro'],
+                 ['Ra teorica',itc(ra.toFixed(2)),'µm'],
+                 ['Per Ra 1,6 serve fn',itc(Math.sqrt(1.6*31.2*0.8/1000).toFixed(2)),'mm/giro']],
+           porta:{mode:'turn',Dc:50,fn:+fn.toFixed(2),ap:1.5,re:0.8,vc:220}};
+ },
+ punti:['La Ra teorica va col <b>quadrato</b> dell’avanzamento: dimezzi fn e la rugosità va a <b>un quarto</b>, non a metà.',
+        'Il raggio punta invece divide: <b>raddoppi rₑ</b> e la Ra si dimezza. Ma un raggio grande spinge di lato, e su un pezzo snello fa vibrare.',
+        'Questa è la Ra <b>teorica</b>: quella vera è sempre peggiore. Serve a sapere da dove partire, non a promettere un collaudo.'],
+ pulsante:'Carico un Ø 50 al tornio con questo avanzamento'
+},
+/* ---------------------------------------------------------------- 5 --- */
+{
+ id:'tondi', tag:[['Perché succede','b'],['Inserti','c']],
+ tit:'Inserti tondi: assottiglia anche la profondità',
+ sub:'su un tondo l’angolo non è fisso · hₑₓ = fz · √(aₚ·(iC−aₚ)) / (iC/2)',
+ occ:'Inserto tondo<br>a <em>0,3</em> di<br>profondità?<br>Truciolo a <i>0,40</i>',
+ nm:'Il tondo non ha un angolo fisso: <b>cambia con la profondità</b>',
+ cop:'<rect x="0" y="104" width="168" height="172" fill="#22242A"/>'
+    +'<clipPath id="cpT"><rect x="0" y="104" width="168" height="172"/></clipPath>'
+    +'<circle cx="170" cy="190" r="86" fill="#F4C400" opacity=".28" clip-path="url(#cpT)"/>'
+    +'<circle cx="170" cy="190" r="86" fill="none" stroke="#F4C400" stroke-width="3"/>'
+    +'<path d="M84 288 L168 288 M84 281 L84 295 M168 281 L168 295" stroke="#5EC8F2" stroke-width="1.8"/>'
+    +'<text x="96" y="316" fill="#5EC8F2" font-family="monospace" font-size="15">aₚ</text>',
+ scena:'<defs><clipPath id="o_cl"><rect id="o_rc" x="0" y="0" width="1" height="400"/></clipPath></defs>'
+    +'<rect id="o_pz" x="40" y="60" width="1" height="276" fill="#22242A"/>'
+    +'<text x="52" y="86" fill="#6B6E76" font-family="monospace" font-size="12">PEZZO</text>'
+    +'<circle id="o_len" cx="420" cy="198" r="140" fill="#F4C400" opacity=".26" clip-path="url(#o_cl)"/>'
+    +'<circle cx="420" cy="198" r="140" fill="none" stroke="#F4C400" stroke-width="3.4"/>'
+    +'<circle cx="420" cy="198" r="5" fill="#F4C400"/>'
+    +'<text x="582" y="70" fill="#8F9299" font-family="monospace" font-size="13" text-anchor="end">inserto tondo iC 7</text>'
+    +'<path id="o_q" d="" stroke="#5EC8F2" stroke-width="2.2"/>'
+    +'<text id="o_t" x="0" y="372" fill="#5EC8F2" font-family="monospace" font-size="15" text-anchor="middle">aₚ</text>'
+    +'<path id="o_k" d="" fill="none" stroke="#5EC8F2" stroke-width="2.4"/>'
+    +'<text id="o_tk" x="0" y="0" fill="#5EC8F2" font-family="monospace" font-size="15" text-anchor="end"></text>',
+ sl:{min:10,max:350,val:300,step:5,lab:'Profondità aₚ'},
+ anim:{da:350,a:20,dur:3000},
+ fatti:[['Profondità aₚ',''],['Spessore reale hₑₓ','ev'],['fz da scrivere','ev']],
+ dis:function(v){
+   var ap=v/100, iC=7, FZ=0.53, R=140, CX=420;
+   var f = ap>=iC/2 ? 1 : Math.sqrt(ap*(iC-ap))/(iC/2);
+   var px=R*(2*ap/iC), bordo=CX-R+px;
+   fset('o_pz','width',Math.max(1,bordo-40));
+   fset('o_rc','width',Math.max(1,bordo));
+   fset('o_q','d','M'+(CX-R)+' 356 L'+bordo.toFixed(1)+' 356 M'+(CX-R)+' 349 L'+(CX-R)+' 363 M'+bordo.toFixed(1)+' 349 L'+bordo.toFixed(1)+' 363');
+   fset('o_t','x',Math.max(70,(CX-R+bordo)/2));
+   ftxt('o_t','aₚ '+itc(ap.toFixed(2))+' mm');
+   var k=Math.asin(Math.min(1,f)), ra=58;
+   fset('o_k','d','M'+(CX-ra)+' 198 A'+ra+' '+ra+' 0 0 1 '+(CX-ra*Math.cos(k)).toFixed(1)+' '+(198-ra*Math.sin(k)).toFixed(1));
+   fset('o_tk','x',CX-ra-14); fset('o_tk','y',186);
+   ftxt('o_tk','κ '+Math.round(k*180/Math.PI)+'°');
+   return {val:itc(ap.toFixed(2))+' mm',
+           f:[itc(ap.toFixed(2))+'<small>mm</small>',
+              itc((FZ*f).toFixed(3))+'<small>mm</small>',
+              itc((FZ/f).toFixed(2))+'<small>mm</small>'],
+           caso:[['Inserto','RDHX 0702',''],['iC','7,00','mm'],
+                 ['aₚ',itc(ap.toFixed(2)),'mm'],
+                 ['Angolo κ effettivo',''+Math.round(k*180/Math.PI),'°'],
+                 ['hₑₓ che esce',itc((FZ*f).toFixed(3)),'mm'],
+                 ['fz corretto',itc((FZ/f).toFixed(2)),'mm']],
+           porta:{mode:'mill',Dc:15,z:2,ap:+ap.toFixed(2),ae:9,fz:+(FZ/f).toFixed(3),vc:175}};
+ },
+ punti:['Un inserto tondo <b>non ha un angolo di registrazione fisso</b>: cambia con la profondità. A 0,3 mm su un iC 7 vale circa <b>24°</b>.',
+        'Angolo piccolo vuol dire truciolo sottile e largo: a 0,3 mm lo spessore è <b>0,40 volte</b> l’fz. È il motivo per cui il catalogo scrive avanzamenti alti, 0,5 e oltre.',
+        'Si somma all’assottigliamento della <b>passata laterale</b>: le due cose si moltiplicano, non si scelgono.'],
+ pulsante:'Carico l’inserto tondo con il fz già corretto'
+},
+/* ---------------------------------------------------------------- 6 --- */
+{
+ id:'centro', tag:[['Come funziona','a'],['Foratura','b']],
+ tit:'Al centro della punta la velocità è zero',
+ sub:'la Vc dipende dal raggio: al centro il tagliente non taglia, schiaccia · Vc = 2π·r·n/1000',
+ occ:'Al centro<br>della punta<br>la velocità<br>è <em>zero</em>',
+ nm:'Vc = 2π · r · n / 1000 · <b>a r = 0 fa 0</b> · lì il materiale si estrude',
+ cop:'<path d="M110 80 L110 220 L170 286 L230 220 L230 80 Z" fill="#2E3540" stroke="#9AA2B2" stroke-width="2.5"/>'
+    +'<path d="M170 286 L170 110" stroke="#55585F" stroke-width="2" stroke-dasharray="6 5"/>'
+    +'<circle cx="170" cy="286" r="8" fill="#FF8A2B"/>'
+    +'<text x="188" y="292" fill="#FF8A2B" font-family="monospace" font-size="15">Vc 0</text>'
+    +'<text x="238" y="96" fill="#5EC8F2" font-family="monospace" font-size="14">Vc max</text>',
+ scena:'<path d="M190 46 L190 248 L310 330 L430 248 L430 46 Z" fill="#2E3540" stroke="#9AA2B2" stroke-width="3"/>'
+    +'<path d="M310 330 L310 46" stroke="#55585F" stroke-width="2" stroke-dasharray="6 5"/>'
+    +'<text x="196" y="36" fill="#8F9299" font-family="monospace" font-size="13">PUNTA Ø 10 · 2000 giri</text>'
+    +'<g id="c_bar"></g>'
+    +'<text x="470" y="36" fill="#8F9299" font-family="monospace" font-size="12">Vc lungo il tagliente</text>'
+    +'<path id="c_ln" d="" stroke="#5EC8F2" stroke-width="2" stroke-dasharray="4 4"/>'
+    +'<circle id="c_pt" cx="0" cy="0" r="9" fill="#5EC8F2" stroke="#0E0F11" stroke-width="3"/>'
+    +'<text id="c_lb" x="0" y="0" fill="#5EC8F2" font-family="monospace" font-size="17"></text>'
+    +'<path id="c_qr" d="" stroke="#5EC8F2" stroke-width="2"/>'
+    +'<text id="c_r" x="0" y="372" fill="#5EC8F2" font-family="monospace" font-size="14" text-anchor="middle"></text>',
+ sl:{min:0,max:50,val:50,step:1,lab:'Distanza dal centro r'},
+ anim:{da:50,a:0,dur:3000},
+ fatti:[['Raggio r',''],['Velocità lì','ev'],['Rispetto al bordo','ev']],
+ dis:function(v){
+   var r=v/10, D=10, n=2000, CX=310;
+   var vc=2*Math.PI*r*n/1000, vmax=Math.PI*D*n/1000;
+   var x=CX+r*24, y=Math.max(46,330-r*56.8);
+   fset('c_pt','cx',x); fset('c_pt','cy',y);
+   fset('c_ln','d','M'+x.toFixed(1)+' '+y.toFixed(1)+' L'+CX+' '+y.toFixed(1));
+   fset('c_lb','x',Math.min(x+16,448)); fset('c_lb','y',y-14);
+   ftxt('c_lb',itc(vc.toFixed(1))+' m/min');
+   fset('c_qr','d','M'+CX+' 350 L'+x.toFixed(1)+' 350 M'+CX+' 343 L'+CX+' 357 M'+x.toFixed(1)+' 343 L'+x.toFixed(1)+' 357');
+   fset('c_r','x',Math.max(80,(CX+x)/2));
+   ftxt('c_r','r '+itc(r.toFixed(1))+' mm');
+   var h='',i,rr,yb;
+   for(i=1;i<=10;i++){ rr=i*0.5; yb=330-rr*56.8;
+     h+='<rect x="470" y="'+(yb-5).toFixed(1)+'" width="'+(2*Math.PI*rr*n/1000*2.3).toFixed(1)+'" height="10" rx="2" fill="#F4C400" opacity=".5"/>';}
+   fhtml('c_bar',h);
+   return {val:itc(r.toFixed(1))+' mm',
+           f:[itc(r.toFixed(1))+'<small>mm</small>',
+              itc(vc.toFixed(1))+'<small>m/min</small>',
+              Math.round(100*vc/vmax)+'<small>%</small>'],
+           caso:[['Punta Ø','10,00','mm'],['Giri n','2000','giri/min'],
+                 ['Vc al bordo',itc(vmax.toFixed(1)),'m/min'],
+                 ['Raggio osservato',itc(r.toFixed(1)),'mm'],
+                 ['Vc lì',itc(vc.toFixed(1)),'m/min']],
+           porta:{mode:'drill',Dc:10,n:2000,fn:0.2}};
+ },
+ punti:['La velocità di taglio <b>non è una sola</b> lungo il tagliente: vale il massimo al bordo e <b>zero esatto al centro</b>.',
+        'Al centro il tagliente trasversale non taglia: <b>schiaccia</b> il materiale e lo estrude di lato. Da lì viene gran parte della <b>spinta assiale</b>.',
+        'Per questo una punta con <b>foro di centro</b>, o con affilatura a croce, fora con molta meno spinta: le si toglie il pezzo che non tagliava.'],
+ pulsante:'Carico la punta Ø 10 a 2000 giri'
+},
+/* ---------------------------------------------------------------- 7 --- */
+{
+ id:'caldo', tag:[['Perché succede','b'],['Misura','c']],
+ tit:'Il pezzo caldo misura di più',
+ sub:'le quote del disegno valgono a 20 °C · ΔL = α · L · ΔT · acciaio 11,5 · 10⁻⁶/K',
+ occ:'Misuri a<br><em>+20°</em>?<br>Su Ø50 leggi<br><i>11 micron</i> in più',
+ nm:'ΔL = α · L · ΔT · <b>su un IT6 da 16 µm se ne mangia due terzi</b>',
+ cop:'<circle cx="160" cy="180" r="72" fill="none" stroke="#5EC8F2" stroke-width="3" stroke-dasharray="7 6"/>'
+    +'<circle cx="160" cy="180" r="94" fill="#FF8A2B" fill-opacity=".12" stroke="#FF8A2B" stroke-width="3"/>'
+    +'<path d="M160 180 L254 180 M232 174 L254 180 L232 186" stroke="#FF8A2B" stroke-width="2" fill="none"/>'
+    +'<text x="60" y="300" fill="#5EC8F2" font-family="monospace" font-size="14">tratteggio: a 20 °C</text>',
+ scena:'<circle cx="250" cy="194" r="108" fill="none" stroke="#5EC8F2" stroke-width="3" stroke-dasharray="7 6"/>'
+    +'<circle id="k_c" cx="250" cy="194" r="108" fill="#FF8A2B" fill-opacity=".10" stroke="#FF8A2B" stroke-width="3.4"/>'
+    +'<text x="250" y="200" fill="#8F9299" font-family="monospace" font-size="14" text-anchor="middle">Ø 50 acciaio</text>'
+    +'<text x="250" y="340" fill="#5EC8F2" font-family="monospace" font-size="12" text-anchor="middle">tratteggio: la quota a 20 °C · scarto ingrandito</text>'
+    +'<rect x="596" y="60" width="36" height="236" rx="6" fill="#22242A" stroke="#33363C"/>'
+    +'<rect id="k_t" x="600" y="0" width="28" height="0" fill="#FF8A2B" rx="4"/>'
+    +'<text x="614" y="48" fill="#8F9299" font-family="monospace" font-size="12" text-anchor="middle">ΔT</text>'
+    +'<text id="k_tt" x="614" y="320" fill="#FF8A2B" font-family="monospace" font-size="15" text-anchor="middle"></text>'
+    +'<g id="k_it"></g>',
+ sl:{min:0,max:40,val:20,step:1,lab:'Quanto è caldo, sopra i 20 °C'},
+ anim:{da:0,a:40,dur:3000},
+ fatti:[['Sopra i 20 °C',''],['Errore su Ø 50','ev'],['Quota che leggi','ev']],
+ dis:function(v){
+   var dT=v, L=50, AL=11.5e-6;
+   var dL=AL*L*dT, um=dL*1000;
+   fset('k_c','r',108+um*2.4);
+   var h=236*(dT/40);
+   fset('k_t','y',296-h); fset('k_t','height',h);
+   ftxt('k_tt','+'+dT+' °C');
+   var IT=[[6,16],[7,25],[8,39]], hh='', i;
+   for(i=0;i<IT.length;i++){
+     var dentro = um<=IT[i][1], yy=60+i*46;
+     hh+='<rect x="22" y="'+yy+'" width="152" height="36" rx="5" fill="'+(dentro?'#16351F':'#3A1A12')
+       +'" stroke="'+(dentro?'#3DD68C':'#FF8A2B')+'" stroke-width="1.6"/>'
+       +'<text x="34" y="'+(yy+24)+'" fill="'+(dentro?'#3DD68C':'#FF8A2B')
+       +'" font-family="monospace" font-size="14">IT'+IT[i][0]+'  '+IT[i][1]+' µm</text>';
+   }
+   fhtml('k_it',hh);
+   return {val:'+'+dT+' °C',
+           f:['+'+dT+'<small>°C</small>',
+              '+'+itc(um.toFixed(1))+'<small>µm</small>',
+              itc((50+dL).toFixed(4))+'<small>mm</small>'],
+           caso:[['Materiale','acciaio',''],['α','11,5','·10⁻⁶/K'],
+                 ['Quota nominale','50,0000','mm'],['Sopra i 20 °C','+'+dT,'°C'],
+                 ['Errore','+'+itc(um.toFixed(1)),'µm'],
+                 ['Si legge',itc((50+dL).toFixed(4)),'mm']],
+           porta:null};
+ },
+ punti:['Le quote del disegno valgono a <b>20 °C</b>. Un pezzo appena uscito dalla macchina non ci è quasi mai.',
+        'Su Ø 50 in acciaio bastano <b>+20 °C</b> per leggere <b>11,5 µm</b> in più: su un IT6 da 16 µm se ne mangia due terzi. In alluminio raddoppia, perché α è il doppio.',
+        'Non è un errore di lavorazione: è un errore di <b>misura</b>. Il pezzo rientra raffreddandosi, e un pezzo scartato caldo è un pezzo buono buttato.'],
+ pulsante:null
+},
+/* ---------------------------------------------------------------- 8 --- */
+{
+ id:'costo', tag:[['I numeri','c'],['Economia','b']],
+ tit:'Costo per pezzo, non per inserto',
+ sub:'l’inserto che costa il 50% in più può costare il 40% in meno · Tc 2 min, 60 €/h',
+ occ:'L’inserto<br>che costa<br><em>di più</em><br>può costare <i>meno</i>',
+ nm:'Conta l’<b>€ al pezzo</b>, non l’€ all’inserto · e il fermo macchina pesa',
+ cop:'<rect x="46" y="140" width="78" height="140" fill="#FF8A2B" opacity=".85"/>'
+    +'<rect x="166" y="206" width="78" height="74" fill="#3DD68C" opacity=".85"/>'
+    +'<path d="M20 280 L300 280" stroke="#55585F" stroke-width="2"/>'
+    +'<text x="85" y="128" fill="#FF8A2B" font-family="monospace" font-size="16" text-anchor="middle">A</text>'
+    +'<text x="205" y="194" fill="#3DD68C" font-family="monospace" font-size="16" text-anchor="middle">B</text>',
+ scena:'<path d="M60 330 L640 330" stroke="#55585F" stroke-width="2"/>'
+    +'<g id="e_a"></g><g id="e_b"></g>'
+    +'<text x="200" y="354" fill="#FF8A2B" font-family="monospace" font-size="14" text-anchor="middle">A · economico, 8 € · 20 min</text>'
+    +'<text x="470" y="354" fill="#3DD68C" font-family="monospace" font-size="14" text-anchor="middle">B · caro, 12 € · 40 min</text>'
+    +'<text x="60" y="40" fill="#8F9299" font-family="monospace" font-size="13">€ al pezzo · chiaro = fermo macchina</text>'
+    +'<text id="e_w" x="350" y="78" fill="#3DD68C" font-family="\'Roboto Condensed\',sans-serif" font-weight="700" font-size="25" text-anchor="middle"></text>',
+ sl:{min:10,max:120,val:30,step:5,lab:'Tempo del cambio utensile'},
+ anim:{da:10,a:120,dur:3000},
+ fatti:[['Cambio utensile',''],['A · € al pezzo','ev'],['B · € al pezzo','ev']],
+ dis:function(v){
+   var cambio=v/10, Tc=2, tariffa=60;
+   function conto(prezzo,vita,tagl){
+     var ppe=vita/Tc;
+     return {ut:(prezzo/tagl)/ppe, fer:(cambio/60*tariffa)/ppe, ppe:ppe};
+   }
+   var A=conto(8,20,4), B=conto(12,40,4);
+   var ta=A.ut+A.fer, tb=B.ut+B.fer, mx=Math.max(ta,tb,0.05);
+   function barre(id,o,x,col){
+     var hu=236*(o.ut/mx), hf=236*(o.fer/mx);
+     fhtml(id,'<rect x="'+x+'" y="'+(330-hu).toFixed(1)+'" width="94" height="'+hu.toFixed(1)+'" fill="'+col+'" opacity=".92"/>'
+       +'<rect x="'+x+'" y="'+(330-hu-hf).toFixed(1)+'" width="94" height="'+hf.toFixed(1)+'" fill="'+col+'" opacity=".40"/>'
+       +'<text x="'+(x+47)+'" y="'+(330-hu-hf-14).toFixed(1)+'" fill="#fff" font-family="monospace" font-size="17" text-anchor="middle">'
+       +itc((o.ut+o.fer).toFixed(3))+' €</text>');
+   }
+   barre('e_a',A,153,'#FF8A2B'); barre('e_b',B,423,'#3DD68C');
+   ftxt('e_w','B costa il '+Math.round(100*(1-tb/ta))+'% in meno al pezzo');
+   return {val:itc(cambio.toFixed(1))+' min',
+           f:[itc(cambio.toFixed(1))+'<small>min</small>',
+              itc(ta.toFixed(3))+'<small>€</small>',
+              itc(tb.toFixed(3))+'<small>€</small>'],
+           caso:[['A · prezzo','8,00','€'],['A · vita','20','min'],
+                 ['B · prezzo','12,00','€'],['B · vita','40','min'],
+                 ['Cambio',itc(cambio.toFixed(1)),'min'],
+                 ['A al pezzo',itc(ta.toFixed(3)),'€'],
+                 ['B al pezzo',itc(tb.toFixed(3)),'€']],
+           porta:{mode:'mill',Dc:15,z:2,ap:0.3,ae:9,fz:0.43,vc:175}};
+ },
+ punti:['L’inserto B costa il <b>50% in più</b> ma dura il doppio: i pezzi per tagliente raddoppiano, e il costo utensile al pezzo <b>scende</b>.',
+        'Poi c’è il <b>fermo macchina</b>: ogni cambio è tempo in cui la macchina non produce. Più lungo è il cambio, più l’inserto che dura vince — muovi il cursore e guarda.',
+        'Il prezzo sulla bolla non è il costo. Il costo è <b>€ al pezzo</b>, e lo trovi nella sezione <b>Costo</b> della calcolatrice.'],
+ pulsante:'Carico i parametri del caso nella calcolatrice'
 }];
 var LEZMAP=Object.create(null);
 (function(){for(var i=0;i<LEZ.length;i++)LEZMAP[LEZ[i].id]=LEZ[i];})();
