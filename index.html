@@ -717,6 +717,73 @@ svg.chart .barval{fill:var(--text);font-weight:700}
 #fSubT i.gia{color:var(--yellow)}
 #fSubT i.poi{color:var(--muted)}
 @media(max-width:700px){.fsub{min-height:80px} .fsub #fSubT{font-size:21px}}
+/* ---- Diretta ------------------------------------------------------------
+   La vetrina serve per il monitor accanto alla macchina: via tutto, restano
+   i numeri grossi e la cronologia. */
+.dtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 18px}
+.dirstato{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;
+  color:var(--muted);padding:5px 11px;border-radius:20px;border:1px solid var(--line-2);background:var(--card)}
+.dirstato .pt{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dirstato.ok{color:#3DD68C;border-color:#1d5338} .dirstato.ok .pt{background:#3DD68C;animation:dpuls 2s infinite}
+.dirstato.c{color:var(--yellow-text)} .dirstato.c .pt{background:var(--yellow)}
+.dirstato.no{color:#FF8A2B;border-color:#5a3418} .dirstato.no .pt{background:#FF8A2B}
+.dirstato b{color:var(--text)}
+@keyframes dpuls{0%,100%{opacity:1}50%{opacity:.3}}
+.dmut{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.dtop .gh{margin-left:auto}
+.dtop .gh+.gh{margin-left:0}
+
+.dnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;
+  background:var(--line-2);border:1px solid var(--line-2);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.dn{background:var(--card);padding:14px 16px}
+.dn .k{font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.dn .v{font-family:var(--mono);font-size:27px;font-weight:700;color:var(--text);line-height:1}
+.dn .v .u{font-size:12px;color:var(--muted);margin-left:4px;font-weight:400}
+.dn.ok .v{color:#3DD68C} .dn.no .v{color:#FF8A2B}
+
+.dazi{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:22px}
+.dbtn{font-family:var(--display);font-weight:700;font-size:15px;text-transform:uppercase;
+  letter-spacing:.03em;padding:14px 18px;border-radius:10px;border:1px solid var(--line-2);
+  background:var(--card);color:var(--text);cursor:pointer;min-height:52px}
+.dbtn:hover{border-color:var(--yellow)}
+.dbtn.big{background:var(--yellow);color:#1a1500;border-color:var(--yellow);font-size:17px;padding:14px 26px}
+.dbtn.fine{margin-left:auto;border-color:#5a3418;color:#FF8A2B}
+
+.dcron{list-style:none;margin:0;padding:0;border-left:2px solid var(--line-2);margin-left:13px}
+.dev{position:relative;padding:0 0 20px 26px}
+.dev .ic{position:absolute;left:-14px;top:0;width:26px;height:26px;border-radius:50%;
+  display:grid;place-items:center;background:var(--card);border:1px solid var(--line-2);
+  font-family:var(--mono);font-size:13px;color:var(--muted)}
+.dev.g .ic{border-color:var(--yellow);color:var(--yellow)}
+.dev.b .ic{border-color:#5EC8F2;color:#5EC8F2}
+.dev.o .ic{border-color:#FF8A2B;color:#FF8A2B}
+.dev.v .ic{border-color:#3DD68C;color:#3DD68C}
+.dev .hd{display:flex;align-items:baseline;gap:10px;margin-bottom:3px}
+.dev .et{font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted)}
+.dev time{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.dev .tx{font-size:15.5px;color:var(--text);line-height:1.45}
+.dev .tx .mut{color:var(--muted)}
+.dimg{display:block;margin-top:10px;max-width:340px;width:100%;border-radius:8px;border:1px solid var(--line-2)}
+
+.dmod{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:20px}
+.dmod .fld{display:flex;flex-direction:column;gap:6px}
+.dmod label{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--muted)}
+.dmod input{font-family:var(--mono);font-size:15px;padding:11px 13px;border-radius:8px;
+  border:1px solid var(--line-2);background:var(--panel-2);color:var(--text)}
+.dmod input:focus{outline:none;border-color:var(--yellow)}
+
+body.vetrina header,body.vetrina #subnav,body.vetrina .dazi,body.vetrina .dmod,body.vetrina #dirLink,body.vetrina footer{display:none!important}
+body.vetrina .dn .v{font-size:46px}
+body.vetrina .dev .tx{font-size:20px}
+body.vetrina .sechead h2{font-size:38px}
+@media(max-width:700px){
+  .dbtn{flex:1 1 calc(50% - 5px);justify-content:center}
+  .dbtn.big{flex:1 1 100%} .dbtn.fine{margin-left:0;flex:1 1 100%}
+  .dn .v{font-size:23px}
+}
 .ftag{font-family:var(--display);font-weight:700;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:3px}
 .ftag.a{background:#F4C400;color:#1a1500}
 .ftag.b{background:#1E3A8A;color:#BFDBFE}
@@ -1088,6 +1155,18 @@ footer b{color:var(--text)}
     </div>
 
     <div class="hubcard">
+      <button class="top" data-go="diretta">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M6.5 7.5a7 7 0 0 0 0 9M17.5 16.5a7 7 0 0 0 0-9"/><path d="M3.5 4.5a11 11 0 0 0 0 15M20.5 19.5a11 11 0 0 0 0-15"/></svg></span>
+        <span class="ttx"><span class="h">Diretta</span><span class="p">La prova in corso, minuto per minuto</span></span>
+        <span class="arr">›</span>
+      </button>
+      <div class="hubitems">
+        <button class="hubitem" data-go="diretta"><span class="dot"></span><span class="lab">Apri la diretta</span><span class="desc">pezzi · misure · foto</span><span class="chev">›</span></button>
+        <button class="hubitem" data-go="diretta"><span class="dot"></span><span class="lab">Link per il cliente</span><span class="desc">sola lettura</span><span class="chev">›</span></button>
+      </div>
+    </div>
+
+    <div class="hubcard">
       <button class="top" data-go="archive">
         <span class="ico arch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h18M4.5 7.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V7.5"/><path d="M3 4.5h18v3H3z"/><path d="M9.5 11.5h5"/></svg></span>
         <span class="ttx"><span class="h">Archivio</span><span class="p">Registro delle prove salvate · ricerca e filtri</span></span>
@@ -1304,6 +1383,10 @@ footer b{color:var(--text)}
 </section>
 
 <!-- ===================== ARCHIVIO ===================== -->
+<section id="view-diretta" class="view">
+  <div class="wrap" id="dirWrap"></div>
+</section>
+
 <section id="view-archive" class="view">
   <div class="sechead">
     <span class="eyebrow">Archivio</span>
@@ -1546,7 +1629,7 @@ footer b{color:var(--text)}
 
 </main>
 <footer>
-  <span><b>BFT&nbsp;Burzoni</b> — strumento interno officina · 100% offline, nessun dato trasmesso</span>
+  <span><b>BFT&nbsp;Burzoni</b> — strumento interno officina · calcoli e tabelle funzionano offline · Archivio e Diretta, se li usi, passano dal cloud</span>
   <span>Rif.: UNI EN ISO 286-1 · ISO 261/262 · ISO 228/7 · ASME B1.1 / B1.20.1</span>
 </footer>
 </div><!-- /wrap -->
@@ -1579,6 +1662,7 @@ function buildCrumb(){var c=$('#crumb');
   if(V.view==='archive'){c.textContent='Archivio'; return;}
   if(V.view==='rapido'){c.textContent='Calcolo rapido'; return;}
   if(V.view==='form'){c.textContent='Formazione'; return;}
+  if(V.view==='diretta'){c.textContent='Diretta'; return;}
   var name={tol:'Tolleranze',thread:'Filettature',rough:'Rugosità',units:'Convertitore'}[V.tsub];
   c.innerHTML='Tabelle<span class="sep">/</span><span class="dim">'+name+'</span>';}
 /* Il video hero resta in loop anche con la Home nascosta (display:none non ferma
@@ -1599,6 +1683,7 @@ function render(){
   if(V.view==='archive'){ renderArchive(); buildCrumb(); persistNav(); window.scrollTo(0,0); return; }
   if(V.view==='rapido'){ rapBuild(); buildCrumb(); persistNav(); window.scrollTo(0,0); return; }
   if(V.view==='form'){ formBuild(); buildCrumb(); persistNav(); window.scrollTo(0,0); return; }
+  if(V.view==='diretta'){ dirRender(); buildCrumb(); persistNav(); window.scrollTo(0,0); return; }
   var tabs=V.view==='calc'?CALC_TABS:TABLE_TABS, active=V.view==='calc'?V.mode:V.tsub;
   tabs.forEach(function(t){var b=el('button',{'class':'stab'+(t[0]===active?' on':'')},t[1]);
     b.addEventListener('click',function(){ if(V.view==='calc')V.mode=t[0]; else V.tsub=t[0]; render(); });
@@ -3013,6 +3098,13 @@ function saveCloudCfg(){var cfg={databaseURL:(gv('#cfgDbUrl')||'').replace(/\/+$
   store.set('cloudcfg',JSON.stringify(cfg)); var p=$('#cloudCfg'); if(p)p.hidden=true; updateSyncUI(); showToast('Cloud configurato'); syncNow();}
 function clearCloudCfg(){store.set('cloudcfg',''); var p=$('#cloudCfg'); if(p)p.hidden=true; updateSyncUI(); showToast('Configurazione locale rimossa');}
 
+/* All'avvio: si riprende la diretta di prima, si risvuota la coda rimasta,
+   e se l'indirizzo porta un #diretta/<id> si entra in sola lettura. */
+function dirInit(){
+  dirCodaCarica(); dirCarica();
+  if(dirDaIndirizzo()){ go('diretta'); return; }
+  if(DIR.id){ dirAscolta(); dirSvuotaCoda(); }
+}
 function archInit(){
   fillArchSelects(); updateArchCount(); updateSyncUI();
   if($('#btnArchiveSave'))$('#btnArchiveSave').addEventListener('click',archiveCurrent);
@@ -3023,6 +3115,7 @@ function archInit(){
     ['#archSearch','#fMode','#fMaterial','#fResult','#fApplication','#fMachine','#fTool','#fOperator','#fCoolant','#fWear','#fFrom','#fTo'].forEach(function(s){sv(s,'');});
     var fs=$('#fSort'); if(fs)fs.value='date_desc'; renderArchive();});
   if($('#archExport'))$('#archExport').addEventListener('click',exportArchive);
+  dirInit();
   if($('#archImport'))$('#archImport').addEventListener('click',function(){var f=$('#archFile'); if(f)f.click();});
   if($('#archFile'))$('#archFile').addEventListener('change',function(){ if(this.files&&this.files[0])importArchive(this.files[0]); this.value=''; });
   if($('#archSyncBtn'))$('#archSyncBtn').addEventListener('click',function(){syncNow();});
@@ -5536,6 +5629,391 @@ function formApri(id){
   FDIS();
   window.scrollTo(0,0);
 }
+
+/* ================= DIRETTA =================
+   Una prova alla volta, in tempo reale, guardabile anche dal cliente.
+
+   PERCHE' UN NODO A PARTE
+   La diretta sta su /diretta/{id}, non dentro bft_tests, perche' le regole
+   del database devono poter essere diverse: l'archivio e' roba interna, la
+   diretta e' una pagina che finisce in mano a un cliente. L'id e' lungo e
+   non indovinabile, e con le regole suggerite in DOCUMENTAZIONE.md il nodo
+   /diretta NON e' elencabile: chi ha il link di una prova vede quella sola.
+
+   QUELLO CHE SCRIVI QUI LO VEDE IL CLIENTE. Non e' un posto per le note
+   interne: quelle vanno nella scheda d'archivio, dopo.
+
+   COME RESTA VIVA
+   Il Realtime Database parla text/event-stream sul suo REST, quindi basta
+   una EventSource: niente libreria, aggiornamenti spinti invece che chiesti.
+   Se non regge (rete che taglia lo streaming, browser vecchio) si ripiega a
+   interrogare ogni sei secondi. Lo stato della connessione e' sempre a
+   schermo: non deve mai sembrare vivo quando non lo e'.
+
+   OFFLINE
+   Chi scrive lavora anche senza linea: l'evento si accoda con l'ora in cui
+   l'hai scritto davvero, e parte quando la linea torna. Chi guarda la linea
+   ce l'ha per forza. */
+
+var DIR={id:null,capo:null,ev:[],ruolo:'scrive',rete:'off',coda:[],vetrina:false,_es:null,_poll:null};
+var DIR_KEY='diretta', DIR_CODA='diretta_coda';
+
+/* Il trasporto sta dietro un oggetto solo, cosi' le prove lo possono
+   sostituire senza finta rete e senza toccare il resto. */
+function dirRete(){
+  if(window.BFT_DIRETTA&&window.BFT_DIRETTA.rete)return window.BFT_DIRETTA.rete;
+  return DIRNET;
+}
+var DIRNET={
+  base:function(){var c=cloudCfg(); return c?c.databaseURL+'/diretta':null;},
+  capo:function(id,capo){var b=this.base(); if(!b)return Promise.reject(new Error('niente cloud'));
+    return fetch(b+'/'+encodeURIComponent(id)+'/capo.json',{method:'PUT',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify(rtEnc(capo))})
+      .then(function(r){if(!r.ok)throw new Error('http '+r.status); return true;});},
+  push:function(id,ev){var b=this.base(); if(!b)return Promise.reject(new Error('niente cloud'));
+    return fetch(b+'/'+encodeURIComponent(id)+'/ev/'+encodeURIComponent(ev.id)+'.json',{method:'PUT',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify(rtEnc(ev))})
+      .then(function(r){if(!r.ok)throw new Error('http '+r.status); return true;});},
+  leggi:function(id){var b=this.base(); if(!b)return Promise.reject(new Error('niente cloud'));
+    return fetch(b+'/'+encodeURIComponent(id)+'.json').then(function(r){
+      if(!r.ok)throw new Error('http '+r.status); return r.json();});},
+  ascolta:function(id,cb,stato){
+    var b=this.base(); if(!b){stato('err');return function(){};}
+    var url=b+'/'+encodeURIComponent(id)+'.json', es=null, poll=null, vivo=true;
+    function ripiego(){
+      if(poll)return;
+      stato('poll');
+      var giro=function(){ if(!vivo)return;
+        DIRNET.leggi(id).then(function(j){cb(j); stato('poll');}).catch(function(){stato('err');}); };
+      giro(); poll=setInterval(giro,6000);
+    }
+    try{
+      es=new EventSource(url);
+      es.addEventListener('put',function(e){ try{var m=JSON.parse(e.data); dirApplica(m); stato('ok');}catch(x){} });
+      es.addEventListener('patch',function(e){ try{var m=JSON.parse(e.data); dirApplica(m); stato('ok');}catch(x){} });
+      es.onopen=function(){stato('ok');};
+      es.onerror=function(){ if(es){es.close(); es=null;} ripiego(); };
+    }catch(x){ ripiego(); }
+    return function(){ vivo=false; if(es)es.close(); if(poll)clearInterval(poll); };
+  }
+};
+
+/* Lo streaming manda percorso + dato: /       tutto, /ev/<id>  un evento. */
+function dirApplica(m){
+  if(!m||typeof m.path!=='string')return;
+  if(m.path==='/'){ dirDaNodo(m.data); }
+  else{
+    var pz=m.path.replace(/^\//,'').split('/');
+    if(pz[0]==='ev'&&pz[1]){ var e=rtDec(m.data); if(e)dirUnisci([e]); }
+    else if(pz[0]==='capo'){ var c=rtDec(m.data); if(c)DIR.capo=c; }
+  }
+  dirRender();
+}
+function dirDaNodo(j){
+  if(!j)return;
+  if(j.capo){var c=rtDec(j.capo); if(c)DIR.capo=c;}
+  var fuori=[];
+  if(j.ev&&typeof j.ev==='object')Object.keys(j.ev).forEach(function(k){var e=rtDec(j.ev[k]); if(e)fuori.push(e);});
+  dirUnisci(fuori);
+}
+function dirUnisci(nuovi){
+  var visti=Object.create(null),i;
+  for(i=0;i<DIR.ev.length;i++)visti[DIR.ev[i].id]=1;
+  for(i=0;i<nuovi.length;i++)if(!visti[nuovi[i].id]){DIR.ev.push(nuovi[i]); visti[nuovi[i].id]=1;}
+  DIR.ev.sort(function(a,b){return a.t-b.t;});
+}
+
+/* ---- il modello ---------------------------------------------------------
+   Il capo della prova si scrive una volta sola, all'inizio. Gli eventi si
+   aggiungono e basta: non si modificano e non si cancellano, ne' qui ne' nel
+   database. Una cronologia che si puo' riscrivere non e' una cronologia. */
+var DIR_TIPI={
+  pezzo :{et:'Pezzi',     ico:'+', cl:'g'},
+  misura:{et:'Misura',    ico:'\u2317', cl:'b'},
+  cambio:{et:'Tagliente', ico:'\u21ba', cl:'o'},
+  foto  :{et:'Foto',      ico:'\u25a3', cl:'b'},
+  nota  :{et:'Nota',      ico:'\u270e', cl:''},
+  fermo :{et:'Fermo',     ico:'\u23f8', cl:'o'},
+  param :{et:'Parametri', ico:'\u2261', cl:'b'},
+  fine  :{et:'Fine prova',ico:'\u25a0', cl:'v'}
+};
+function dirNuovoId(){var s='',a='abcdefghijklmnopqrstuvwxyz0123456789',i;
+  for(i=0;i<22;i++)s+=a.charAt(Math.floor(Math.random()*a.length)); return s;}
+
+/* I conti che cambiano a ogni evento. Sono una STIMA IN CORSA e lo dicono:
+   finche' la prova e' aperta i pezzi per tagliente sono una media su quello
+   che si e' visto finora, non la durata vera dell'utensile. */
+function dirConti(){
+  var c=DIR.capo||{}, pezzi=0, cambi=0, fermo=0, i, e;
+  for(i=0;i<DIR.ev.length;i++){ e=DIR.ev[i];
+    if(e.tipo==='pezzo')pezzi+=(+e.n||0);
+    else if(e.tipo==='cambio')cambi++;
+    else if(e.tipo==='fermo')fermo+=(+e.min||0);
+  }
+  var inizio=c.inizio||Date.now();
+  var fin=null;
+  for(i=0;i<DIR.ev.length;i++)if(DIR.ev[i].tipo==='fine')fin=DIR.ev[i].t;
+  var minuti=Math.max(0,((fin||Date.now())-inizio)/60000-fermo);
+  var usati=cambi+1;                         /* il primo tagliente conta */
+  var pxt=pezzi>0?pezzi/usati:0;
+  var prezzo=+c.prezzo||0, tagl=+c.taglienti||0;
+  var costoTagl=(tagl>0)?prezzo/tagl:0;
+  var costoPz=(pxt>0)?costoTagl/pxt:null;
+  var tit=+c.titCosto||0;
+  var risp=(costoPz!=null&&tit>0)?tit-costoPz:null;
+  var anno=(risp!=null&&+c.pezziAnno>0)?risp*(+c.pezziAnno):null;
+  return {pezzi:pezzi,cambi:cambi,usati:usati,fermo:fermo,minuti:minuti,
+          pxt:pxt,costoPz:costoPz,risp:risp,anno:anno,chiusa:!!fin,fine:fin};
+}
+
+/* ---- memoria locale e coda ---------------------------------------------- */
+function dirSalva(){ try{ store.set(DIR_KEY,JSON.stringify({id:DIR.id,capo:DIR.capo,ev:DIR.ev,ruolo:DIR.ruolo})); }catch(x){} }
+function dirCarica(){ try{ var j=JSON.parse(store.get(DIR_KEY)||'null');
+  if(j&&j.id){DIR.id=j.id; DIR.capo=j.capo||null; DIR.ev=j.ev||[]; DIR.ruolo=j.ruolo||'scrive';} }catch(x){} }
+function dirCodaCarica(){ try{ DIR.coda=JSON.parse(store.get(DIR_CODA)||'[]')||[]; }catch(x){DIR.coda=[];} }
+function dirCodaSalva(){ try{ store.set(DIR_CODA,JSON.stringify(DIR.coda)); }catch(x){} }
+
+/* Scrivere non deve mai dipendere dalla linea: l'evento entra subito nella
+   cronologia con l'ora in cui l'hai scritto, e se la rete non c'e' resta in
+   coda. Quando torna, parte da solo. */
+function dirAggiungi(ev){
+  ev.id=ev.id||dirNuovoId(); ev.t=ev.t||Date.now();
+  dirUnisci([ev]); dirSalva();
+  DIR.coda.push({id:DIR.id,ev:ev}); dirCodaSalva();
+  dirSvuotaCoda();
+  dirRender();
+}
+function dirSvuotaCoda(){
+  if(!DIR.coda.length)return Promise.resolve();
+  var voce=DIR.coda[0];
+  return dirRete().push(voce.id,voce.ev).then(function(){
+    DIR.coda.shift(); dirCodaSalva(); dirRender();
+    return dirSvuotaCoda();
+  }).catch(function(){ dirRender(); });
+}
+window.addEventListener('online',function(){ if(DIR.id)dirSvuotaCoda(); });
+
+/* ---- apertura e chiusura ------------------------------------------------ */
+function dirApri(capo){
+  DIR.id=dirNuovoId(); DIR.ruolo='scrive'; DIR.ev=[];
+  DIR.capo=Object.assign({id:DIR.id,inizio:Date.now(),stato:'aperta'},capo);
+  dirSalva();
+  dirRete().capo(DIR.id,DIR.capo).then(function(){dirStato('ok');}).catch(function(){dirStato('err');});
+  dirAscolta();
+  showToast('Diretta aperta \u00b7 '+(DIR.capo.nome||''));
+  dirRender();
+}
+function dirChiudi(esito,txt){
+  dirAggiungi({tipo:'fine',esito:esito,txt:txt||''});
+  var k=dirConti(), c=DIR.capo||{};
+  /* La prova finita diventa una scheda d'archivio, cosi' non resta solo
+     dentro una pagina che vive online. */
+  var rec={id:newRecId(),date:new Date(c.inizio||Date.now()).toISOString(),updatedAt:Date.now(),
+    name:c.nome||'Prova',mode:c.mode||'mill',
+    diretta:{id:DIR.id,eventi:DIR.ev.length},
+    meta:{cliente:c.cliente||'',article:c.utensile||'',material:c.materiale||'',
+          result:esito,notes:(txt||'')+' \u00b7 '+k.pezzi+' pezzi, '+k.usati+' taglienti, '
+            +Math.round(k.minuti)+' min in taglio'}};
+  var list=archLoad(); list.unshift(rec); archStore(list); updateArchCount(); cloudPush(rec);
+  showToast('Prova chiusa e archiviata');
+  dirRender();
+}
+function dirStato(s){ DIR.rete=s; var e=$('#dirStato'); if(e)dirRenderStato(); }
+function dirAscolta(){
+  if(DIR._stop){DIR._stop(); DIR._stop=null;}
+  if(!DIR.id)return;
+  dirStato('conn');
+  DIR._stop=dirRete().ascolta(DIR.id,function(j){dirDaNodo(j); dirSalva(); dirRender();},dirStato);
+}
+
+/* ---- la schermata ------------------------------------------------------- */
+function dirOra(t){var d=new Date(t); function p(n){return(n<10?'0':'')+n;} return p(d.getHours())+':'+p(d.getMinutes());}
+function dirDa(t){ var m=Math.round((Date.now()-t)/60000);
+  if(m<1)return 'adesso'; if(m===1)return '1 minuto fa';
+  if(m<60)return m+' minuti fa'; var h=Math.floor(m/60);
+  return h===1?'un\u2019ora fa':h+' ore fa'; }
+function dirN(v,d){return (v==null||!isFinite(v))?'\u2014':itc(v.toFixed(d==null?2:d));}
+
+function dirRenderStato(){
+  var e=$('#dirStato'); if(!e)return;
+  var m={off:['','non collegata'],conn:['c','collegamento\u2026'],ok:['ok','in diretta'],
+         poll:['ok','in diretta \u00b7 a intervalli'],err:['no','senza collegamento']};
+  var x=m[DIR.rete]||m.off;
+  var q=DIR.coda.length;
+  e.className='dirstato '+x[0];
+  e.innerHTML='<span class="pt"></span>'+esc(x[1])+(q?' \u00b7 <b>'+q+' in coda</b>':'');
+}
+function dirBarra(){
+  var k=dirConti(), c=DIR.capo||{};
+  function n(et,v,u,cl){return '<div class="dn'+(cl?' '+cl:'')+'"><div class="k">'+esc(et)+'</div>'
+    +'<div class="v">'+v+(u?'<span class="u">'+esc(u)+'</span>':'')+'</div></div>';}
+  var h=n('Pezzi',''+k.pezzi,'')
+   +n('In taglio',''+Math.round(k.minuti),'min')
+   +n('Taglienti',''+k.usati,'')
+   +n('Pezzi per tagliente',k.pxt?dirN(k.pxt,1):'\u2014','');
+  if(k.costoPz!=null)h+=n('Costo utensile/pz',dirN(k.costoPz,3),'\u20ac');
+  if(k.risp!=null)h+=n(k.risp>=0?'Risparmio/pz':'In pi\u00f9 al pezzo',dirN(Math.abs(k.risp),3),'\u20ac',k.risp>=0?'ok':'no');
+  if(k.anno!=null)h+=n(k.anno>=0?'All\u2019anno':'In pi\u00f9 all\u2019anno',dirN(Math.abs(k.anno),0),'\u20ac',k.anno>=0?'ok':'no');
+  return '<div class="dnum">'+h+'</div>';
+}
+function dirEvHTML(e){
+  var T=DIR_TIPI[e.tipo]||{et:e.tipo,ico:'\u00b7',cl:''}, corpo='';
+  if(e.tipo==='pezzo')  corpo='<b>+'+(+e.n||1)+'</b> pezzi';
+  else if(e.tipo==='misura')corpo=esc(e.che||'Misura')+' <b>'+esc(e.val)+'</b> '+esc(e.um||'')
+    +(e.bers?' <span class="mut">(bersaglio '+esc(e.bers)+')</span>':'');
+  else if(e.tipo==='cambio')corpo='Tagliente cambiato'+(e.motivo?' \u00b7 '+esc(e.motivo):'');
+  else if(e.tipo==='foto') corpo=(e.did?esc(e.did):'Foto');
+  else if(e.tipo==='nota') corpo=esc(e.txt||'');
+  else if(e.tipo==='fermo')corpo='Fermo macchina <b>'+(+e.min||0)+'</b> min'+(e.motivo?' \u00b7 '+esc(e.motivo):'');
+  else if(e.tipo==='param')corpo='Parametri aggiornati';
+  else if(e.tipo==='fine') corpo='<b>'+esc(e.esito||'')+'</b>'+(e.txt?' \u00b7 '+esc(e.txt):'');
+  var img=e.img?'<img class="dimg" src="'+e.img+'" alt="'+esc(e.did||'foto della prova')+'">':'';
+  return '<li class="dev '+(T.cl||'')+'"><span class="ic">'+T.ico+'</span>'
+    +'<div class="bd"><div class="hd"><span class="et">'+esc(T.et)+'</span>'
+    +'<time>'+dirOra(e.t)+'</time></div><div class="tx">'+corpo+'</div>'+img+'</div></li>';
+}
+function dirAzioni(){
+  if(DIR.ruolo!=='scrive')return '';
+  var k=dirConti(); if(k.chiusa)return '<p class="nota">La prova \u00e8 chiusa. La cronologia resta, e la scheda \u00e8 in Archivio.</p>';
+  return '<div class="dazi">'
+   +'<button class="dbtn big" data-dir="pezzo">+1 pezzo</button>'
+   +'<button class="dbtn" data-dir="pezzo10">+10</button>'
+   +'<button class="dbtn" data-dir="misura">Misura</button>'
+   +'<button class="dbtn" data-dir="cambio">Cambio tagliente</button>'
+   +'<button class="dbtn" data-dir="foto">Foto</button>'
+   +'<button class="dbtn" data-dir="nota">Nota</button>'
+   +'<button class="dbtn" data-dir="fermo">Fermo</button>'
+   +'<button class="dbtn fine" data-dir="fine">Chiudi la prova</button>'
+   +'<input type="file" id="dirFile" accept="image/*" capture="environment" hidden>'
+   +'</div>';
+}
+function dirIntestazione(){
+  var c=DIR.capo||{}, ult=DIR.ev.length?DIR.ev[DIR.ev.length-1].t:(c.inizio||Date.now());
+  return '<div class="sechead"><span class="eyebrow">Diretta \u00b7 '
+   +esc(c.cliente||'prova')+'</span><h2>'+esc(c.nome||'Prova in corso')+'</h2>'
+   +'<span class="sub">'+esc([c.macchina,c.materiale,c.utensile].filter(Boolean).join(' \u00b7 '))
+   +'</span></div>'
+   +'<div class="dtop"><span id="dirStato" class="dirstato"></span>'
+   +'<span class="dmut">ultimo aggiornamento '+esc(dirDa(ult))+'</span>'
+   +'<button class="gh" id="dirVet">'+(DIR.vetrina?'\u2715 Esci dalla vetrina':'\u2922 Vetrina')+'</button>'
+   +(DIR.ruolo==='scrive'?'<button class="gh" id="dirLink">\u29c9 Link per il cliente</button>':'')
+   +'</div>';
+}
+function dirRender(){
+  var w=$('#dirWrap'); if(!w)return;
+  if(!DIR.id){ w.innerHTML=dirModulo(); dirLegaModulo(); return; }
+  w.innerHTML=dirIntestazione()+dirBarra()+dirAzioni()
+   +'<ol class="dcron">'+DIR.ev.slice().reverse().map(dirEvHTML).join('')+'</ol>'
+   +(DIR.ev.length?'':'<p class="nota">Nessun aggiornamento ancora. I bottoni qui sopra scrivono nella cronologia, e chi ha il link lo vede nello stesso momento.</p>');
+  document.body.classList.toggle('vetrina',DIR.vetrina);
+  dirRenderStato(); dirLega();
+}
+function dirModulo(){
+  function f(id,et,ph,tipo){return '<div class="fld"><label for="'+id+'">'+esc(et)+'</label>'
+    +'<input id="'+id+'" type="'+(tipo||'text')+'" placeholder="'+esc(ph||'')+'"'+(tipo==='number'?' step="any" inputmode="decimal"':'')+'></div>';}
+  return '<div class="sechead"><span class="eyebrow">Diretta</span><h2>Apri una prova</h2>'
+   +'<span class="sub">Una prova alla volta. Chi ha il link la vede aggiornarsi, senza poter scrivere.</span></div>'
+   +'<div class="dmod">'
+   +f('d_nome','Nome della prova','Fresatura spalle su 42CrMo4')
+   +f('d_cliente','Cliente','Officina Rossi')
+   +f('d_macchina','Macchina','DMG DMU 50')
+   +f('d_materiale','Materiale','42CrMo4 bonificato')
+   +f('d_utensile','Utensile in prova','Codice o descrizione')
+   +f('d_prezzo','Prezzo utensile','\u20ac','number')
+   +f('d_taglienti','Taglienti per inserto','4','number')
+   +f('d_tit','Utensile in uso oggi','Marca e codice')
+   +f('d_titcosto','Suo costo al pezzo','\u20ac','number')
+   +f('d_anno','Pezzi all\u2019anno','20000','number')
+   +'</div>'
+   +'<button class="fapri" id="dirStart"><b>Apri la diretta \u2192</b>'
+   +'<small>Serve solo il nome. Il resto si pu\u00f2 lasciare vuoto, ma senza prezzo e costo del titolare non esce il risparmio.</small></button>'
+   +'<p class="nota"><b>Quello che scrivi qui lo vede il cliente.</b> Le note interne vanno nella scheda d\u2019archivio, a prova chiusa.</p>';
+}
+
+/* ---- i comandi ---------------------------------------------------------- */
+function dirLegaModulo(){
+  var b=$('#dirStart'); if(!b)return;
+  b.addEventListener('click',function(){
+    var nome=(gv('#d_nome')||'').trim();
+    if(!nome){showToast('Dai un nome alla prova'); var e=$('#d_nome'); if(e)e.focus(); return;}
+    dirApri({nome:nome,cliente:gv('#d_cliente'),macchina:gv('#d_macchina'),
+      materiale:gv('#d_materiale'),utensile:gv('#d_utensile'),
+      prezzo:num(gv('#d_prezzo')),taglienti:num(gv('#d_taglienti')),
+      titolare:gv('#d_tit'),titCosto:num(gv('#d_titcosto')),pezziAnno:num(gv('#d_anno'))});
+  });
+}
+/* La foto si rimpicciolisce prima di partire: una foto da telefono sono
+   quattro megabyte, e qui dentro ne bastano sessanta kilobyte per far vedere
+   un tagliente consumato. */
+function dirFoto(file,poi){
+  var fr=new FileReader();
+  fr.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var L=900, w=im.width, h=im.height, r=Math.min(1,L/Math.max(w,h));
+      var cv=document.createElement('canvas'); cv.width=Math.round(w*r); cv.height=Math.round(h*r);
+      cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+      poi(cv.toDataURL('image/jpeg',0.72));
+    };
+    im.onerror=function(){poi(null);};
+    im.src=fr.result;
+  };
+  fr.onerror=function(){poi(null);};
+  fr.readAsDataURL(file);
+}
+function dirLega(){
+  var w=$('#dirWrap'); if(!w)return;
+  var vet=$('#dirVet'); if(vet)vet.addEventListener('click',function(){DIR.vetrina=!DIR.vetrina; dirRender();});
+  var lk=$('#dirLink'); if(lk)lk.addEventListener('click',dirCopiaLink);
+  var file=$('#dirFile');
+  if(file)file.addEventListener('change',function(){
+    var f=this.files&&this.files[0]; if(!f)return;
+    var did=prompt('Didascalia della foto (si pu\u00f2 lasciare vuota)')||'';
+    dirFoto(f,function(img){ if(!img){showToast('Foto non leggibile');return;}
+      dirAggiungi({tipo:'foto',img:img,did:did}); });
+    this.value='';
+  });
+  w.querySelectorAll('[data-dir]').forEach(function(b){
+    b.addEventListener('click',function(){dirComando(b.getAttribute('data-dir'));});
+  });
+}
+function dirComando(c){
+  if(c==='pezzo')  return dirAggiungi({tipo:'pezzo',n:1});
+  if(c==='pezzo10')return dirAggiungi({tipo:'pezzo',n:10});
+  if(c==='foto')   {var f=$('#dirFile'); if(f)f.click(); return;}
+  if(c==='nota'){ var t=prompt('Nota \u2014 la vede anche il cliente'); if(t&&t.trim())dirAggiungi({tipo:'nota',txt:t.trim()}); return; }
+  if(c==='cambio'){ var m=prompt('Perch\u00e9 hai cambiato il tagliente? (usura, rottura, finitura\u2026)')||''; return dirAggiungi({tipo:'cambio',motivo:m.trim()}); }
+  if(c==='fermo'){ var mi=prompt('Fermo macchina, quanti minuti?'); if(mi==null)return;
+    var mo=prompt('Motivo (si pu\u00f2 lasciare vuoto)')||'';
+    return dirAggiungi({tipo:'fermo',min:num(mi),motivo:mo.trim()}); }
+  if(c==='misura'){ var che=prompt('Cosa hai misurato? (Ra, \u00d8, usura VB\u2026)'); if(!che)return;
+    var val=prompt('Valore'); if(val==null)return;
+    var um=prompt('Unit\u00e0 (mm, micron, \u2026)')||'';
+    var be=prompt('Bersaglio, se c\u2019\u00e8')||'';
+    return dirAggiungi({tipo:'misura',che:che.trim(),val:(val+'').trim(),um:um.trim(),bers:be.trim()}); }
+  if(c==='fine'){ var es=prompt('Esito: Positivo, Negativo, Da rivedere','Positivo'); if(!es)return;
+    var tx=prompt('Due righe di conclusione')||'';
+    return dirChiudi(es.trim(),tx.trim()); }
+}
+function dirCopiaLink(){
+  var u=location.origin+location.pathname+'#diretta/'+DIR.id;
+  var ok=function(){showToast('Link copiato \u00b7 sola lettura');};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,function(){prompt('Link per il cliente',u);});
+  else prompt('Link per il cliente',u);
+}
+
+/* ---- modalita' cliente: #diretta/<id> ----------------------------------- */
+function dirDaIndirizzo(){
+  var h=(location.hash||'').replace(/^#/,'');
+  var m=/^diretta\/([a-z0-9]{6,40})$/i.exec(h);
+  if(!m)return false;
+  if(DIR.id!==m[1]){ DIR.id=m[1]; DIR.capo=null; DIR.ev=[]; }
+  DIR.ruolo='guarda';
+  dirAscolta();
+  dirRete().leggi(DIR.id).then(function(j){dirDaNodo(j); dirRender();}).catch(function(){dirStato('err');});
+  return true;
+}
+window.addEventListener('hashchange',function(){ if(dirDaIndirizzo())go('diretta'); });
 
 /* ================= CALCOLO RAPIDO =================
    Sei conti, uno per riquadro, nessuno stato condiviso con la calcolatrice
