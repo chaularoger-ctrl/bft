@@ -694,6 +694,29 @@ svg.chart .barval{fill:var(--text);font-weight:700}
 .fcop .mk{position:absolute;top:13px;right:14px;z-index:3;font-family:var(--display);font-weight:700;
   font-size:10px;letter-spacing:.14em;color:#8F9299}
 .fcop .mk b{color:#1a1500;background:var(--yellow);padding:1px 4px;border-radius:3px}
+/* I sottotitoli della lezione: stessa grammatica dei filmati verticali.
+   Il colore ha un significato: azzurro il problema, verde la correzione,
+   giallo il numero. L'altezza e' fissa, cosi' la pagina non salta quando la
+   battuta cambia. */
+.fsub{margin-top:14px; min-height:92px; display:flex; flex-direction:column;
+  justify-content:center; gap:10px; padding:14px 16px; border-radius:10px;
+  background:var(--card); border:1px solid var(--line-2)}
+.fsub #fSubT{font-family:var(--display); font-weight:700; font-size:25px;
+  line-height:1.16; letter-spacing:-.005em; color:var(--text); text-wrap:balance}
+.fsub #fSubT:empty::before{content:'\25b6  Avvia, e qui scorre il parlato';
+  font-family:var(--mono); font-weight:400; font-size:13px; letter-spacing:.02em;
+  color:var(--muted)}
+/* Solo la barra, NON gli <i> dei sottotitoli: senza il selettore stretto le
+   parole diventano blocchetti alti 4 px e il testo sparisce. */
+.fsub > i.fbar{display:block; height:4px; border-radius:3px; background:var(--line-2); overflow:hidden}
+.fsub > i.fbar b{display:block; height:100%; width:0; background:var(--yellow); transition:width .12s linear}
+#fSubT i{font-style:normal}
+#fSubT i.det{color:var(--text)}
+#fSubT i.acc{color:#5EC8F2}
+#fSubT i.ver{color:#3DD68C}
+#fSubT i.gia{color:var(--yellow)}
+#fSubT i.poi{color:var(--muted)}
+@media(max-width:700px){.fsub{min-height:80px} .fsub #fSubT{font-size:21px}}
 .ftag{font-family:var(--display);font-weight:700;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:3px}
 .ftag.a{background:#F4C400;color:#1a1500}
 .ftag.b{background:#1E3A8A;color:#BFDBFE}
@@ -3242,6 +3265,13 @@ function fset(id,a,v){var e=fq(id); if(e)e.setAttribute(a,v);}
 function ftxt(id,t){var e=fq(id); if(e)e.textContent=t;}
 function fhtml(id,t){var e=fq(id); if(e)e.innerHTML=t;}
 
+/* Raccordi per i copioni delle lezioni: gli stessi dello stampo degli short,
+   cosi' il parlato dell'app e quello del filmato sono la stessa cosa. */
+function lcl(u){return u<0?0:u>1?1:u;}
+function mix(a,b,u){return a+(b-a)*u;}
+function eio(u){u=lcl(u);return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;}
+function eo(u){u=lcl(u);return 1-Math.pow(1-u,3);}
+
 var LEZ=[
 /* ---------------------------------------------------------------- 1 --- */
 {
@@ -3280,6 +3310,48 @@ var LEZ=[
     +'<text x="574" y="300" fill="#8F9299" font-family="monospace" font-size="10" text-anchor="middle">di quello che hai scritto</text>',
  sl:{min:3,max:100,val:50,step:1,lab:'Passata radiale aₑ'},
  anim:{da:50,a:5,dur:3200},
+ /* Copione estratto dal filmato verticale di questa lezione (scritto prima
+    dello stampo, percio' il valore si muove dentro render()). */
+ copione:{dur:50,
+  v:function(t){ var f=function(t){
+  return t<11.3 ? 0.5 : t<16.0 ? mix(0.5,0.10,eio((t-11.3)/4.7)) : 0.10;
+  }; return f(t)*100; },
+  par:[[0.4 ,'<i class="det">Passata</i> <i class="acc">stretta?</i>'],
+ [1.6 ,'<i class="det">Il truciolo esce</i>'],
+ [2.7 ,'<i class="acc">più sottile</i>'],
+ [3.7 ,'<i class="det">di quello che</i>'],
+ [4.6 ,'<i class="det">hai</i> <i class="acc">scritto.</i>'],
+ [6.2 ,'<i class="det">Guarda la fresa.</i>'],
+ [7.5 ,'<i class="det">A metà diametro</i>'],
+ [8.7 ,'<i class="det">il truciolo è spesso</i>'],
+ [10.0,'<i class="det">quanto</i> <i class="gia">l’fz.</i>'],
+ [11.6,'<i class="det">Adesso</i> <i class="acc">stringi.</i>'],
+ [13.2,'<i class="acc">Dieci per cento</i>'],
+ [14.4,'<i class="det">del diametro.</i>'],
+ [15.8,'<i class="det">La mezzaluna</i>'],
+ [16.9,'<i class="acc">si assottiglia</i>'],
+ [18.0,'<i class="det">e si</i> <i class="acc">accorcia.</i>'],
+ [20.0,'<i class="det">Lo spessore vero</i>'],
+ [21.3,'<i class="det">è</i> <i class="gia">zero virgola sessanta</i>'],
+ [22.8,'<i class="det">volte l’fz.</i>'],
+ [24.0,'<i class="acc">Il quaranta per cento</i>'],
+ [25.2,'<i class="acc">in meno.</i>'],
+ [26.8,'<i class="det">E sottile</i>'],
+ [27.8,'<i class="det">non vuol dire</i>'],
+ [28.8,'<i class="acc">leggero.</i>'],
+ [30.2,'<i class="det">La forza specifica</i>'],
+ [31.4,'<i class="acc">sale del 76%.</i>'],
+ [32.8,'<i class="det">L’utensile</i> <i class="acc">sfrega</i>'],
+ [34.0,'<i class="det">invece di tagliare.</i>'],
+ [36.0,'<i class="ver">La correzione?</i>'],
+ [37.2,'<i class="det">Moltiplica</i>'],
+ [38.1,'<i class="det">l’avanzamento</i>'],
+ [39.1,'<i class="ver">per uno virgola sette.</i>'],
+ [40.8,'<i class="det">Da 0,53</i>'],
+ [41.8,'<i class="ver">a 0,88 mm.</i>'],
+ [43.2,'<i class="det">Stessa fresa,</i>'],
+ [44.2,'<i class="det">stesso pezzo,</i>'],
+ [45.2,'<i class="ver">e torna a tagliare.</i>']]},
  fatti:[['aₑ sul diametro',''],['Spessore reale hₑₓ','ev'],['fz da scrivere','ev']],
  dis:function(v){
    var p=v/100, R=95, WX=300, CY=200, D=15, FZ=0.53;
@@ -3338,6 +3410,48 @@ var LEZ=[
     +'<path d="M90 320 L600 320" stroke="#55585F" stroke-width="1.6"/>',
  sl:{min:20,max:600,val:530,step:5,lab:'Spessore del truciolo h'},
  anim:{da:530,a:30,dur:3400},
+ /* Copione estratto dal filmato verticale di questa lezione (scritto prima
+    dello stampo, percio' il valore si muove dentro render()). */
+ copione:{dur:52,
+  v:function(t){ var f=function(t){
+  return t<19.6 ? 0.53 : t<27.0 ? mix(0.53,0.05,eio((t-19.6)/7.4)) : 0.05;
+  }; return f(t)*1000; },
+  par:[[0.4 ,'<i class="det">Truciolo</i> <i class="acc">sottile?</i>'],
+ [1.5 ,'<i class="det">Non vuol dire</i>'],
+ [2.5 ,'<i class="acc">leggero.</i>'],
+ [4.0 ,'<i class="det">Il kc non è</i>'],
+ [5.1 ,'<i class="det">una costante</i>'],
+ [6.2 ,'<i class="det">del materiale.</i>'],
+ [7.6 ,'<i class="gia">È una curva.</i>'],
+ [9.2 ,'<i class="det">Vale kc uno e uno</i>'],
+ [10.6,'<i class="det">solo quando</i>'],
+ [11.6,'<i class="det">il truciolo è</i>'],
+ [12.6,'<i class="gia">spesso un millimetro.</i>'],
+ [14.6,'<i class="det">Su 42CrMo4</i>'],
+ [15.7,'<i class="det">bonificato,</i>'],
+ [16.8,'<i class="det">a mezzo millimetro</i>'],
+ [18.1,'<i class="gia">sono 2009.</i>'],
+ [19.8,'<i class="det">Adesso assottiglia.</i>'],
+ [21.4,'<i class="acc">Due decimi.</i>'],
+ [22.6,'<i class="acc">Un decimo.</i>'],
+ [23.8,'<i class="acc">Mezzo decimo.</i>'],
+ [25.4,'<i class="det">La forza specifica</i>'],
+ [26.6,'<i class="acc">è salita del 76%.</i>'],
+ [28.6,'<i class="det">Stessa macchina,</i>'],
+ [29.8,'<i class="det">stesso utensile,</i>'],
+ [31.0,'<i class="acc">quasi il doppio</i>'],
+ [32.1,'<i class="acc">di spinta.</i>'],
+ [33.8,'<i class="det">L\u2019utensile</i> <i class="acc">sfrega</i>'],
+ [35.0,'<i class="det">invece di tagliare.</i>'],
+ [36.2,'<i class="acc">Scalda, e si consuma.</i>'],
+ [38.4,'<i class="ver">La correzione?</i>'],
+ [39.6,'<i class="det">Non rallentare:</i>'],
+ [40.8,'<i class="ver">ingrossa il truciolo.</i>'],
+ [42.4,'<i class="det">Avanzamento pi\u00f9 alto,</i>'],
+ [43.6,'<i class="ver">forza specifica pi\u00f9 bassa.</i>'],
+ [45.4,'<i class="det">È il contrario</i>'],
+ [46.4,'<i class="det">di quello che</i>'],
+ [47.3,'<i class="ver">sembra giusto.</i>']]},
  fatti:[['Spessore h',''],['Forza specifica kc','ev'],['Rispetto a h 0,53','ev']],
  dis:function(v){
    var KC=1725, MC=0.24, H0=0.53;
@@ -3402,6 +3516,56 @@ var LEZ=[
     +'<text x="640" y="392" fill="#55585F" font-family="monospace" font-size="9.5" text-anchor="end">la piega è ingrandita per vedersi · i numeri sono veri</text>',
  sl:{min:20,max:80,val:30,step:1,lab:'Sbalzo, in diametri'},
  anim:{da:20,a:80,dur:3000},
+ /* Copione estratto dal filmato verticale di questa lezione (scritto prima
+    dello stampo, percio' il valore si muove dentro render()). */
+ copione:{dur:50,
+  v:function(t){ var f=function(t){
+  var n;
+  if(t<1.0)        n=2;
+  else if(t<5.2)   n=mix(2,4,eio((t-1.0)/4.2));      /* il gancio: sbalzo doppio */
+  else if(t<14.0)  n=4;
+  else if(t<16.0)  n=mix(4,2,eio((t-14.0)/2.0));     /* arriva a 2 prima di 16,2 */
+  else if(t<17.6)  n=2;
+  else if(t<18.9)  n=mix(2,4,eio((t-17.6)/1.3));     /* arriva a 4 prima di 19,0 */
+  else if(t<20.6)  n=4;
+  else if(t<21.7)  n=mix(4,8,eio((t-20.6)/1.1));     /* arriva a 8 prima di 21,8 */
+  else             n=8;
+  return n;
+  }; return f(t)*10; },
+  par:[[0.4 ,'<i class="det">Stesso</i> <i class="det">diametro.</i>'],
+ [1.6 ,'<i class="acc">Sbalzo doppio.</i>'],
+ [3.0 ,'<i class="det">Quanto si sposta</i>'],
+ [4.1 ,'<i class="det">la punta?</i>'],
+ [5.4 ,'<i class="acc">Otto volte di pi\u00f9.</i>'],
+ [7.4 ,'<i class="det">Non il doppio:</i>'],
+ [8.6 ,'<i class="gia">otto.</i>'],
+ [10.0,'<i class="det">La freccia va</i>'],
+ [11.1,'<i class="gia">col cubo</i>'],
+ [12.1,'<i class="det">dello sbalzo.</i>'],
+ [13.8,'<i class="det">Fresa dodici,</i>'],
+ [14.9,'<i class="det">metallo duro.</i>'],
+ [16.2,'<i class="det">A due diametri</i>'],
+ [17.4,'<i class="gia">quattro micron.</i>'],
+ [19.0,'<i class="det">A quattro diametri</i>'],
+ [20.3,'<i class="gia">trenta.</i>'],
+ [21.8,'<i class="det">A otto diametri</i>'],
+ [23.1,'<i class="acc">duecentoquaranta.</i>'],
+ [25.0,'<i class="acc">Due decimi e mezzo</i>'],
+ [26.3,'<i class="acc">di errore sul pezzo.</i>'],
+ [28.4,'<i class="det">E col diametro</i>'],
+ [29.5,'<i class="det">va anche peggio:</i>'],
+ [30.8,'<i class="gia">quarta potenza.</i>'],
+ [32.2,'<i class="det">Dimezzi il \u00d8,</i>'],
+ [33.3,'<i class="acc">sedici volte la flessione.</i>'],
+ [35.6,'<i class="ver">Prima di toccare</i>'],
+ [36.8,'<i class="ver">i parametri:</i>'],
+ [38.0,'<i class="ver">accorcia lo sbalzo.</i>'],
+ [40.0,'<i class="det">È la leva</i>'],
+ [41.0,'<i class="det">che conta</i>'],
+ [42.0,'<i class="ver">pi\u00f9 di tutte.</i>'],
+ [43.6,'<i class="det">E questo numero</i>'],
+ [44.8,'<i class="det">la calcolatrice</i>'],
+ [45.9,'<i class="acc">non te lo d\u00e0.</i>']]},
  fatti:[['Sbalzo',''],['Freccia in punta','ev'],['Rispetto a 2×Ø','ev']],
  dis:function(v){
    var n=v/10, D=12, E=600000, F=500;
@@ -3458,6 +3622,44 @@ var LEZ=[
     +'<text x="640" y="34" fill="#6B6E76" font-family="monospace" font-size="11" text-anchor="end">profilo teorico · la realtà è sempre peggiore</text>',
  sl:{min:4,max:40,val:20,step:1,lab:'Avanzamento al giro fn'},
  anim:{da:40,a:5,dur:3200},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:46,
+  v:function(t){ var f=function(t){
+if(t<20.0) return 0.20;                  /* "un micron e sei" a 18,4 */
+  if(t<23.2) return mix(0.20,0.10,eio((t-20.0)/3.2));
+  if(t<40.0) return 0.10;                  /* "zero virgola quaranta" a 24,2 */
+  return mix(0.10,0.30,eio((t-40.0)/4.0));
+  }; return f(t)*100; },
+  par:[[0.4,'<i class="det">La finitura</i> <i class="det">non viene?</i>'],
+ [2.2,'<i class="det">Dimezza</i>'],
+ [3.1,'<i class="acc">l\u2019avanzamento.</i>'],
+ [4.6,'<i class="det">Quanto migliora?</i>'],
+ [6.0,'<i class="det">Non della met\u00e0.</i>'],
+ [7.6,'<i class="det">La rugosit\u00e0 non \u00e8</i>'],
+ [8.8,'<i class="det">proporzionale</i>'],
+ [9.8,'<i class="det">all\u2019avanzamento.</i>'],
+ [11.2,'<i class="acc">Va col quadrato.</i>'],
+ [13.0,'<i class="det">E il quadrato</i> <i class="det">cambia tutto.</i>'],
+ [15.0,'<i class="det">Raggio punta zero otto,</i>'],
+ [16.6,'<i class="det">avanzamento</i> <i class="det">due decimi:</i>'],
+ [18.4,'<i class="gia">un micron e sei.</i>'],
+ [20.8,'<i class="det">Adesso dimezzo:</i>'],
+ [22.2,'<i class="det">un decimo.</i>'],
+ [24.2,'<i class="acc">Zero virgola quaranta.</i>'],
+ [26.6,'<i class="det">Non la met\u00e0</i> <i class="det">di un e sei.</i>'],
+ [28.6,'<i class="acc">Un quarto.</i>'],
+ [30.6,'<i class="det">Perch\u00e9 il quadrato</i>'],
+ [31.6,'<i class="det">di un mezzo</i>'],
+ [32.5,'<i class="acc">\u00e8 un quarto.</i>'],
+ [34.2,'<i class="ver">E al contrario?</i>'],
+ [35.4,'<i class="det">Raddoppia l\u2019avanzamento</i>'],
+ [36.8,'<i class="ver">e la Ra quadruplica.</i>'],
+ [38.6,'<i class="det">Quando la finitura</i> <i class="det">\u00e8 vicina,</i>'],
+ [40.6,'<i class="ver">piccoli ritocchi</i>'],
+ [41.6,'<i class="ver">fanno molta strada.</i>'],
+ [43.2,'<i class="det">Il conto</i> <i class="ver">\u00e8 nell\u2019app.</i>']]},
  fatti:[['Avanzamento fn',''],['Ra teorica','ev'],['Rispetto a fn 0,20','ev']],
  dis:function(v){
    var fn=v/100, RE=0.8;
@@ -3520,6 +3722,43 @@ var LEZ=[
     +'<text id="o_tk" x="0" y="0" fill="#5EC8F2" font-family="monospace" font-size="15" text-anchor="end"></text>',
  sl:{min:10,max:350,val:300,step:5,lab:'Profondità aₚ'},
  anim:{da:350,a:20,dur:3000},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:46,
+  v:function(t){ var f=function(t){
+if(t<18.0) return 3.5;                   /* met\u00e0 inserto: fattore 1,00 */
+  if(t<22.4) return mix(3.5,0.30,eio((t-18.0)/4.4));
+  if(t<40.0) return 0.30;                  /* "0,215" a 23,4 */
+  return mix(0.30,3.5,eio((t-40.0)/4.0));
+  }; return f(t)*100; },
+  par:[[0.4,'<i class="det">L\u2019inserto tondo</i>'],
+ [1.5,'<i class="det">non ha un angolo</i>'],
+ [2.6,'<i class="acc">di attacco fisso.</i>'],
+ [4.4,'<i class="det">Ce l\u2019ha un inserto</i> <i class="det">quadro:</i>'],
+ [6.2,'<i class="det">quarantacinque,</i> <i class="det">novanta.</i>'],
+ [8.0,'<i class="det">Il tondo no.</i>'],
+ [9.4,'<i class="det">Il suo angolo</i>'],
+ [10.4,'<i class="acc">cambia con la profondit\u00e0.</i>'],
+ [12.6,'<i class="det">E quando la passata</i> <i class="det">\u00e8 piccola,</i>'],
+ [14.6,'<i class="det">l\u2019angolo si appiattisce</i>'],
+ [15.9,'<i class="acc">e il truciolo si assottiglia.</i>'],
+ [18.2,'<i class="det">Inserto iC sette,</i>'],
+ [19.6,'<i class="det">fz di catalogo</i> <i class="det">zero cinquantatr\u00e9.</i>'],
+ [21.8,'<i class="det">Passata</i> <i class="det">tre decimi:</i>'],
+ [23.4,'<i class="gia">il truciolo esce a 0,215.</i>'],
+ [26.0,'<i class="det">Meno della met\u00e0</i>'],
+ [27.1,'<i class="acc">di quello che hai scritto.</i>'],
+ [29.0,'<i class="det">Troppo sottile vuol dire</i>'],
+ [30.2,'<i class="acc">sfregare, scaldare, consumare.</i>'],
+ [33.0,'<i class="ver">La correzione?</i>'],
+ [34.2,'<i class="det">Non rallentare:</i>'],
+ [35.3,'<i class="ver">alza l\u2019avanzamento.</i>'],
+ [37.0,'<i class="det">A quella passata</i>'],
+ [38.0,'<i class="ver">serve uno e trentuno.</i>'],
+ [40.2,'<i class="det">Due volte e mezzo</i>'],
+ [41.2,'<i class="ver">il valore di catalogo.</i>'],
+ [43.0,'<i class="det">Ed \u00e8</i> <i class="ver">giusto cos\u00ec.</i>']]},
  fatti:[['Profondità aₚ',''],['Spessore reale hₑₓ','ev'],['fz da scrivere','ev']],
  dis:function(v){
    var ap=v/100, iC=7, FZ=0.53, R=140, CX=420;
@@ -3574,6 +3813,50 @@ var LEZ=[
     +'<text id="c_r" x="0" y="372" fill="#5EC8F2" font-family="monospace" font-size="14" text-anchor="middle"></text>',
  sl:{min:0,max:50,val:50,step:1,lab:'Distanza dal centro r'},
  anim:{da:50,a:0,dur:3000},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:46,
+  v:function(t){ var f=function(t){
+if(t<16.0) return 5;
+  if(t<19.6) return 5;                     /* "sessantadue e otto" a 18,0 */
+  if(t<20.8) return mix(5,2.5,eio((t-19.6)/1.2));
+  if(t<22.8) return 2.5;                   /* "la met\u00e0" a 21,6 */
+  if(t<24.2) return mix(2.5,0.5,eio((t-22.8)/1.4));
+  if(t<26.4) return 0.5;                   /* "sei virgola tre" a 24,8 */
+  if(t<27.6) return mix(0.5,0,eio((t-26.4)/1.2));
+  if(t<40.0) return 0;                     /* "zero" a 27,8 */
+  return mix(0,5,eio((t-40.0)/4.0));
+  }; return f(t)*10; },
+  par:[[0.4,'<i class="det">La velocit\u00e0 di taglio</i>'],
+ [1.6,'<i class="det">di una punta</i>'],
+ [2.6,'<i class="acc">non \u00e8 una sola.</i>'],
+ [4.4,'<i class="det">\u00c8 massima</i> <i class="det">sul bordo.</i>'],
+ [6.2,'<i class="det">E scende</i>'],
+ [7.1,'<i class="det">verso il centro.</i>'],
+ [8.8,'<i class="det">Al centro esatto</i>'],
+ [10.0,'<i class="acc">\u00e8 zero.</i>'],
+ [11.6,'<i class="det">Non poca.</i> <i class="acc">Zero.</i>'],
+ [13.4,'<i class="det">Punta dieci,</i>'],
+ [14.5,'<i class="det">duemila giri.</i>'],
+ [16.0,'<i class="det">Sul bordo,</i> <i class="det">raggio cinque:</i>'],
+ [18.0,'<i class="gia">sessantadue e otto.</i>'],
+ [20.4,'<i class="det">A met\u00e0 raggio</i>'],
+ [21.6,'<i class="gia">la met\u00e0.</i>'],
+ [23.4,'<i class="det">A un decimo di raggio</i>'],
+ [24.8,'<i class="gia">sei virgola tre.</i>'],
+ [26.8,'<i class="det">E sull\u2019asse</i>'],
+ [27.8,'<i class="acc">zero.</i>'],
+ [29.4,'<i class="det">L\u00ec il materiale</i>'],
+ [30.4,'<i class="acc">non si taglia:</i> <i class="acc">si estrude.</i>'],
+ [32.6,'<i class="ver">Per questo</i>'],
+ [33.6,'<i class="det">il centro della punta</i>'],
+ [34.8,'<i class="ver">spinge invece di tagliare.</i>'],
+ [36.8,'<i class="det">E per questo</i> <i class="det">esistono</i>'],
+ [38.4,'<i class="ver">l\u2019assottigliamento dell\u2019anima</i>'],
+ [40.2,'<i class="det">e il</i> <i class="ver">preforo.</i>'],
+ [42.0,'<i class="det">Non sono</i> <i class="det">finezze:</i>'],
+ [43.4,'<i class="ver">tolgono il problema.</i>']]},
  fatti:[['Raggio r',''],['Velocità lì','ev'],['Rispetto al bordo','ev']],
  dis:function(v){
    var r=v/10, D=10, n=2000, CX=310;
@@ -3627,6 +3910,45 @@ var LEZ=[
     +'<g id="k_it"></g>',
  sl:{min:0,max:40,val:20,step:1,lab:'Quanto è caldo, sopra i 20 °C'},
  anim:{da:0,a:40,dur:3000},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:46,
+  v:function(t){ var f=function(t){
+if(t<16.0) return 0;
+  if(t<18.6) return mix(0,10,eio((t-16.0)/2.6));
+  if(t<21.0) return 10;                    /* "cinque micron e otto" a 19,2 */
+  if(t<22.8) return mix(10,20,eio((t-21.0)/1.8));
+  if(t<40.0) return 20;                    /* "undici e mezzo" a 23,6 */
+  return mix(20,0,eio((t-40.0)/4.0));
+  }; return f(t)*1; },
+  par:[[0.4,'<i class="det">Il pezzo \u00e8 fuori misura.</i>'],
+ [2.2,'<i class="det">O forse</i>'],
+ [3.0,'<i class="acc">\u00e8 solo caldo.</i>'],
+ [4.8,'<i class="det">Le quote</i> <i class="det">valgono</i>'],
+ [6.2,'<i class="det">a venti gradi.</i>'],
+ [7.8,'<i class="det">Sempre.</i>'],
+ [8.8,'<i class="det">\u00c8 scritto</i> <i class="det">nella norma,</i>'],
+ [10.6,'<i class="acc">e nessuno lo rispetta.</i>'],
+ [12.6,'<i class="det">Perch\u00e9 il pezzo</i>'],
+ [13.6,'<i class="det">appena lavorato</i> <i class="acc">scotta.</i>'],
+ [15.6,'<i class="det">Acciaio,</i> <i class="det">\u00d8 cinquanta.</i>'],
+ [17.4,'<i class="det">Dieci gradi</i> <i class="det">in pi\u00f9:</i>'],
+ [19.2,'<i class="gia">cinque micron e otto.</i>'],
+ [21.6,'<i class="det">Venti gradi</i> <i class="det">in pi\u00f9:</i>'],
+ [23.6,'<i class="acc">undici e mezzo.</i>'],
+ [26.0,'<i class="det">E un IT sei</i> <i class="det">su cinquanta</i>'],
+ [28.0,'<i class="det">vale</i> <i class="gia">sedici micron.</i>'],
+ [30.2,'<i class="det">Te ne sei mangiato</i>'],
+ [31.2,'<i class="acc">quasi tre quarti.</i>'],
+ [33.2,'<i class="ver">Quindi?</i>'],
+ [34.2,'<i class="det">Non scartare niente</i>'],
+ [35.4,'<i class="ver">finch\u00e9 il pezzo non \u00e8 freddo.</i>'],
+ [37.6,'<i class="det">E se devi</i> <i class="det">misurare subito,</i>'],
+ [39.4,'<i class="ver">calcola la dilatazione</i>'],
+ [40.8,'<i class="ver">e sottraila.</i>'],
+ [42.4,'<i class="det">Non \u00e8</i> <i class="det">pignoleria:</i>'],
+ [43.8,'<i class="ver">\u00e8 la quota.</i>']]},
  fatti:[['Sopra i 20 °C',''],['Errore su Ø 50','ev'],['Quota che leggi','ev']],
  dis:function(v){
    var dT=v, L=50, AL=11.5e-6;
@@ -3679,6 +4001,43 @@ var LEZ=[
     +'<text id="e_w" x="350" y="78" fill="#3DD68C" font-family="\'Roboto Condensed\',sans-serif" font-weight="700" font-size="25" text-anchor="middle"></text>',
  sl:{min:10,max:120,val:30,step:5,lab:'Tempo del cambio utensile'},
  anim:{da:10,a:120,dur:3000},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:46,
+  v:function(t){ var f=function(t){
+if(t<26.0) return 3.0;
+  if(t<40.0) return 3.0;                   /* "cinquanta centesimi" a 28,1 */
+  return mix(3.0,1.0,eio((t-40.0)/4.0));  /* 1,0 e' il minimo del cursore */
+  }; return f(t)*10; },
+  par:[[0.4,'<i class="det">Due inserti.</i>'],
+ [1.6,'<i class="det">Uno costa otto euro,</i>'],
+ [3.2,'<i class="det">l\u2019altro</i> <i class="acc">dodici.</i>'],
+ [4.8,'<i class="det">Il cinquanta per cento</i>'],
+ [6.0,'<i class="acc">in pi\u00f9.</i>'],
+ [7.4,'<i class="det">Quale compri?</i>'],
+ [9.0,'<i class="det">Sulla bolla</i>'],
+ [9.9,'<i class="det">vince il primo.</i>'],
+ [11.4,'<i class="det">Ma la bolla</i>'],
+ [12.4,'<i class="acc">non \u00e8 il costo.</i>'],
+ [14.4,'<i class="det">Il costo</i> <i class="det">\u00e8 euro</i>'],
+ [15.8,'<i class="acc">al pezzo.</i>'],
+ [17.4,'<i class="det">A dura venti minuti,</i>'],
+ [19.2,'<i class="det">B quaranta.</i>'],
+ [20.8,'<i class="det">Quattro taglienti</i> <i class="det">per inserto,</i>'],
+ [22.8,'<i class="det">due minuti</i> <i class="det">di taglio a pezzo.</i>'],
+ [25.0,'<i class="det">E tre minuti</i> <i class="det">per cambiarlo.</i>'],
+ [27.2,'<i class="det">A costa</i>'],
+ [28.1,'<i class="gia">cinquanta centesimi.</i>'],
+ [30.0,'<i class="det">B ne costa</i>'],
+ [31.0,'<i class="acc">trenta.</i>'],
+ [33.2,'<i class="ver">Quello che costa</i> <i class="ver">di pi\u00f9</i>'],
+ [35.0,'<i class="ver">costa il quaranta per cento</i> <i class="ver">in meno.</i>'],
+ [37.6,'<i class="det">E pi\u00f9 lungo \u00e8 il cambio,</i>'],
+ [39.2,'<i class="ver">pi\u00f9 B guadagna.</i>'],
+ [41.0,'<i class="det">Perch\u00e9 il fermo macchina</i>'],
+ [42.4,'<i class="ver">lo paghi comunque.</i>'],
+ [44.0,'<i class="ver">Conta i pezzi, non le bolle.</i>']]},
  fatti:[['Cambio utensile',''],['A · € al pezzo','ev'],['B · € al pezzo','ev']],
  dis:function(v){
    var cambio=v/10, Tc=2, tariffa=60;
@@ -3743,6 +4102,47 @@ var LEZ=[
     +'<text id="cr_ae" x="48" y="360" fill="#5EC8F2" font-family="monospace" font-size="12">—</text>',
  sl:{min:5,max:250,val:5,step:5,lab:'Raggio del profilo R'},
  anim:{da:5,a:250,dur:3400},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:48,
+  v:function(t){ var f=function(t){
+if(t<16.0) return 5;
+  if(t<20.6) return 5;                     /* "zero quarantaquattro" a 18,8 */
+  if(t<26.8) return 5;                     /* e le 224 passate a 21,4 */
+  if(t<28.4) return mix(5,20,eio((t-26.8)/1.6));
+  if(t<34.0) return 20;                    /* "raddoppia" a 29,0 */
+  if(t<35.8) return mix(20,80,eio((t-34.0)/1.8));
+  if(t<44.0) return 80;                    /* "passo per quattro" a 36,4 */
+  return mix(80,5,eio((t-44.0)/3.0));
+  }; return f(t)*1; },
+  par:[[0.4,'<i class="det">La cresta che resta</i>'],
+ [1.6,'<i class="det">fra una passata</i> <i class="det">e l\u2019altra</i>'],
+ [3.4,'<i class="det">non dipende</i>'],
+ [4.3,'<i class="acc">dal diametro.</i>'],
+ [6.0,'<i class="det">Dipende dal</i> <i class="det">raggio</i>'],
+ [7.6,'<i class="det">che tocca</i> <i class="det">il pezzo.</i>'],
+ [9.4,'<i class="det">E un barile</i>'],
+ [10.4,'<i class="det">\u00e8 una sferica</i>'],
+ [11.4,'<i class="acc">con un raggio enorme.</i>'],
+ [13.4,'<i class="det">Tengo la cresta</i> <i class="det">fissa</i>'],
+ [15.0,'<i class="det">a cinque micron.</i>'],
+ [16.6,'<i class="det">Sferica dieci,</i> <i class="det">raggio cinque:</i>'],
+ [18.8,'<i class="gia">passo zero quarantaquattro.</i>'],
+ [21.4,'<i class="det">Duecentoventiquattro</i> <i class="det">passate</i>'],
+ [23.4,'<i class="det">per coprire</i> <i class="det">cento millimetri.</i>'],
+ [25.6,'<i class="det">Adesso</i> <i class="det">raggio venti.</i>'],
+ [27.4,'<i class="det">Quattro volte</i> <i class="det">il raggio.</i>'],
+ [29.0,'<i class="det">Il passo</i> <i class="gia">raddoppia.</i>'],
+ [31.0,'<i class="det">Solo il doppio?</i>'],
+ [32.2,'<i class="acc">S\u00ec: va con la radice.</i>'],
+ [34.4,'<i class="det">Raggio ottanta,</i> <i class="det">sedici volte:</i>'],
+ [36.4,'<i class="acc">passo per quattro.</i>'],
+ [38.4,'<i class="ver">Da duecentoventiquattro</i> <i class="ver">passate</i>'],
+ [40.4,'<i class="ver">a cinquantasei.</i>'],
+ [42.2,'<i class="det">Non \u00e8 gratis:</i>'],
+ [43.4,'<i class="det">il barile vuole</i>'],
+ [44.4,'<i class="ver">cinque assi.</i>']]},
  fatti:[['Passo laterale aₑ','ev'],['Volte la sferica Ø10','ev'],['Passate su 100 mm','']],
  dis:function(v){
    var R=v, h=0.005;
@@ -3819,6 +4219,45 @@ var LEZ=[
     +'<text id="g_fl" x="408" y="356" fill="#FF8A2B" font-family="monospace" font-size="12">—</text>',
  sl:{min:5,max:500,val:500,step:5,lab:'Diametro in lavorazione Ø (decimi di mm)'},
  anim:{da:500,a:5,dur:3600},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:46,
+  v:function(t){ var f=function(t){
+if(t<15.0) return 50;
+  if(t<19.6) return 50;                    /* "1910" a 16,4 */
+  if(t<21.6) return mix(50,10,eio((t-19.6)/2.0));
+  if(t<40.0) return 10;                    /* "novemilacinquecento" a 22,2 */
+  return mix(10,40,eio((t-40.0)/4.0));
+  }; return f(t)*10; },
+  par:[[0.4,'<i class="det">Sfacci una faccia.</i>'],
+ [1.8,'<i class="det">Vc trecento,</i> <i class="det">costante.</i>'],
+ [3.8,'<i class="det">E l\u2019ultimo tratto</i>'],
+ [4.9,'<i class="acc">si strappa.</i>'],
+ [6.4,'<i class="det">Non hai cambiato niente.</i>'],
+ [8.2,'<i class="det">A velocit\u00e0 costante</i>'],
+ [9.4,'<i class="det">i giri vanno</i>'],
+ [10.4,'<i class="acc">con uno diviso il diametro.</i>'],
+ [12.6,'<i class="det">Dimezzi il diametro,</i>'],
+ [13.8,'<i class="acc">i giri raddoppiano.</i>'],
+ [15.4,'<i class="det">Su cinquanta,</i>'],
+ [16.4,'<i class="gia">millenovecentodieci giri.</i>'],
+ [18.8,'<i class="det">La macchina li fa.</i>'],
+ [20.4,'<i class="det">Su dieci</i> <i class="det">ne servirebbero</i>'],
+ [22.2,'<i class="acc">novemilacinquecento.</i>'],
+ [24.6,'<i class="det">E il fermo giri</i>'],
+ [25.6,'<i class="det">\u00e8 a</i> <i class="acc">tremila.</i>'],
+ [27.4,'<i class="det">Quindi non \u00e8 pi\u00f9</i>'],
+ [28.4,'<i class="det">la Vc a comandare.</i>'],
+ [30.0,'<i class="det">A \u00d8 dieci</i> <i class="det">stai tagliando a</i>'],
+ [31.8,'<i class="acc">novantaquattro.</i>'],
+ [33.6,'<i class="ver">Un terzo</i> <i class="ver">di quella scritta.</i>'],
+ [35.8,'<i class="det">Il fermo entra</i>'],
+ [36.8,'<i class="ver">gi\u00e0 a \u00d8 trentadue.</i>'],
+ [38.8,'<i class="det">Da l\u00ec in gi\u00f9</i>'],
+ [39.8,'<i class="ver">la velocit\u00e0 crolla da sola.</i>'],
+ [42.0,'<i class="det">Non \u00e8 l\u2019inserto:</i>'],
+ [43.2,'<i class="ver">\u00e8 il mandrino.</i>']]},
  fatti:[['Giri richiesti',''],['Giri reali',''],['Vc effettiva','ev']],
  dis:function(v){
    var D=v/10, VC=300, NMAX=3000;
@@ -3883,6 +4322,46 @@ var LEZ=[
     +'<text x="624" y="352" fill="#6B6E76" font-family="monospace" font-size="10.5">360</text>',
  sl:{min:120,max:360,val:200,step:5,lab:'Velocità di taglio Vc'},
  anim:{da:160,a:340,dur:3600},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:48,
+  v:function(t){ var f=function(t){
+if(t<18.0) return 200;
+  if(t<22.8) return 200;                   /* "venti minuti" a 19,8 */
+  if(t<24.8) return mix(200,240,eio((t-22.8)/2.0));
+  if(t<40.0) return 240;                   /* "nove minuti e sei" a 25,4 */
+  if(t<43.0) return mix(240,244,eio((t-40.0)/3.0));
+  return 244;                              /* "244" a 43,4 */
+  }; return f(t)*1; },
+  par:[[0.4,'<i class="det">Vuoi fare prima.</i>'],
+ [1.8,'<i class="det">Alzi la velocit\u00e0</i>'],
+ [3.0,'<i class="det">del</i> <i class="acc">venti per cento.</i>'],
+ [4.8,'<i class="det">Quanto dura</i> <i class="det">il tagliente?</i>'],
+ [6.8,'<i class="det">Non il venti</i> <i class="det">per cento in meno.</i>'],
+ [9.0,'<i class="det">La durata non cala</i>'],
+ [10.2,'<i class="det">in proporzione.</i>'],
+ [11.6,'<i class="acc">Cala con la quarta potenza.</i>'],
+ [14.2,'<i class="det">\u00c8 la legge di Taylor,</i>'],
+ [15.8,'<i class="det">ed \u00e8 del</i> <i class="det">millenovecentosette.</i>'],
+ [18.0,'<i class="det">Base:</i> <i class="det">Vc duecento,</i>'],
+ [19.8,'<i class="det">tagliente</i> <i class="gia">venti minuti.</i>'],
+ [21.8,'<i class="det">Dieci pezzi.</i>'],
+ [23.4,'<i class="det">Adesso</i> <i class="det">duecentoquaranta.</i>'],
+ [25.4,'<i class="acc">Nove minuti e sei.</i>'],
+ [27.6,'<i class="det">Meno della met\u00e0.</i>'],
+ [29.2,'<i class="det">E i pezzi</i> <i class="det">per tagliente</i>'],
+ [30.8,'<i class="acc">scendono da dieci a sei.</i>'],
+ [33.0,'<i class="ver">E allora vai piano?</i>'],
+ [34.6,'<i class="det">No.</i>'],
+ [35.4,'<i class="det">Perch\u00e9 la macchina</i>'],
+ [36.4,'<i class="det">resta l\u00ec</i> <i class="det">a girare.</i>'],
+ [38.0,'<i class="det">Il costo al pezzo</i>'],
+ [39.0,'<i class="ver">ha un minimo.</i>'],
+ [40.6,'<i class="ver">E non \u00e8 al massimo</i>'],
+ [41.8,'<i class="ver">n\u00e9 al minimo.</i>'],
+ [43.4,'<i class="det">Sta a</i> <i class="ver">Vc duecentoquarantaquattro,</i>'],
+ [45.4,'<i class="ver">e intorno \u00e8 piatto.</i>']]},
  fatti:[['Durata del tagliente','ev'],['Pezzi per tagliente','ev'],['Costo al pezzo','ev']],
  dis:function(v){
    var V1=200, T1=20, TC1=2, CE=3, CM=1; /* 60 euro/h = 1 euro/min */
@@ -3952,6 +4431,45 @@ var LEZ=[
     +'<text id="sb_z" x="420" y="350" fill="#fff" font-family="monospace" font-size="15">—</text>',
  sl:{min:0,max:50,val:0,step:1,lab:'Sbattimento radiale TIR (micron)'},
  anim:{da:0,a:46,dur:3200},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:46,
+  v:function(t){ var f=function(t){
+if(t<16.0) return 0;
+  if(t<19.0) return 0;                     /* "venti e venti" a 17,8 */
+  if(t<20.6) return mix(0,0.020,eio((t-19.0)/1.6));
+  if(t<25.2) return 0.020;                 /* "sessanta e venti" a 21,6 */
+  if(t<27.0) return mix(0.020,0.040,eio((t-25.2)/1.8));
+  if(t<40.0) return 0.040;                 /* "ottanta e zero" a 27,8 */
+  return mix(0.040,0.004,eio((t-40.0)/4.0));
+  }; return f(t)*1000; },
+  par:[[0.4,'<i class="det">Fresa a due taglienti.</i>'],
+ [2.0,'<i class="det">Quanto truciolo</i>'],
+ [3.0,'<i class="det">porta via</i> <i class="det">in un giro?</i>'],
+ [4.8,'<i class="det">Sempre lo stesso.</i>'],
+ [6.2,'<i class="det">Due volte l\u2019fz.</i>'],
+ [7.6,'<i class="det">Lo sbattimento</i>'],
+ [8.6,'<i class="det">non cambia</i> <i class="det">quanto.</i>'],
+ [10.4,'<i class="acc">Cambia come si divide.</i>'],
+ [12.6,'<i class="det">E l\u00ec</i> <i class="det">sta il problema.</i>'],
+ [14.6,'<i class="det">fz quaranta millesimi.</i>'],
+ [16.4,'<i class="det">Senza sbattimento,</i>'],
+ [17.8,'<i class="gia">venti e venti.</i>'],
+ [19.8,'<i class="det">Venti micron di TIR:</i>'],
+ [21.6,'<i class="gia">sessanta e venti.</i>'],
+ [23.8,'<i class="det">Uno prende il triplo</i> <i class="det">dell\u2019altro.</i>'],
+ [26.2,'<i class="det">Quaranta micron:</i>'],
+ [27.8,'<i class="acc">ottanta e zero.</i>'],
+ [30.0,'<i class="det">Il tagliente basso</i>'],
+ [31.0,'<i class="acc">non tocca pi\u00f9 niente.</i>'],
+ [33.2,'<i class="ver">Hai comprato due taglienti</i>'],
+ [34.8,'<i class="ver">e ne stai usando uno.</i>'],
+ [37.0,'<i class="det">Col doppio del carico.</i>'],
+ [38.8,'<i class="det">Un mandrino a calettamento</i>'],
+ [40.2,'<i class="ver">sta sotto i cinque micron.</i>'],
+ [42.2,'<i class="det">Una pinza stanca</i>'],
+ [43.2,'<i class="acc">passa i trenta.</i>']]},
  fatti:[['Tagliente carico','ev'],['Tagliente a spasso',''],['Taglienti al lavoro','ev']],
  dis:function(v){
    var FZ=0.040, T=v/1000;
@@ -4023,6 +4541,44 @@ var LEZ=[
     +'<text x="420" y="352" fill="#6B6E76" font-family="monospace" font-size="10.5">scala 0–30 kN</text>',
  sl:{min:8,max:30,val:15,step:1,lab:'Coefficiente d’attrito (centesimi)'},
  anim:{da:30,a:8,dur:3000},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:46,
+  v:function(t){ var f=function(t){
+if(t<15.0) return 0.15;
+  if(t<30.8) return 0.15;                  /* "quattordici" a 19,4 */
+  if(t<32.4) return mix(0.15,0.08,eio((t-30.8)/1.6));
+  if(t<40.0) return 0.08;                  /* "diciannove volte" a 33,4 */
+  return mix(0.08,0.25,eio((t-40.0)/4.0));
+  }; return f(t)*100; },
+  par:[[0.4,'<i class="det">Il pezzo</i>'],
+ [1.2,'<i class="det">non lo tiene</i> <i class="det">la morsa.</i>'],
+ [3.2,'<i class="acc">Lo tiene l\u2019attrito.</i>'],
+ [5.0,'<i class="det">La morsa serve solo</i>'],
+ [6.2,'<i class="det">a generarlo.</i>'],
+ [7.6,'<i class="det">E ne torna indietro</i>'],
+ [8.8,'<i class="acc">solo una frazione.</i>'],
+ [10.6,'<i class="det">Acciaio su acciaio,</i> <i class="det">asciutto:</i>'],
+ [12.8,'<i class="det">circa</i> <i class="acc">quindici per cento.</i>'],
+ [15.2,'<i class="det">Tagli con</i> <i class="det">mille e quattro newton.</i>'],
+ [17.6,'<i class="det">Quanto devi stringere?</i>'],
+ [19.4,'<i class="gia">Quattordici kilonewton.</i>'],
+ [21.6,'<i class="det">Dieci volte</i>'],
+ [22.6,'<i class="gia">la forza di taglio.</i>'],
+ [24.6,'<i class="det">E le volte</i>'],
+ [25.5,'<i class="det">sono uno e cinque</i> <i class="det">diviso l\u2019attrito:</i>'],
+ [28.0,'<i class="acc">non dipendono da quanto tagli.</i>'],
+ [30.4,'<i class="det">Metti un velo d\u2019olio.</i>'],
+ [32.2,'<i class="det">Attrito otto.</i>'],
+ [33.4,'<i class="acc">Diciannove volte.</i>'],
+ [35.2,'<i class="acc">Ventisei kilonewton:</i>'],
+ [36.8,'<i class="acc">la morsa non ce la fa pi\u00f9.</i>'],
+ [39.0,'<i class="ver">La via d\u2019uscita</i>'],
+ [40.0,'<i class="det">non \u00e8 stringere di pi\u00f9.</i>'],
+ [41.6,'<i class="ver">\u00c8 una battuta</i>'],
+ [42.6,'<i class="ver">che prende la spinta.</i>'],
+ [44.0,'<i class="det">E</i> <i class="ver">ganasce rigate.</i>']]},
  fatti:[['Serraggio necessario','ev'],['Volte la forza di taglio','ev'],['Morsa da 25 kN','']],
  dis:function(v){
    var mu=v/100, FT=1400, S=1.5;
@@ -4084,6 +4640,44 @@ var LEZ=[
     +'<text x="108" y="368" fill="#fff" font-family="monospace" font-size="11">limite 10:1 · a destra lo strumento si mangia troppo</text>',
  sl:{min:5,max:13,val:7,step:1,lab:'Grado di tolleranza IT'},
  anim:{da:13,a:5,dur:3000},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:46,
+  v:function(t){ var f=function(t){
+if(t<16.0) return 7;
+  if(t<35.0) return 7;                     /* "venticinque micron" a 17,4 */
+  if(t<36.4) return 10;                    /* "da IT dieci in su" a 35,4 */
+  if(t<42.0) return 10;
+  return 7;
+  }; return f(t)*1; },
+  par:[[0.4,'<i class="det">Scarto o passa?</i>'],
+ [1.8,'<i class="det">Dipende anche</i>'],
+ [2.8,'<i class="acc">da cosa hai in mano.</i>'],
+ [4.6,'<i class="det">La regola di officina</i>'],
+ [5.8,'<i class="det">\u00e8</i> <i class="gia">dieci a uno.</i>'],
+ [7.4,'<i class="det">Lo strumento</i>'],
+ [8.3,'<i class="det">deve risolvere</i>'],
+ [9.3,'<i class="det">un decimo</i> <i class="det">della tolleranza.</i>'],
+ [11.4,'<i class="det">Altrimenti</i>'],
+ [12.2,'<i class="det">non misuri il pezzo:</i>'],
+ [13.4,'<i class="acc">misuri lo strumento.</i>'],
+ [15.4,'<i class="det">Un IT sette</i> <i class="det">su cinquanta</i>'],
+ [17.4,'<i class="gia">\u00e8 venticinque micron.</i>'],
+ [19.6,'<i class="det">Ti servirebbe</i>'],
+ [20.6,'<i class="det">risolvere</i> <i class="gia">due e mezzo.</i>'],
+ [22.6,'<i class="det">Il calibro</i> <i class="det">legge a dieci.</i>'],
+ [24.8,'<i class="acc">Se ne mangia il quaranta per cento.</i>'],
+ [28.0,'<i class="det">Il micrometro</i> <i class="det">legge a uno:</i>'],
+ [30.2,'<i class="gia">il quattro.</i>'],
+ [31.8,'<i class="det">Dieci volte meglio.</i>'],
+ [33.4,'<i class="ver">E il calibro</i> <i class="ver">quando va bene?</i>'],
+ [35.4,'<i class="det">Da IT dieci in su.</i>'],
+ [37.0,'<i class="det">Cento micron e oltre.</i>'],
+ [38.8,'<i class="ver">Per tutto il resto</i>'],
+ [39.9,'<i class="ver">non pu\u00f2 rispondere lui.</i>'],
+ [42.0,'<i class="det">Non \u00e8 che sbaglia:</i>'],
+ [43.2,'<i class="ver">\u00e8 che non lo sa.</i>']]},
  fatti:[['Tolleranza su Ø50','ev'],['Risoluzione richiesta','ev'],['Se ne mangia il calibro','ev']],
  dis:function(v){
    var IT={5:11,6:16,7:25,8:39,9:62,10:100,11:160,12:250,13:390};
@@ -4155,6 +4749,51 @@ var LEZ=[
     +'<text x="420" y="356" fill="#6B6E76" font-family="monospace" font-size="10.5">a aₚ = rₑ il rapporto vale 1,00 esatto</text>',
  sl:{min:2,max:20,val:8,step:1,lab:'Raggio punta rₑ (decimi di mm)'},
  anim:{da:2,a:20,dur:3200},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:48,
+  v:function(t){ var f=function(t){
+if(t< 7.0) return 0.4;
+  if(t<23.0) return 0.4;                      /* il valore 1,29 e' detto a 22,6 */
+  if(t<24.2) return mix(0.4,0.8,eio((t-23.0)/1.2));
+  if(t<27.0) return 0.8;                      /* il valore 2,08 e' detto a 26,0 */
+  if(t<28.0) return mix(0.8,1.2,eio((t-27.0)/1.0));
+  if(t<40.0) return 1.2;                      /* il valore 2,65 e' detto a 29,4 */
+  return mix(1.2,0.3,eio((t-40.0)/5.0));
+  }; return f(t)*10; },
+  par:[[0.4,'<i class="det">Pezzo snello</i>'],
+ [1.4,'<i class="det">che</i> <i class="acc">vibra?</i>'],
+ [2.8,'<i class="det">Prima di toccare</i>'],
+ [3.9,'<i class="det">giri e avanzamento,</i>'],
+ [5.4,'<i class="acc">guarda il raggio punta.</i>'],
+ [7.4,'<i class="det">Sotto il raggio</i>'],
+ [8.5,'<i class="det">non c\u2019\u00e8 un angolo</i>'],
+ [9.7,'<i class="det">di registrazione</i> <i class="acc">fisso.</i>'],
+ [11.6,'<i class="det">Si appiattisce</i>'],
+ [12.7,'<i class="det">quando la passata</i>'],
+ [13.8,'<i class="acc">\u00e8 piccola.</i>'],
+ [15.4,'<i class="det">E appiattito l\u2019angolo,</i>'],
+ [16.8,'<i class="det">la forza smette</i>'],
+ [17.9,'<i class="det">di spingere avanti</i>'],
+ [19.1,'<i class="acc">e spinge di lato.</i>'],
+ [21.0,'<i class="det">Raggio zero quattro:</i>'],
+ [22.6,'<i class="gia">uno e ventinove.</i>'],
+ [24.6,'<i class="det">Zero otto:</i>'],
+ [26.0,'<i class="gia">due e zero otto.</i>'],
+ [28.0,'<i class="det">Uno e due:</i>'],
+ [29.4,'<i class="acc">due e sessantacinque.</i>'],
+ [31.4,'<i class="det">A pari passata,</i>'],
+ [32.6,'<i class="acc">la spinta \u00e8 raddoppiata.</i>'],
+ [34.4,'<i class="det">Ed \u00e8 quella</i> <i class="acc">che fa vibrare.</i>'],
+ [36.4,'<i class="ver">La correzione?</i>'],
+ [37.6,'<i class="det">\u00c8 il contrario</i>'],
+ [38.6,'<i class="det">dell\u2019istinto:</i>'],
+ [39.8,'<i class="ver">raggio punta pi\u00f9 piccolo.</i>'],
+ [41.8,'<i class="det">Oppure passata</i>'],
+ [42.9,'<i class="ver">pi\u00f9 profonda del raggio.</i>'],
+ [45.0,'<i class="det">A passata uguale al raggio</i>'],
+ [46.2,'<i class="ver">il rapporto torna uno.</i>']]},
  fatti:[['Angolo di registrazione κ',''],['Spinta / avanzamento','ev'],['Rispetto a rₑ 0,4','ev']],
  dis:function(v){
    var re=v/10, ap=0.30;
@@ -4225,6 +4864,51 @@ var LEZ=[
     +'<text x="420" y="356" fill="#6B6E76" font-family="monospace" font-size="10.5">l’alesatore non lo raddrizza: segue il foro</text>',
  sl:{min:0,max:100,val:0,step:2,lab:'Sbattimento della punta TIR (micron)'},
  anim:{da:0,a:90,dur:3200},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:48,
+  v:function(t){ var f=function(t){
+if(t< 8.0) return 0;
+  if(t<14.0) return mix(0,0.010,eio((t- 8.0)/6.0));
+  if(t<23.4) return 0.010;                   /* il valore 8,010 e' detto a 22,6 */
+  if(t<24.4) return mix(0.010,0.022,eio((t-23.4)/1.0));
+  if(t<42.0) return 0.022;                   /* il valore 8,022 e' detto a 26,2 */
+  return mix(0.022,0.004,eio((t-42.0)/4.0));
+  }; return f(t)*1000; },
+  par:[[0.4,'<i class="det">Il foro ti esce</i>'],
+ [1.5,'<i class="acc">grande.</i>'],
+ [2.8,'<i class="det">E la punta</i>'],
+ [3.8,'<i class="det">\u00e8 giusta.</i>'],
+ [5.2,'<i class="det">Non \u00e8 la punta:</i>'],
+ [6.4,'<i class="acc">\u00e8 il mandrino.</i>'],
+ [8.0,'<i class="det">Una punta che gira</i>'],
+ [9.2,'<i class="det">fuori asse</i>'],
+ [10.3,'<i class="det">non fa un foro</i> <i class="acc">storto.</i>'],
+ [12.2,'<i class="det">Ne fa uno</i>'],
+ [13.2,'<i class="acc">pi\u00f9 grande.</i>'],
+ [15.2,'<i class="det">E la regola \u00e8</i>'],
+ [16.3,'<i class="gia">una somma.</i>'],
+ [17.8,'<i class="det">Diametro della punta</i>'],
+ [19.1,'<i class="gia">pi\u00f9 lo sbattimento.</i>'],
+ [21.2,'<i class="det">Dieci micron:</i>'],
+ [22.6,'<i class="gia">otto e dieci.</i>'],
+ [24.6,'<i class="det">Ventidue micron:</i>'],
+ [26.2,'<i class="acc">otto e ventidue.</i>'],
+ [28.4,'<i class="det">E su un otto acca otto</i>'],
+ [29.9,'<i class="det">la tolleranza</i>'],
+ [30.9,'<i class="acc">\u00e8 finita l\u00ec.</i>'],
+ [32.6,'<i class="det">Ventidue micron</i>'],
+ [33.8,'<i class="det">in tutto:</i>'],
+ [34.8,'<i class="acc">li hai gi\u00e0 spesi.</i>'],
+ [36.6,'<i class="ver">E l\u2019alesatore?</i>'],
+ [37.8,'<i class="det">Non raddrizza niente:</i>'],
+ [39.2,'<i class="ver">segue il foro che trova.</i>'],
+ [41.2,'<i class="det">Il controllo</i>'],
+ [42.1,'<i class="det">non va fatto sul foro.</i>'],
+ [43.6,'<i class="ver">Va fatto sul mandrino.</i>'],
+ [45.4,'<i class="det">Con un comparatore,</i>'],
+ [46.4,'<i class="ver">prima di forare.</i>']]},
  fatti:[['Ø del foro','ev'],['Sopra il nominale','ev'],['Della H8 (22 micron)','ev']],
  dis:function(v){
    var D=8, tir=v/1000, foro=D+tir, H8=22;
@@ -4293,6 +4977,58 @@ var LEZ=[
     +'<text x="420" y="356" fill="#6B6E76" font-family="monospace" font-size="10.5">sul dritto il rapporto vale 1,00</text>',
  sl:{min:45,max:600,val:100,step:5,lab:'Raggio interno della tasca R (decimi di mm)'},
  anim:{da:600,a:45,dur:3600},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:50,
+  v:function(t){ var f=function(t){
+if(t< 9.0) return 30;
+  if(t<19.5) return mix(30,20,eio((t- 9.0)/10.5));
+  if(t<21.8) return 20;                         /* la voce dice "venti" a 21,3 */
+  if(t<23.4) return mix(20,10,eio((t-21.8)/1.6));
+  if(t<25.6) return 10;                         /* "dieci" a 24,0 */
+  if(t<26.6) return mix(10,6,eio((t-25.6)/1.0));
+  if(t<28.6) return 6;                          /* "sei" a 27,0 */
+  if(t<29.4) return mix(6,5,eio((t-28.6)/0.8));
+  if(t<40.0) return 5;                          /* "cinque" a 29,6 */
+  return mix(5,14,eio((t-40.0)/6.0));
+  }; return f(t)*10; },
+  par:[[0.4,'<i class="det">L\u2019avanzamento che scrivi</i>'],
+ [1.6,'<i class="det">\u00e8 quello del</i> <i class="acc">centro.</i>'],
+ [3.2,'<i class="det">Non quello</i>'],
+ [4.2,'<i class="acc">del tagliente.</i>'],
+ [5.8,'<i class="det">Sul dritto</i>'],
+ [6.8,'<i class="det">sono la stessa cosa.</i>'],
+ [8.4,'<i class="det">Dentro un raggio</i>'],
+ [9.5,'<i class="acc">no.</i>'],
+ [10.8,'<i class="det">Il centro percorre</i>'],
+ [12.0,'<i class="det">un cerchio</i>'],
+ [13.0,'<i class="acc">pi\u00f9 piccolo.</i>'],
+ [14.4,'<i class="det">Il tagliente deve</i>'],
+ [15.5,'<i class="acc">correre di pi\u00f9.</i>'],
+ [17.2,'<i class="det">Il fattore \u00e8</i>'],
+ [18.3,'<i class="gia">R diviso R meno r.</i>'],
+ [20.2,'<i class="det">Fresa otto,</i>'],
+ [21.3,'<i class="det">raggio venti:</i>'],
+ [22.4,'<i class="gia">uno e venticinque.</i>'],
+ [24.0,'<i class="det">Raggio dieci:</i>'],
+ [25.2,'<i class="gia">uno e sessantasette.</i>'],
+ [27.0,'<i class="det">Raggio sei:</i>'],
+ [28.1,'<i class="acc">tre volte.</i>'],
+ [29.6,'<i class="det">Raggio cinque:</i>'],
+ [30.9,'<i class="acc">cinque volte.</i>'],
+ [33.0,'<i class="det">Ottocento programmati</i>'],
+ [34.2,'<i class="acc">diventano quattromila.</i>'],
+ [36.0,'<i class="det">\u00c8 l\u00ec che</i>'],
+ [36.9,'<i class="acc">si rompe la fresa.</i>'],
+ [38.6,'<i class="ver">La correzione?</i>'],
+ [39.8,'<i class="det">Rallenta nel raggio,</i>'],
+ [41.2,'<i class="ver">oppure fresa pi\u00f9 piccola.</i>'],
+ [43.2,'<i class="det">Per restare a ottocento</i>'],
+ [44.5,'<i class="det">al tagliente,</i>'],
+ [45.5,'<i class="ver">programma centosessanta.</i>'],
+ [47.2,'<i class="det">Non \u00e8 prudenza:</i>'],
+ [48.2,'<i class="ver">\u00e8 aritmetica.</i>']]},
  fatti:[['Al tagliente','ev'],['Volte il programmato','ev'],['Da programmare','ev']],
  dis:function(v){
    var R=v/10, r=4, VF=800;
@@ -4360,6 +5096,54 @@ var LEZ=[
     +'<text x="420" y="356" fill="#6B6E76" font-family="monospace" font-size="10.5">a aₚ = Ø/2 il Ø effettivo torna 10,00</text>',
  sl:{min:1,max:50,val:5,step:1,lab:'Profondità di passata aₚ (decimi di mm)'},
  anim:{da:50,a:1,dur:3400},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:50,
+  v:function(t){ var f=function(t){
+if(t< 8.0) return 5;
+  if(t<11.8) return 5;                       /* "dieci millimetri" a 10,6 */
+  if(t<17.6) return mix(5,2,eio((t-11.8)/5.8));
+  if(t<19.8) return 2;                       /* "otto" a 18,4 */
+  if(t<21.2) return mix(2,1,eio((t-19.8)/1.4));
+  if(t<23.2) return 1;                       /* "sei" a 21,9 */
+  if(t<24.9) return mix(1,0.5,eio((t-23.2)/1.7));
+  if(t<40.0) return 0.5;                     /* "quattro e trentasei" a 25,4 */
+  return mix(0.5,2.2,eio((t-40.0)/6.0));
+  }; return f(t)*10; },
+  par:[[0.4,'<i class="det">Una sferica</i> <i class="acc">\u00d810</i>'],
+ [1.8,'<i class="det">non taglia</i>'],
+ [2.8,'<i class="acc">con dieci.</i>'],
+ [4.4,'<i class="det">Taglia con la</i>'],
+ [5.5,'<i class="acc">corda</i> <i class="det">che la</i>'],
+ [6.6,'<i class="det">superficie le taglia.</i>'],
+ [8.4,'<i class="det">A fondo pieno</i>'],
+ [9.5,'<i class="det">tocca tutta:</i>'],
+ [10.6,'<i class="gia">dieci millimetri.</i>'],
+ [12.2,'<i class="det">Ma in finitura</i>'],
+ [13.3,'<i class="det">lavori di</i> <i class="acc">sfioro.</i>'],
+ [15.0,'<i class="det">E allora guarda.</i>'],
+ [16.6,'<i class="det">Due millimetri</i> <i class="det">di fondo:</i>'],
+ [18.4,'<i class="gia">otto.</i>'],
+ [20.4,'<i class="det">Un millimetro:</i>'],
+ [21.9,'<i class="gia">sei.</i>'],
+ [23.8,'<i class="det">Mezzo millimetro:</i>'],
+ [25.4,'<i class="acc">quattro e trentasei.</i>'],
+ [27.6,'<i class="det">La velocit\u00e0 che taglia</i>'],
+ [28.9,'<i class="det">\u00e8 scesa al</i>'],
+ [29.9,'<i class="acc">quarantaquattro per cento.</i>'],
+ [32.2,'<i class="det">Hai scritto duecento.</i>'],
+ [33.8,'<i class="acc">Ne stai facendo ottantasette.</i>'],
+ [36.0,'<i class="det">Il tagliente</i> <i class="acc">sfrega.</i>'],
+ [37.4,'<i class="acc">E si consuma l\u00ec.</i>'],
+ [39.0,'<i class="ver">La correzione?</i>'],
+ [40.2,'<i class="det">Alza i giri</i>'],
+ [41.3,'<i class="det">finch\u00e9 la velocit\u00e0</i>'],
+ [42.5,'<i class="ver">effettiva torna giusta.</i>'],
+ [44.4,'<i class="det">I conti si fanno sul</i>'],
+ [45.6,'<i class="ver">\u00d8 effettivo,</i>'],
+ [46.6,'<i class="det">non su quello</i>'],
+ [47.5,'<i class="det">stampato sul gambo.</i>']]},
  fatti:[['Ø effettivo','ev'],['Vc che ottieni','ev'],['Della Vc impostata','ev']],
  dis:function(v){
    var D=10, ap=v/10, VC=200;
@@ -4432,6 +5216,52 @@ var LEZ=[
     +'<text x="420" y="352" fill="#6B6E76" font-family="monospace" font-size="10.5">sotto centro: il pezzo sale sull’utensile</text>',
  sl:{min:20,max:600,val:200,step:1,lab:'Diametro in lavorazione Ø (decimi di mm)'},
  anim:{da:600,a:20,dur:3600},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:46,
+  v:function(t){ var f=function(t){
+if(t<13.0) return 50;
+  if(t<16.4) return 50;                       /* "cinquanta" a 13,6 */
+  if(t<17.4) return mix(50,20,eio((t-16.4)/1.0));
+  if(t<19.6) return 20;                       /* "venti" a 17,0 -> arriva prima */
+  if(t<20.4) return mix(20,10,eio((t-19.6)/0.8));
+  if(t<22.8) return 10;                       /* "dieci" a 20,2 */
+  if(t<23.4) return mix(10,8.2,eio((t-22.8)/0.6));
+  if(t<40.0) return 8.2;                      /* "otto e due" a 23,4 */
+  return mix(8.2,30,eio((t-40.0)/4.0));
+  }; return f(t)*10; },
+  par:[[0.4,'<i class="det">Mezzo millimetro</i>'],
+ [1.5,'<i class="acc">fuori centro.</i>'],
+ [3.0,'<i class="det">Sul grosso</i>'],
+ [3.9,'<i class="det">non te ne</i> <i class="det">accorgi nemmeno.</i>'],
+ [5.8,'<i class="det">Sul piccolo</i>'],
+ [6.8,'<i class="acc">ti pianta in asso.</i>'],
+ [8.6,'<i class="det">Perch\u00e9 quello che conta</i>'],
+ [9.9,'<i class="det">non \u00e8 il mezzo millimetro.</i>'],
+ [11.4,'<i class="acc">\u00c8 il rapporto col diametro.</i>'],
+ [13.6,'<i class="det">Su cinquanta:</i>'],
+ [15.0,'<i class="gia">un grado.</i>'],
+ [17.0,'<i class="det">Su venti:</i>'],
+ [18.3,'<i class="gia">quasi tre.</i>'],
+ [20.2,'<i class="det">Su dieci:</i>'],
+ [21.4,'<i class="acc">quasi sei.</i>'],
+ [23.4,'<i class="det">E a otto e due</i>'],
+ [24.8,'<i class="acc">sette.</i>'],
+ [26.4,'<i class="det">Sette \u00e8 tutta</i>'],
+ [27.4,'<i class="det">la spoglia</i>'],
+ [28.3,'<i class="acc">che hai.</i>'],
+ [29.8,'<i class="det">Sotto quel diametro</i>'],
+ [31.0,'<i class="det">il fianco appoggia</i>'],
+ [32.1,'<i class="acc">e sfrega.</i>'],
+ [34.0,'<i class="ver">E la sfacciatura?</i>'],
+ [35.2,'<i class="det">Al centro il diametro</i>'],
+ [36.3,'<i class="det">\u00e8 zero:</i>'],
+ [37.2,'<i class="ver">resta il codino.</i>'],
+ [38.8,'<i class="det">Non sono parametri</i>'],
+ [39.9,'<i class="det">sbagliati.</i>'],
+ [41.0,'<i class="ver">\u00c8 l\u2019utensile fuori centro.</i>'],
+ [43.0,'<i class="ver">Mettilo in asse.</i>']]},
  fatti:[['Spostamento Δ','ev'],['Della spoglia (7°)','ev'],['Verdetto','']],
  dis:function(v){
    var D=v/10, h=0.5;
@@ -4505,6 +5335,47 @@ var LEZ=[
     +'<text x="368" y="358" fill="#6B6E76" font-family="monospace" font-size="10.5">vf/n vale sempre 1,25: è il passo</text>',
  sl:{min:5,max:40,val:15,step:1,lab:'Velocità di taglio Vc'},
  anim:{da:5,a:40,dur:3000},
+ /* Il copione: le stesse parole e gli stessi tempi del filmato verticale,
+    estratti da design/short/. Il disegno ARRIVA sul valore prima che la
+    battuta lo nomini: e' la regola, e la prova la verifica. */
+ copione:{dur:46,
+  v:function(t){ var f=function(t){
+if(t<14.0) return 15;
+  if(t<40.0) return 15;                       /* tutto il filmato e' a Vc 15 */
+  return mix(15,30,eio((t-40.0)/4.0));
+  }; return f(t)*1; },
+  par:[[0.4,'<i class="det">In maschiatura</i>'],
+ [1.4,'<i class="det">l\u2019avanzamento</i>'],
+ [2.4,'<i class="acc">non lo scegli tu.</i>'],
+ [4.2,'<i class="det">Lo sceglie</i>'],
+ [5.1,'<i class="gia">il passo.</i>'],
+ [6.6,'<i class="det">Il maschio \u00e8 avvitato</i>'],
+ [7.9,'<i class="det">nel pezzo:</i>'],
+ [8.9,'<i class="det">a ogni giro</i>'],
+ [9.8,'<i class="acc">avanza di un passo.</i>'],
+ [11.6,'<i class="det">Esatto.</i>'],
+ [12.6,'<i class="det">Non circa.</i>'],
+ [14.2,'<i class="det">Su un emme otto</i>'],
+ [15.4,'<i class="det">a quindici</i> <i class="det">di velocit\u00e0:</i>'],
+ [17.2,'<i class="gia">cinquecentonovantasette giri.</i>'],
+ [19.6,'<i class="det">E l\u2019avanzamento</i>'],
+ [20.7,'<i class="det">tavola diventa</i>'],
+ [21.8,'<i class="gia">settecentoquarantasei.</i>'],
+ [24.2,'<i class="det">Adesso il punto.</i>'],
+ [25.6,'<i class="det">Un filetto</i>'],
+ [26.5,'<i class="det">\u00e8 un millimetro</i> <i class="det">e venticinque.</i>'],
+ [28.6,'<i class="det">A quella velocit\u00e0</i>'],
+ [29.8,'<i class="det">passa in</i>'],
+ [30.6,'<i class="acc">un decimo di secondo.</i>'],
+ [33.2,'<i class="ver">\u00c8 quella la finestra</i>'],
+ [34.6,'<i class="det">che la macchina ha</i>'],
+ [35.8,'<i class="ver">per fermarsi e invertire.</i>'],
+ [37.8,'<i class="det">Senza un mandrino</i>'],
+ [38.9,'<i class="ver">sincronizzato,</i>'],
+ [40.0,'<i class="det">il maschio tira</i>'],
+ [41.0,'<i class="det">contro il filetto</i>'],
+ [42.0,'<i class="acc">appena tagliato.</i>'],
+ [43.4,'<i class="ver">E si rompe l\u00ec.</i>']]},
  fatti:[['Giri',''],['Avanzamento tavola','ev'],['Tempo di un filetto','ev']],
  dis:function(v){
    var D=8, P=1.25, vc=v;
@@ -4568,9 +5439,18 @@ function formChiudi(){
   if(l){l.hidden=true; l.innerHTML='';}
   FDIS=null;
 }
+/* La battuta di questo istante, piu' la barra di avanzamento. */
+function fsub(C,t){
+  var e=$('#fSubT'); if(!e)return;
+  var k=-1,i;
+  for(i=0;i<C.par.length;i++) if(t>=C.par[i][0]) k=i;
+  e.innerHTML = k>=0 ? C.par[k][1] : '';
+  var b=$('#fBar'); if(b)b.style.width=(100*Math.min(t/C.dur,1)).toFixed(1)+'%';
+}
 function fstop(){
   if(FANIM){cancelAnimationFrame(FANIM); FANIM=null;}
   var b=$('#fGo'); if(b)b.textContent='▶ Avvia';
+  var st=$('#fSubT'); if(st)st.innerHTML='';
 }
 function formApri(id){
   var L=LEZMAP[id]; if(!L)return;
@@ -4591,10 +5471,14 @@ function formApri(id){
    +'<input id="fSl" type="range" min="'+L.sl.min+'" max="'+L.sl.max+'" step="'+L.sl.step+'" value="'+L.sl.val+'">'
    +'<span class="val" id="fVal">—</span>'
    +'<button id="fGo">▶ Avvia</button><button class="gh" id="fRs">↺</button></div>'
+   +(L.copione?'<div class="fsub" id="fSub" aria-live="polite"><span id="fSubT"></span>'
+     +'<i class="fbar"><b id="fBar"></b></i></div>':'')
    +'<dl class="sfatti">'+f+'</dl></div>'
-   +'<p class="nota" style="margin-top:18px"><b>Non è un video: è un disegno che si muove.</b> '
-   +'Pesa pochi kilobyte invece di qualche megabyte, resta nitido a ogni misura, funziona senza linea '
-   +'perché è dentro l’app — e si tocca. Trascina, e guarda i numeri.</p></div>'
+   +'<p class="nota" style="margin-top:18px"><b>È il filmato, ma disegnato.</b> '
+   +'Stesse parole e stessi tempi dello short verticale, sottotitoli compresi, '
+   +'ma pesa pochi kilobyte invece di qualche megabyte: resta nitido a ogni misura '
+   +'e funziona senza linea, perché è dentro l’app. '
+   +'Tocca il cursore quando vuoi: il parlato si ferma e il disegno resta nelle tue mani.</p></div>'
    +'<aside><button class="fapri" id="fPorta"><b>Aprila nella calcolatrice →</b><small>'
    +esc(L.pulsante)+'</small></button>'
    +'<div class="scheda" id="fCaso"></div>'
@@ -4615,10 +5499,24 @@ function formApri(id){
   sl.addEventListener('input',function(){fstop(); FDIS();});
   $('#fBack').addEventListener('click',formChiudi);
   $('#fRs').addEventListener('click',function(){fstop(); sl.value=L.sl.val; FDIS();});
+  /* Con un copione la lezione si guarda come il filmato: il cursore segue i
+     tempi del parlato e sotto scorrono i sottotitoli. Senza, resta la
+     passata lineare di prima. Si puo' comunque trascinare: toccare il
+     cursore ferma il parlato. */
   $('#fGo').addEventListener('click',function(){
     if(FANIM){fstop();return;}
     this.textContent='⏸ Pausa';
-    var t0=null,A=L.anim;
+    var t0=null, C=L.copione, A=L.anim;
+    if(C){
+      (function passo(ts){
+        if(!t0)t0=ts;
+        var t=(ts-t0)/1000;
+        if(t>=C.dur){ fsub(C,C.dur); FANIM=null; fstop(); return; }
+        sl.value=C.v(t); FDIS(); fsub(C,t);
+        FANIM=requestAnimationFrame(passo);
+      })(performance.now());
+      return;
+    }
     (function passo(ts){
       if(!t0)t0=ts;
       var u=Math.min(1,(ts-t0)/A.dur), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
