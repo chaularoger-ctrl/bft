@@ -3712,6 +3712,408 @@ var LEZ=[
         'Poi c’è il <b>fermo macchina</b>: ogni cambio è tempo in cui la macchina non produce. Più lungo è il cambio, più l’inserto che dura vince — muovi il cursore e guarda.',
         'Il prezzo sulla bolla non è il costo. Il costo è <b>€ al pezzo</b>, e lo trovi nella sezione <b>Costo</b> della calcolatrice.'],
  pulsante:'Carico i parametri del caso nella calcolatrice'
+},
+/* ---------------------------------------------------------------- 9 --- */
+{
+ id:'cresta', tag:[['Come funziona','a'],['Fresatura','b']],
+ tit:'Cresta: sferica o a barile',
+ sub:'a parità di cresta lasciata, il passo laterale cresce con la √radice del raggio · h = R − √(R² − (aₑ/2)²)',
+ occ:'Stessa cresta<br>di <em>5 micron</em>?<br>Col barile il passo<br>va per <i>4</i>',
+ nm:'aₑ = 2√(2Rh − h²) · <b>16 volte il raggio, quattro volte il passo</b>',
+ cop:'<path d="M20 250 Q 50 286 80 250 Q 110 286 140 250 Q 170 286 200 250 Q 230 286 260 250 Q 290 286 320 250" fill="none" stroke="#F4C400" stroke-width="2.6"/>'
+    +'<path d="M20 150 Q 95 178 170 150 Q 245 178 320 150" fill="none" stroke="#5EC8F2" stroke-width="2.6"/>'
+    +'<text x="20" y="128" fill="#5EC8F2" font-family="monospace" font-size="12">BARILE</text>'
+    +'<text x="20" y="228" fill="#F4C400" font-family="monospace" font-size="12">SFERICA</text>'
+    +'<text x="20" y="310" fill="#6B6E76" font-family="monospace" font-size="11">cresta ingrandita</text>',
+ scena:'<rect x="40" y="40" width="300" height="172" rx="8" fill="#15161A" stroke="#23252A"/>'
+    +'<text x="56" y="64" fill="#8F9299" font-family="monospace" font-size="10.5">PROFILO DELL’UTENSILE · scala vera</text>'
+    +'<path d="M60 190 L320 190" stroke="#33363C" stroke-width="1.2" stroke-dasharray="4 4"/>'
+    +'<path id="cr_ut" d="" fill="none" stroke="#F4C400" stroke-width="2.8"/>'
+    +'<text id="cr_rl" x="190" y="78" fill="#F4C400" font-family="monospace" font-size="15" text-anchor="middle">—</text>'
+    +'<rect x="360" y="40" width="280" height="172" rx="8" fill="#15161A" stroke="#23252A"/>'
+    +'<text x="376" y="64" fill="#8F9299" font-family="monospace" font-size="10.5">PASSATE PER COPRIRE 100 mm</text>'
+    +'<rect x="376" y="86" width="248" height="26" rx="4" fill="#26282E"/>'
+    +'<rect id="cr_bar" x="376" y="86" width="248" height="26" rx="4" fill="#F4C400"/>'
+    +'<text id="cr_np" x="376" y="146" fill="#fff" font-family="monospace" font-size="26">—</text>'
+    +'<text id="cr_vo" x="376" y="178" fill="#5EC8F2" font-family="monospace" font-size="13">—</text>'
+    +'<text x="40" y="244" fill="#8F9299" font-family="monospace" font-size="10.5">LA SUPERFICIE CHE RESTA · finestra 10 mm · cresta ingrandita 2000×</text>'
+    +'<rect x="40" y="254" width="608" height="116" rx="8" fill="#15161A" stroke="#23252A"/>'
+    +'<path id="cr_sup" d="" fill="none" stroke="#F4C400" stroke-width="2.4"/>'
+    +'<path d="M48 300 L640 300" stroke="#33363C" stroke-width="1.1" stroke-dasharray="3 5"/>'
+    +'<text id="cr_ae" x="48" y="360" fill="#5EC8F2" font-family="monospace" font-size="12">—</text>',
+ sl:{min:5,max:250,val:5,step:5,lab:'Raggio del profilo R'},
+ anim:{da:5,a:250,dur:3400},
+ fatti:[['Passo laterale aₑ','ev'],['Volte la sferica Ø10','ev'],['Passate su 100 mm','']],
+ dis:function(v){
+   var R=v, h=0.005;
+   var ae=2*Math.sqrt(2*R*h-h*h), ae0=2*Math.sqrt(2*5*h-h*h);
+   /* profilo utensile, scala vera 8 px/mm, mezza corda 11 mm al massimo */
+   var S=8, xm=Math.min(R,11), d='', i, N=40;
+   for(i=0;i<=N;i++){
+     var x=-xm+2*xm*i/N, y=R-Math.sqrt(Math.max(R*R-x*x,0));
+     d+=(i?' L':'M')+(190+x*S).toFixed(1)+' '+(190-y*S).toFixed(1);
+   }
+   fset('cr_ut','d',d);
+   ftxt('cr_rl','R '+itc(R.toFixed(0))+' mm'+(R===5?'  (sferica Ø10)':''));
+   /* superficie: finestra 10 mm, 59,2 px/mm, cresta per 2000 */
+   var PX=59.2, aep=ae*PX, hp=h*2000, x0=48, s='M'+x0+' '+(300-hp).toFixed(1), xx=x0;
+   while(xx<640){
+     var nx=Math.min(xx+aep,640);
+     s+=' Q'+((xx+nx)/2).toFixed(1)+' '+(300+hp).toFixed(1)+' '+nx.toFixed(1)+' '+(300-hp).toFixed(1);
+     xx=nx;
+   }
+   fset('cr_sup','d',s);
+   ftxt('cr_ae','aₑ '+itc(ae.toFixed(3))+' mm · cresta 5 µm, sempre la stessa');
+   var np=Math.round(100/ae), np0=Math.round(100/ae0);
+   fset('cr_bar','width',Math.max(4,248*np/np0));
+   ftxt('cr_np',np+' passate');
+   ftxt('cr_vo',itc((ae/ae0).toFixed(2))+'× il passo della sferica Ø10');
+   return {val:'R '+R+' mm',
+           f:[itc(ae.toFixed(3))+'<small>mm</small>',
+              itc((ae/ae0).toFixed(2))+'<small>×</small>',
+              np+'<small>passate</small>'],
+           caso:[['Cresta accettata','0,005','mm'],['Raggio del profilo',itc(R.toFixed(0)),'mm'],
+                 ['Passo aₑ',itc(ae.toFixed(3)),'mm'],
+                 ['Passate su 100 mm',''+np,''],
+                 ['Rispetto alla Ø10',itc((ae/ae0).toFixed(2)),'×']],
+           porta:{mode:'mill',Dc:10,z:2,ae:+ae.toFixed(3),ap:0.2,fz:0.06,vc:120}};
+ },
+ punti:['La cresta non dipende dal diametro ma dal <b>raggio del profilo</b> che tocca il pezzo: un barile è una sferica con un raggio molto più grande nel punto di contatto.',
+        'Il passo va con la <b>radice</b> del raggio: per raddoppiarlo serve <b>quattro volte</b> il raggio, per quadruplicarlo <b>sedici volte</b>. Da R 5 a R 80: da 224 passate a 56.',
+        'Non è gratis: il barile vuole una macchina a <b>cinque assi</b> e un contatto che resta dove deve. Su tre assi la sferica resta l’unica che si appoggia sempre allo stesso modo.'],
+ pulsante:'Carico la Ø10 a due taglienti col passo appena calcolato'
+},
+/* --------------------------------------------------------------- 10 --- */
+{
+ id:'g96', tag:[['Perché succede','b'],['Tornitura','c']],
+ tit:'Sfacciatura al centro: il mandrino non ce la fa',
+ sub:'a velocità di taglio costante i giri salgono con 1/Ø · arrivati al fermo giri, è la Vc che scende',
+ occ:'Vc <em>300</em> fissa?<br>A <i>Ø10</i> la macchina<br>ne fa <i>94</i>',
+ nm:'n = Vc · 1000 / (π · Ø) · <b>il fermo giri decide l’ultimo terzo della faccia</b>',
+ cop:'<path d="M40 300 L320 300" stroke="#55585F" stroke-width="1.4" stroke-dasharray="6 5"/>'
+    +'<rect x="40" y="188" width="196" height="112" fill="#22242A" stroke="#3A3D44"/>'
+    +'<path d="M30 90 C 110 90, 150 120, 180 300" fill="none" stroke="#F4C400" stroke-width="3"/>'
+    +'<path d="M30 160 L320 160" stroke="#FF8A2B" stroke-width="2" stroke-dasharray="7 5"/>'
+    +'<text x="236" y="150" fill="#FF8A2B" font-family="monospace" font-size="12">FERMO GIRI</text>'
+    +'<text x="40" y="78" fill="#F4C400" font-family="monospace" font-size="12">GIRI RICHIESTI</text>'
+    +'<text x="40" y="330" fill="#6B6E76" font-family="monospace" font-size="11">asse</text>',
+ scena:'<text x="40" y="60" fill="#8F9299" font-family="monospace" font-size="10.5">LA FACCIA, IN SEZIONE · schizzo, non in scala</text>'
+    +'<rect x="40" y="72" width="330" height="296" rx="8" fill="#15161A" stroke="#23252A"/>'
+    +'<path d="M60 330 L356 330" stroke="#55585F" stroke-width="1.3" stroke-dasharray="6 5"/>'
+    +'<text x="60" y="350" fill="#6B6E76" font-family="monospace" font-size="11">asse di rotazione</text>'
+    +'<rect x="60" y="222" width="230" height="108" fill="#22242A" stroke="#3A3D44" stroke-width="1.4"/>'
+    +'<text x="70" y="244" fill="#6B6E76" font-family="monospace" font-size="11">PEZZO</text>'
+    +'<path id="g_ut" d="" fill="#5EC8F2"/>'
+    +'<path id="g_rq" d="" stroke="#5EC8F2" stroke-width="1.6" stroke-dasharray="4 4"/>'
+    +'<text id="g_rt" x="300" y="200" fill="#5EC8F2" font-family="monospace" font-size="12" text-anchor="end">—</text>'
+    +'<rect x="392" y="72" width="256" height="296" rx="8" fill="#15161A" stroke="#23252A"/>'
+    +'<text x="408" y="98" fill="#8F9299" font-family="monospace" font-size="10.5">Vc CHE OTTIENI DAVVERO</text>'
+    +'<rect x="408" y="112" width="224" height="30" rx="4" fill="#26282E"/>'
+    +'<rect id="g_vb" x="408" y="112" width="224" height="30" rx="4" fill="#F4C400"/>'
+    +'<text id="g_vt" x="408" y="182" fill="#fff" font-family="monospace" font-size="27">—</text>'
+    +'<path d="M408 206 L632 206" stroke="#2A2C32" stroke-width="1.2"/>'
+    +'<text x="408" y="236" fill="#8F9299" font-family="monospace" font-size="10.5">GIRI RICHIESTI</text>'
+    +'<text id="g_nr" x="408" y="266" fill="#5EC8F2" font-family="monospace" font-size="20">—</text>'
+    +'<text x="408" y="300" fill="#8F9299" font-family="monospace" font-size="10.5">GIRI CHE LA MACCHINA DÀ · fermo 3000</text>'
+    +'<text id="g_nd" x="408" y="330" fill="#F4C400" font-family="monospace" font-size="20">—</text>'
+    +'<text id="g_fl" x="408" y="356" fill="#FF8A2B" font-family="monospace" font-size="12">—</text>',
+ sl:{min:5,max:500,val:500,step:5,lab:'Diametro in lavorazione Ø (decimi di mm)'},
+ anim:{da:500,a:5,dur:3600},
+ fatti:[['Giri richiesti',''],['Giri reali',''],['Vc effettiva','ev']],
+ dis:function(v){
+   var D=v/10, VC=300, NMAX=3000;
+   var nreq=VC*1000/(Math.PI*D), nre=Math.min(nreq,NMAX), vcre=Math.PI*D*nre/1000;
+   var r=D/2, rp=r*4.3;
+   var yt=330-rp;
+   fset('g_ut','d','M300 '+yt.toFixed(1)+' l22 -13 l0 26 z');
+   fset('g_rq','d','M300 '+yt.toFixed(1)+' L300 330');
+   fset('g_rt','y',Math.max(96,yt-12));
+   ftxt('g_rt','Ø '+itc(D.toFixed(1))+' mm');
+   fset('g_vb','width',Math.max(3,224*vcre/VC));
+   fset('g_vb','fill',vcre<VC*0.6?'#FF8A2B':'#F4C400');
+   ftxt('g_vt',itc(vcre.toFixed(1))+' m/min');
+   ftxt('g_nr',Math.round(nreq).toLocaleString('it-IT')+' giri/min');
+   ftxt('g_nd',Math.round(nre).toLocaleString('it-IT')+' giri/min');
+   ftxt('g_fl',nreq>NMAX?'▲ il fermo giri è entrato: la Vc sta scendendo':'la macchina tiene la Vc che hai chiesto');
+   return {val:'Ø '+itc(D.toFixed(1))+' mm',
+           f:[Math.round(nreq).toLocaleString('it-IT')+'<small>giri</small>',
+              Math.round(nre).toLocaleString('it-IT')+'<small>giri</small>',
+              itc(vcre.toFixed(1))+'<small>m/min</small>'],
+           caso:[['Vc programmata','300','m/min'],['Fermo giri','3.000','giri/min'],
+                 ['Ø in lavorazione',itc(D.toFixed(1)),'mm'],
+                 ['Giri richiesti',Math.round(nreq).toLocaleString('it-IT'),'giri/min'],
+                 ['Vc effettiva',itc(vcre.toFixed(1)),'m/min']],
+           porta:{mode:'turn',Dc:+D.toFixed(1),vc:300,fn:0.2,ap:1.5,re:0.8}};
+ },
+ punti:['A <b>Vc costante</b> i giri vanno con 1/Ø: dimezzi il diametro e i giri raddoppiano. A Ø0,5 servirebbero <b>190.000 giri/min</b>.',
+        'Il fermo giri entra a <b>Ø31,8</b>: da lì in giù la macchina non tiene più la Vc, e a Ø10 stai tagliando a <b>94 m/min</b>, un terzo di quella scritta.',
+        'Per questo l’ultimo tratto della faccia si strappa: non hai cambiato niente, ma la velocità di taglio è crollata. È il gemello della lezione sulla punta, dove al centro la velocità è zero.'],
+ pulsante:'Carico la tornitura al diametro dove ti trovi adesso'
+},
+/* --------------------------------------------------------------- 11 --- */
+{
+ id:'taylor', tag:[['I numeri','c'],['Durata','b']],
+ tit:'Più veloce, ma quanto ti costa',
+ sub:'legge di Taylor V·Tⁿ = C con n 0,25 (metallo duro) · base: Vc 200, tagliente 20 min, 2 min di taglio a pezzo',
+ occ:'<em>+20%</em> di giri?<br>La durata<br>del tagliente<br>si <i>dimezza</i>',
+ nm:'V·T<tspan>ⁿ</tspan> = C · <b>eppure il costo al pezzo scende: il minimo è a Vc 244</b>',
+ cop:'<path d="M30 60 C 90 150, 150 230, 320 268" fill="none" stroke="#F4C400" stroke-width="3"/>'
+    +'<path d="M30 140 C 110 240, 200 254, 320 190" fill="none" stroke="#5EC8F2" stroke-width="3"/>'
+    +'<circle cx="168" cy="247" r="6" fill="#5EC8F2"/>'
+    +'<path d="M168 300 L168 258" stroke="#5EC8F2" stroke-width="1.4" stroke-dasharray="4 4"/>'
+    +'<path d="M30 300 L320 300" stroke="#55585F" stroke-width="1.6"/>'
+    +'<text x="30" y="44" fill="#F4C400" font-family="monospace" font-size="12">DURATA</text>'
+    +'<text x="196" y="330" fill="#5EC8F2" font-family="monospace" font-size="12">COSTO: MINIMO</text>',
+ scena:'<text x="40" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">DURATA DEL TAGLIENTE · min · scala log</text>'
+    +'<path d="M70 76 L70 330 L330 330" stroke="#55585F" stroke-width="1.5" fill="none"/>'
+    +'<path id="ty_dc" d="" fill="none" stroke="#F4C400" stroke-width="2.6"/>'
+    +'<circle id="ty_dp" cx="0" cy="0" r="6" fill="#F4C400"/>'
+    +'<text id="ty_dt" x="86" y="100" fill="#F4C400" font-family="monospace" font-size="17">—</text>'
+    +'<text x="70" y="352" fill="#6B6E76" font-family="monospace" font-size="10.5">120</text>'
+    +'<text x="306" y="352" fill="#6B6E76" font-family="monospace" font-size="10.5">360</text>'
+    +'<text x="162" y="352" fill="#6B6E76" font-family="monospace" font-size="10.5">Vc m/min</text>'
+    +'<text x="376" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">COSTO AL PEZZO · € · utensile + macchina</text>'
+    +'<path d="M406 76 L406 330 L648 330" stroke="#55585F" stroke-width="1.5" fill="none"/>'
+    +'<path id="ty_cc" d="" fill="none" stroke="#5EC8F2" stroke-width="2.6"/>'
+    +'<path id="ty_mn" d="" stroke="#3DD68C" stroke-width="1.6" stroke-dasharray="5 4"/>'
+    +'<text x="476" y="96" fill="#3DD68C" font-family="monospace" font-size="11">minimo a Vc 244</text>'
+    +'<circle id="ty_cp" cx="0" cy="0" r="6" fill="#5EC8F2"/>'
+    +'<text id="ty_ct" x="422" y="124" fill="#5EC8F2" font-family="monospace" font-size="17">—</text>'
+    +'<text x="406" y="352" fill="#6B6E76" font-family="monospace" font-size="10.5">120</text>'
+    +'<text x="624" y="352" fill="#6B6E76" font-family="monospace" font-size="10.5">360</text>',
+ sl:{min:120,max:360,val:200,step:5,lab:'Velocità di taglio Vc'},
+ anim:{da:160,a:340,dur:3600},
+ fatti:[['Durata del tagliente','ev'],['Pezzi per tagliente','ev'],['Costo al pezzo','ev']],
+ dis:function(v){
+   var V1=200, T1=20, TC1=2, CE=3, CM=1; /* 60 euro/h = 1 euro/min */
+   function dur(V){return T1*Math.pow(V1/V,4);}
+   function tcu(V){return TC1*V1/V;}
+   function pez(V){return dur(V)/tcu(V);}
+   function cos(V){return CE/pez(V)+CM*tcu(V);}
+   var xw=function(V){return 70+260*(V-120)/240;},
+       xc=function(V){return 406+242*(V-120)/240;},
+       yd=function(T){var l=Math.log(T)/Math.LN10; return 330-254*(l-0.2)/2.1;},
+       yc=function(C){return 330-254*(C-2.0)/1.6;};
+   var d='',c='',i,V;
+   for(i=0;i<=48;i++){ V=120+240*i/48;
+     d+=(i?' L':'M')+xw(V).toFixed(1)+' '+yd(dur(V)).toFixed(1);
+     c+=(i?' L':'M')+xc(V).toFixed(1)+' '+yc(cos(V)).toFixed(1); }
+   fset('ty_dc','d',d); fset('ty_cc','d',c);
+   fset('ty_mn','d','M'+xc(244).toFixed(1)+' 330 L'+xc(244).toFixed(1)+' 100');
+   fset('ty_dp','cx',xw(v)); fset('ty_dp','cy',yd(dur(v)));
+   fset('ty_cp','cx',xc(v)); fset('ty_cp','cy',yc(cos(v)));
+   ftxt('ty_dt',itc(dur(v).toFixed(1))+' min');
+   ftxt('ty_ct',itc(cos(v).toFixed(3))+' €');
+   return {val:'Vc '+v,
+           f:[itc(dur(v).toFixed(1))+'<small>min</small>',
+              itc(pez(v).toFixed(1))+'<small>pezzi</small>',
+              itc(cos(v).toFixed(3))+'<small>€</small>'],
+           caso:[['Vc',''+v,'m/min'],['Durata del tagliente',itc(dur(v).toFixed(1)),'min'],
+                 ['Tempo di taglio',itc(tcu(v).toFixed(2)),'min'],
+                 ['Pezzi per tagliente',itc(pez(v).toFixed(1)),''],
+                 ['Costo al pezzo',itc(cos(v).toFixed(3)),'€']],
+           porta:{mode:'turn',Dc:50,vc:v,fn:0.25,ap:2,re:0.8}};
+ },
+ punti:['La durata non cala in proporzione: cala con la <b>quarta potenza</b>. <b>+20%</b> di Vc e il tagliente dura <b>poco più della metà</b> (48%).',
+        'Eppure andare più piano non conviene: a Vc 160 il tagliente dura <b>49 minuti</b>, ma il costo al pezzo sale a <b>2,65 €</b> perché la macchina resta lì a girare.',
+        'Il minimo è a <b>Vc 244</b>, e intorno è piatto: fra 220 e 270 cambia pochi centesimi. È lì che conviene stare — non al massimo, non al minimo.'],
+ pulsante:'Carico la tornitura alla Vc che hai scelto'
+},
+/* --------------------------------------------------------------- 12 --- */
+{
+ id:'sbatt', tag:[['Perché succede','b'],['Fresatura','c']],
+ tit:'Sbattimento: un tagliente fa tutto il lavoro',
+ sub:'con lo sbattimento radiale il tagliente alto prende fz + TIR e quello basso fz − TIR · fresa Ø8 a due taglienti, fz 0,040',
+ occ:'<em>40 micron</em> di<br>sbattimento?<br>Tagliano in<br><i>uno solo</i>',
+ nm:'alto = fz + TIR · basso = fz − TIR · <b>la somma resta sempre 0,080</b>',
+ cop:'<circle cx="170" cy="180" r="96" fill="none" stroke="#3A3D44" stroke-width="2" stroke-dasharray="5 5"/>'
+    +'<circle cx="182" cy="180" r="96" fill="none" stroke="#F4C400" stroke-width="2.6"/>'
+    +'<circle cx="278" cy="180" r="8" fill="#F4C400"/>'
+    +'<circle cx="86" cy="180" r="8" fill="#3A3D44"/>'
+    +'<text x="196" y="306" fill="#F4C400" font-family="monospace" font-size="12">CARICO</text>'
+    +'<text x="36" y="306" fill="#6B6E76" font-family="monospace" font-size="12">A SPASSO</text>',
+ scena:'<text x="40" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">LA FRESA DI PUNTA · sbattimento ingrandito 800×</text>'
+    +'<rect x="40" y="72" width="356" height="296" rx="8" fill="#15161A" stroke="#23252A"/>'
+    +'<circle cx="218" cy="220" r="104" fill="none" stroke="#3A3D44" stroke-width="1.6" stroke-dasharray="5 5"/>'
+    +'<circle id="sb_ca" cx="218" cy="220" r="104" fill="none" stroke="#F4C400" stroke-width="1.6" opacity=".55"/>'
+    +'<circle id="sb_cb" cx="218" cy="220" r="104" fill="none" stroke="#5EC8F2" stroke-width="1.6" opacity=".55"/>'
+    +'<circle cx="218" cy="220" r="4" fill="#6B6E76"/>'
+    +'<circle id="sb_ta" cx="322" cy="220" r="9" fill="#F4C400"/>'
+    +'<circle id="sb_tb" cx="114" cy="220" r="9" fill="#5EC8F2"/>'
+    +'<text x="268" y="128" fill="#F4C400" font-family="monospace" font-size="11">tagliente alto</text>'
+    +'<text x="60" y="128" fill="#5EC8F2" font-family="monospace" font-size="11">tagliente basso</text>'
+    +'<text x="56" y="352" fill="#6B6E76" font-family="monospace" font-size="10.5">tratteggio: dove dovrebbero stare tutti e due</text>'
+    +'<text x="420" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">IL TRUCIOLO DI UN GIRO · 0,080 mm in tutto</text>'
+    +'<rect x="420" y="72" width="228" height="248" rx="6" fill="#26282E" stroke="#3A3D44"/>'
+    +'<rect id="sb_ba" x="420" y="72" width="228" height="124" fill="#F4C400"/>'
+    +'<rect id="sb_bb" x="420" y="196" width="228" height="124" fill="#5EC8F2"/>'
+    +'<text id="sb_la" x="534" y="0" fill="#1a1500" font-family="monospace" font-size="16" text-anchor="middle">—</text>'
+    +'<text id="sb_lb" x="534" y="0" fill="#07283a" font-family="monospace" font-size="16" text-anchor="middle">—</text>'
+    +'<text id="sb_z" x="420" y="350" fill="#fff" font-family="monospace" font-size="15">—</text>',
+ sl:{min:0,max:50,val:0,step:1,lab:'Sbattimento radiale TIR (micron)'},
+ anim:{da:0,a:46,dur:3200},
+ fatti:[['Tagliente carico','ev'],['Tagliente a spasso',''],['Taglienti al lavoro','ev']],
+ dis:function(v){
+   var FZ=0.040, T=v/1000;
+   var alto=Math.min(FZ+T,2*FZ), basso=Math.max(FZ-T,0);
+   var e=T*800*0.5;  /* mezzo TIR in px, ingrandito */
+   fset('sb_ca','r',104+e); fset('sb_cb','r',Math.max(6,104-e));
+   fset('sb_ta','cx',322+e); fset('sb_tb','cx',114+e);
+   var ha=248*alto/(2*FZ);
+   fset('sb_ba','height',ha); fset('sb_bb','y',72+ha); fset('sb_bb','height',248-ha);
+   fset('sb_la','y',72+ha/2+6); fset('sb_lb','y',72+ha+(248-ha)/2+6);
+   ftxt('sb_la',ha>26?itc(alto.toFixed(3)):'');
+   ftxt('sb_lb',(248-ha)>26?itc(basso.toFixed(3)):'');
+   var z=basso>1e-9?2:1;
+   ftxt('sb_z',z===2?'tagliano in due':'▲ taglia uno solo, con il doppio del truciolo');
+   return {val:v+' µm',
+           f:[itc(alto.toFixed(3))+'<small>mm</small>',
+              itc(basso.toFixed(3))+'<small>mm</small>',
+              z+'<small>su 2</small>'],
+           caso:[['Fresa Ø','8,00','mm'],['Taglienti','2',''],
+                 ['fz programmato','0,040','mm'],
+                 ['Sbattimento TIR',itc((v/1000).toFixed(3)),'mm'],
+                 ['Tagliente carico',itc(alto.toFixed(3)),'mm']],
+           porta:{mode:'mill',Dc:8,z:2,fz:+alto.toFixed(3),ap:4,ae:2,vc:120}};
+ },
+ punti:['Il truciolo che il giro deve portare via è sempre lo stesso: <b>0,080 mm</b>. Lo sbattimento non lo cambia, decide solo <b>come si divide</b>.',
+        'Quando il TIR arriva a <b>0,040</b>, cioè quanto l’fz, il tagliente basso non tocca più niente: resti con <b>un tagliente che fa il doppio</b>, e la fresa dura la metà o meno.',
+        'Un mandrino a calettamento sta sotto i <b>5 µm</b>, una pinza ER buona intorno ai <b>10</b>, una stanca passa i <b>30</b>. Su frese piccole è lì che se ne vanno i taglienti.'],
+ pulsante:'Carico la Ø8 col truciolo che prende davvero il tagliente carico'
+},
+/* --------------------------------------------------------------- 13 --- */
+{
+ id:'morsa', tag:[['Come funziona','a'],['Staffaggio','b']],
+ tit:'Per trattenere uno, devi stringere dieci',
+ sub:'il pezzo lo tiene l’attrito, non il serraggio · F = S·Fₜₐₕₗᵢₒ/μ con margine S 1,5 e taglio 1,4 kN',
+ occ:'Tagli con<br><em>1,4 kN</em>?<br>Devi stringere<br>con <i>14</i>',
+ nm:'F = S · Fₜ / μ · <b>le volte sono 1,5/μ: non dipendono da quanto tagli</b>',
+ cop:'<rect x="40" y="150" width="54" height="130" fill="#3A3D44"/>'
+    +'<rect x="246" y="150" width="54" height="130" fill="#3A3D44"/>'
+    +'<rect x="94" y="150" width="152" height="130" fill="#22242A" stroke="#55585F"/>'
+    +'<path d="M150 120 L286 120" stroke="#F4C400" stroke-width="3"/>'
+    +'<path d="M286 120 l-14 -7 l0 14 z" fill="#F4C400"/>'
+    +'<path d="M20 215 L54 215 M320 215 L286 215" stroke="#5EC8F2" stroke-width="4"/>'+'<path d="M54 215 l-13 -7 l0 14 z M286 215 l13 -7 l0 14 z" fill="#5EC8F2"/>'
+    +'<text x="150" y="104" fill="#F4C400" font-family="monospace" font-size="12">TAGLIO</text>'
+    +'<text x="40" y="320" fill="#5EC8F2" font-family="monospace" font-size="12">SERRAGGIO × 10</text>',
+ scena:'<text x="40" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">LA MORSA, DALL’ALTO · schizzo, non in scala</text>'
+    +'<rect x="40" y="72" width="356" height="296" rx="8" fill="#15161A" stroke="#23252A"/>'
+    +'<rect x="70" y="170" width="52" height="128" fill="#3A3D44"/>'
+    +'<rect x="314" y="170" width="52" height="128" fill="#3A3D44"/>'
+    +'<rect x="122" y="170" width="192" height="128" fill="#22242A" stroke="#55585F" stroke-width="1.4"/>'
+    +'<text x="140" y="240" fill="#6B6E76" font-family="monospace" font-size="12">PEZZO</text>'
+    +'<path d="M150 134 L330 134" stroke="#F4C400" stroke-width="3"/>'
+    +'<path d="M330 134 l-15 -8 l0 16 z" fill="#F4C400"/>'
+    +'<text x="150" y="120" fill="#F4C400" font-family="monospace" font-size="12">forza di taglio 1,4 kN</text>'
+    +'<path id="mo_s1" d="" stroke="#5EC8F2" stroke-width="4" fill="#5EC8F2"/>'
+    +'<path id="mo_s2" d="" stroke="#5EC8F2" stroke-width="4" fill="#5EC8F2"/>'
+    +'<text id="mo_st" x="218" y="332" fill="#5EC8F2" font-family="monospace" font-size="13" text-anchor="middle">—</text>'
+    +'<text x="420" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">QUANTO DEVI STRINGERE</text>'
+    +'<rect x="420" y="72" width="228" height="22" rx="4" fill="#26282E"/>'
+    +'<rect x="420" y="72" width="17" height="22" rx="4" fill="#F4C400"/>'
+    +'<text x="444" y="89" fill="#F4C400" font-family="monospace" font-size="11">taglio 1,4</text>'
+    +'<rect x="420" y="106" width="228" height="22" rx="4" fill="#26282E"/>'
+    +'<rect id="mo_bar" x="420" y="106" width="100" height="22" rx="4" fill="#5EC8F2"/>'
+    +'<text id="mo_bn" x="420" y="168" fill="#fff" font-family="monospace" font-size="27">—</text>'
+    +'<text id="mo_vo" x="420" y="200" fill="#5EC8F2" font-family="monospace" font-size="15">—</text>'
+    +'<path d="M420 224 L648 224" stroke="#2A2C32" stroke-width="1.2"/>'
+    +'<text x="420" y="252" fill="#8F9299" font-family="monospace" font-size="10.5">CON UNA MORSA DA 25 kN</text>'
+    +'<text id="mo_ok" x="420" y="284" fill="#3DD68C" font-family="monospace" font-size="17">—</text>'
+    +'<text id="mo_nt" x="420" y="320" fill="#8F9299" font-family="monospace" font-size="11">—</text>'
+    +'<text x="420" y="352" fill="#6B6E76" font-family="monospace" font-size="10.5">scala 0–30 kN</text>',
+ sl:{min:8,max:30,val:15,step:1,lab:'Coefficiente d’attrito (centesimi)'},
+ anim:{da:30,a:8,dur:3000},
+ fatti:[['Serraggio necessario','ev'],['Volte la forza di taglio','ev'],['Morsa da 25 kN','']],
+ dis:function(v){
+   var mu=v/100, FT=1400, S=1.5;
+   var F=S*FT/mu, volte=S/mu, basta=F<=25000;
+   fset('mo_bar','width',Math.max(4,228*Math.min(F,30000)/30000));
+   fset('mo_bar','fill',basta?'#5EC8F2':'#FF8A2B');
+   ftxt('mo_bn',itc((F/1000).toFixed(1))+' kN');
+   ftxt('mo_vo',itc(volte.toFixed(1))+'× la forza di taglio');
+   fset('mo_ok','fill',basta?'#3DD68C':'#FF8A2B');
+   ftxt('mo_ok',basta?'basta · margine '+itc((25000/F).toFixed(1))+'×':'non basta');
+   var g=14+Math.min(10,volte*0.6);  /* la coda resta dentro il riquadro 40..396 */
+   fset('mo_s1','d','M'+(68-g).toFixed(0)+' 234 L68 234 M68 234 l-12 -7 l0 14 z');
+   fset('mo_s2','d','M'+(368+g).toFixed(0)+' 234 L368 234 M368 234 l12 -7 l0 14 z');
+   ftxt('mo_st','serraggio '+itc((F/1000).toFixed(1))+' kN per lato');
+   ftxt('mo_nt',mu<=0.10?'ganasce lisce e un velo d’olio':(mu>=0.22?'ganasce rigate, pezzo pulito':'acciaio su acciaio, asciutto'));
+   return {val:'μ '+itc(mu.toFixed(2)),
+           f:[itc((F/1000).toFixed(1))+'<small>kN</small>',
+              itc(volte.toFixed(1))+'<small>×</small>',
+              basta?'basta':'non basta'],
+           caso:[['Forza di taglio','1,4','kN'],['Attrito fra ganasce e pezzo',itc(mu.toFixed(2)),''],
+                 ['Margine S','1,5',''],
+                 ['Serraggio necessario',itc((F/1000).toFixed(1)),'kN'],
+                 ['Volte il taglio',itc(volte.toFixed(1)),'×']],
+           porta:{mode:'mill',mat:'42CrMo4',Dc:16,z:3,fz:0.10,ap:10,ae:8,vc:150}};
+ },
+ punti:['Il pezzo non lo tiene la morsa: lo tiene <b>l’attrito</b> fra ganasce e pezzo. Il serraggio serve solo a generarlo, e ne torna indietro una frazione pari a μ.',
+        'Le volte sono <b>1,5/μ</b> e non dipendono da quanto stai tagliando: con μ 0,15 sono <b>dieci</b>, con un velo d’olio a μ 0,08 diventano <b>diciannove</b> e la morsa non ce la fa più.',
+        'La via d’uscita non è stringere di più, è <b>non chiedere all’attrito</b>: una battuta che prende la spinta di taglio toglie il problema, e le ganasce rigate alzano μ.'],
+ pulsante:'Carico la fresatura che genera quella forza di taglio'
+},
+/* --------------------------------------------------------------- 14 --- */
+{
+ id:'strum', tag:[['Scarto o passa?','b'],['Misura','c']],
+ tit:'Il calibro non può giudicare quella quota',
+ sub:'regola 10:1 · lo strumento deve risolvere un decimo della tolleranza · valori IT della fascia Ø30–50 della norma, gli stessi delle Tabelle',
+ occ:'<em>IT7</em> su Ø50?<br>Il calibro si mangia<br>il <i>40%</i>',
+ nm:'risoluzione ≤ tolleranza/10 · <b>il calibro diventa onesto solo da IT10 in su</b>',
+ cop:'<rect x="30" y="150" width="290" height="56" rx="6" fill="#26282E" stroke="#3A3D44"/>'
+    +'<rect x="30" y="150" width="116" height="56" rx="6" fill="#FF8A2B"/>'
+    +'<rect x="30" y="150" width="12" height="56" rx="4" fill="#3DD68C"/>'
+    +'<path d="M59 134 L59 220" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>'
+    +'<text x="30" y="124" fill="#8F9299" font-family="monospace" font-size="12">TOLLERANZA IT7</text>'
+    +'<text x="30" y="244" fill="#FF8A2B" font-family="monospace" font-size="12">CALIBRO  40%</text>'
+    +'<text x="30" y="272" fill="#3DD68C" font-family="monospace" font-size="12">MICROMETRO  4%</text>'
+    +'<text x="30" y="300" fill="#fff" font-family="monospace" font-size="11">tratteggio: limite 10:1</text>',
+ scena:'<text x="40" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">LA TOLLERANZA, SEMPRE LARGA UGUALE · Ø50 mm</text>'
+    +'<rect x="40" y="76" width="608" height="54" rx="6" fill="#2A2616" stroke="#F4C400" stroke-width="1.6"/>'
+    +'<text id="st_bt" x="344" y="110" fill="#F4C400" font-family="monospace" font-size="20" text-anchor="middle">—</text>'
+    +'<text id="st_tl" x="48" y="154" fill="#8F9299" font-family="monospace" font-size="13">—</text>'
+    +'<text x="40" y="196" fill="#FF8A2B" font-family="monospace" font-size="10.5">CALIBRO DIGITALE · risoluzione 10 µm</text>'
+    +'<rect x="40" y="206" width="608" height="44" rx="6" fill="#26282E" stroke="#3A3D44"/>'
+    +'<rect id="st_ca" x="40" y="206" width="200" height="44" rx="6" fill="#FF8A2B"/>'
+    +'<text id="st_cp" x="52" y="234" fill="#1a1500" font-family="monospace" font-size="16">—</text>'
+    +'<text x="40" y="288" fill="#3DD68C" font-family="monospace" font-size="10.5">MICROMETRO · risoluzione 1 µm</text>'
+    +'<rect x="40" y="298" width="608" height="44" rx="6" fill="#26282E" stroke="#3A3D44"/>'
+    +'<rect id="st_mi" x="40" y="298" width="20" height="44" rx="6" fill="#3DD68C"/>'
+    +'<text id="st_mp" x="52" y="326" fill="#fff" font-family="monospace" font-size="16">—</text>'
+    +'<path d="M101 206 L101 250 M101 298 L101 342" stroke="#fff" stroke-width="1.8" stroke-dasharray="5 4"/>'
+    +'<text x="108" y="368" fill="#fff" font-family="monospace" font-size="11">limite 10:1 · a destra lo strumento si mangia troppo</text>',
+ sl:{min:5,max:13,val:7,step:1,lab:'Grado di tolleranza IT'},
+ anim:{da:13,a:5,dur:3000},
+ fatti:[['Tolleranza su Ø50','ev'],['Risoluzione richiesta','ev'],['Se ne mangia il calibro','ev']],
+ dis:function(v){
+   var IT={5:11,6:16,7:25,8:39,9:62,10:100,11:160,12:250,13:390};
+   var tol=IT[v], req=tol/10, pc=1000/tol, pm=100/tol;
+   var wc=Math.min(608,608*10/tol), wm=Math.min(608,608*1/tol);
+   fset('st_ca','width',Math.max(6,wc)); fset('st_mi','width',Math.max(6,wm));
+   ftxt('st_bt','IT'+v+' = '+tol+' µm · tutta la tolleranza');
+   ftxt('st_tl','lo strumento dovrebbe risolvere '+itc(req.toFixed(1))+' µm');
+   var dentro=function(id,w,col,txt){
+     var ok=w>230;
+     fset(id,'x',ok?118:Math.min(Math.max(40+w+14,112),560));  /* mai sotto il tratteggio a 101 */
+     fset(id,'fill',ok?'#1a1500':col); ftxt(id,txt);
+   };
+   dentro('st_cp',wc,'#FF8A2B',itc(pc.toFixed(1))+'% della tolleranza');
+   dentro('st_mp',wm,'#3DD68C',itc(pm.toFixed(1))+'%');
+   fset('st_ca','fill',pc>10?'#FF8A2B':'#3DD68C');
+   return {val:'IT'+v,
+           f:[tol+'<small>µm</small>',
+              itc(req.toFixed(1))+'<small>µm</small>',
+              itc(pc.toFixed(1))+'<small>%</small>'],
+           caso:[['Diametro','50,0','mm'],['Grado','IT'+v,''],
+                 ['Tolleranza',''+tol,'µm'],
+                 ['Risoluzione 10:1',itc(req.toFixed(1)),'µm'],
+                 ['Strumento minimo',pc>10?'micrometro':'calibro','']],
+           porta:{mode:'turn',Dc:50,vc:220,fn:0.1,ap:0.5,re:0.8}};
+ },
+ punti:['La regola di officina è <b>10:1</b>: lo strumento deve risolvere <b>un decimo</b> della tolleranza, altrimenti non stai misurando il pezzo, stai misurando lo strumento.',
+        'Su Ø50 un <b>IT7</b> è 25 µm: il calibro, che legge a 10, se ne mangia il <b>40%</b>. Serve il micrometro, che si ferma al 4%.',
+        'Il calibro diventa onesto solo da <b>IT10</b> in giù di precisione (100 µm e oltre). Per tutto il resto la risposta a «scarto o passa?» non la può dare lui.'],
+ pulsante:'Carico la finitura su Ø50 · la tabella IT è in Tabelle'
 }];
 var LEZMAP=Object.create(null);
 (function(){for(var i=0;i<LEZ.length;i++)LEZMAP[LEZ[i].id]=LEZ[i];})();
