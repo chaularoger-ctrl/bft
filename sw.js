@@ -1,6 +1,6 @@
 /* Service worker BFT MATRIX — funzionamento offline e installazione PWA.
  * Cambia CACHE_VERSION quando aggiorni l'app per forzare il refresh della cache. */
-const CACHE_VERSION = 'bft-calc-v66';
+const CACHE_VERSION = 'bft-calc-v67';
 // Cache media separata e NON versionata: il video pesante sopravvive agli update dell'app.
 const MEDIA_CACHE = 'bft-media-v1';
 // Quanto si aspetta la rete per l'HTML prima di servire la cache (ms).
@@ -36,6 +36,33 @@ self.addEventListener('install', (event) => {
 });
 
 // La pagina chiede l'attivazione immediata quando l'utente tocca "Aggiorna".
+const _inCorso = Object.create(null);
+function scaricaIntero(c, u) {
+  if (_inCorso[u]) return;
+  _inCorso[u] = 1;
+  fetch(u).then((r) => (r && r.status === 200 ? c.put(u, r) : null))
+    .catch(() => {})
+    .then(() => { delete _inCorso[u]; });
+}
+function ritagliaIntervallo(res, range) {
+  const tipo = res.headers.get('Content-Type') || 'video/mp4';
+  return res.arrayBuffer().then((buf) => {
+    const tot = buf.byteLength;
+    const m = /bytes=(\d*)-(\d*)/.exec(range);
+    let a = m && m[1] ? parseInt(m[1], 10) : 0;
+    let b = m && m[2] ? parseInt(m[2], 10) : tot - 1;
+    if (!isFinite(a) || a < 0 || a >= tot) a = 0;
+    if (!isFinite(b) || b >= tot) b = tot - 1;
+    if (b < a) b = tot - 1;
+    const pezzo = buf.slice(a, b + 1);
+    return new Response(pezzo, {
+      status: 206, statusText: 'Partial Content',
+      headers: { 'Content-Type': tipo, 'Content-Length': String(pezzo.byteLength),
+                 'Content-Range': 'bytes ' + a + '-' + b + '/' + tot }
+    });
+  });
+}
+
 function precacheMedia() {
   return caches.open(MEDIA_CACHE).then((c) =>
     c.match('./media/hero.mp4').then((hit) => (hit ? null : c.add('./media/hero.mp4').catch(() => {})))
@@ -98,13 +125,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Media (video hero): cache separata, cache-first, nessuna rivalidazione (file pesante e immutabile).
+  // Media (video): cache separata, cache-first, nessuna rivalidazione (file pesanti e immutabili).
+  //
+  // ATTENZIONE AGLI INTERVALLI. Un <video> non scarica il file in un colpo: chiede
+  // pezzi con l'intestazione Range e si sente rispondere 206. La versione di prima
+  // metteva in cache solo le risposte 200, quindi i filmati delle lezioni non
+  // sarebbero MAI rimasti offline - che e' tutto il motivo per cui stanno dentro
+  // l'app. Adesso: se il filmato intero e' gia' in cache, l'intervallo lo si
+  // ritaglia da li'; se non c'e', si passa alla rete e intanto si scarica tutto
+  // una volta sola, in sottofondo.
   if (url.origin === self.location.origin && url.pathname.indexOf('/media/') !== -1) {
+    const range = req.headers.get('range');
     event.respondWith(
       caches.open(MEDIA_CACHE).then((c) =>
-        c.match(req).then((hit) => hit ||
-          fetch(req).then((res) => { if (res && res.status === 200) c.put(req, res.clone()).catch(() => {}); return res; })
-        )
+        c.match(req.url).then((hit) => {
+          if (hit) return range ? ritagliaIntervallo(hit, range) : hit;
+          if (range) { scaricaIntero(c, req.url); return fetch(req); }
+          return fetch(req).then((res) => {
+            if (res && res.status === 200) c.put(req.url, res.clone()).catch(() => {});
+            return res;
+          });
+        })
       )
     );
     return;

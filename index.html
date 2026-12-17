@@ -694,29 +694,18 @@ svg.chart .barval{fill:var(--text);font-weight:700}
 .fcop .mk{position:absolute;top:13px;right:14px;z-index:3;font-family:var(--display);font-weight:700;
   font-size:10px;letter-spacing:.14em;color:#8F9299}
 .fcop .mk b{color:#1a1500;background:var(--yellow);padding:1px 4px;border-radius:3px}
-/* I sottotitoli della lezione: stessa grammatica dei filmati verticali.
-   Il colore ha un significato: azzurro il problema, verde la correzione,
-   giallo il numero. L'altezza e' fissa, cosi' la pagina non salta quando la
-   battuta cambia. */
-.fsub{margin-top:14px; min-height:92px; display:flex; flex-direction:column;
-  justify-content:center; gap:10px; padding:14px 16px; border-radius:10px;
-  background:var(--card); border:1px solid var(--line-2)}
-.fsub #fSubT{font-family:var(--display); font-weight:700; font-size:25px;
-  line-height:1.16; letter-spacing:-.005em; color:var(--text); text-wrap:balance}
-.fsub #fSubT:empty::before{content:'\25b6  Avvia, e qui scorre il parlato';
-  font-family:var(--mono); font-weight:400; font-size:13px; letter-spacing:.02em;
-  color:var(--muted)}
-/* Solo la barra, NON gli <i> dei sottotitoli: senza il selettore stretto le
-   parole diventano blocchetti alti 4 px e il testo sparisce. */
-.fsub > i.fbar{display:block; height:4px; border-radius:3px; background:var(--line-2); overflow:hidden}
-.fsub > i.fbar b{display:block; height:100%; width:0; background:var(--yellow); transition:width .12s linear}
-#fSubT i{font-style:normal}
-#fSubT i.det{color:var(--text)}
-#fSubT i.acc{color:#5EC8F2}
-#fSubT i.ver{color:#3DD68C}
-#fSubT i.gia{color:var(--yellow)}
-#fSubT i.poi{color:var(--muted)}
-@media(max-width:700px){.fsub{min-height:80px} .fsub #fSubT{font-size:21px}}
+/* Il filmato della lezione. Verticale come uno short, quindi incorniciato e
+   non a tutta larghezza: a schermo largo starebbe alto duemila pixel. */
+.fvid{margin:0 0 22px}
+.fvid video{display:block;width:100%;max-width:300px;aspect-ratio:9/16;border-radius:14px;
+  border:1px solid var(--line-2);background:#0C111B}
+.fvnota{margin-top:10px;max-width:420px;font-family:var(--mono);font-size:11.5px;
+  line-height:1.6;color:var(--muted)}
+.fvnota b{color:var(--text)}
+@media(min-width:900px){
+  .fvid{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}
+  .fvnota{margin-top:0;align-self:center}
+}
 /* ---- Diretta ------------------------------------------------------------
    La vetrina serve per il monitor accanto alla macchina: via tutto, restano
    i numeri grossi e la cronologia. */
@@ -3367,14 +3356,10 @@ function mix(a,b,u){return a+(b-a)*u;}
 function eio(u){u=lcl(u);return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;}
 function eo(u){u=lcl(u);return 1-Math.pow(1-u,3);}
 
-/* STANDBY: la Formazione e' nascosta dalla home finche' i filmati veri non
-   sono dentro. Per riaccenderla si rimette false qui sotto.
-   Si puo' scavalcare da un dispositivo solo, per guardarla mentre e'
-   nascosta, senza rimetterla in piedi per tutti:
-     localStorage.bftcalc_formazione = 'apri'
-   Serve anche alle prove automatiche, che altrimenti non potrebbero
-   nemmeno aprire le lezioni. */
-var FORM_STANDBY=(function(){try{return localStorage.getItem('bftcalc_formazione')!=='apri';}catch(e){return true;}})();
+/* I filmati veri sono dentro, quindi la Formazione e' di nuovo in home.
+   L'interruttore resta, al contrario: per rimetterla in standby su un
+   dispositivo basta   localStorage.bftcalc_formazione = 'chiudi'   */
+var FORM_STANDBY=(function(){try{return localStorage.getItem('bftcalc_formazione')==='chiudi';}catch(e){return false;}})();
 
 var LEZ=[
 /* ---------------------------------------------------------------- 1 --- */
@@ -5543,18 +5528,9 @@ function formChiudi(){
   if(l){l.hidden=true; l.innerHTML='';}
   FDIS=null;
 }
-/* La battuta di questo istante, piu' la barra di avanzamento. */
-function fsub(C,t){
-  var e=$('#fSubT'); if(!e)return;
-  var k=-1,i;
-  for(i=0;i<C.par.length;i++) if(t>=C.par[i][0]) k=i;
-  e.innerHTML = k>=0 ? C.par[k][1] : '';
-  var b=$('#fBar'); if(b)b.style.width=(100*Math.min(t/C.dur,1)).toFixed(1)+'%';
-}
 function fstop(){
   if(FANIM){cancelAnimationFrame(FANIM); FANIM=null;}
   var b=$('#fGo'); if(b)b.textContent='▶ Avvia';
-  var st=$('#fSubT'); if(st)st.innerHTML='';
 }
 function formApri(id){
   var L=LEZMAP[id]; if(!L)return;
@@ -5569,20 +5545,26 @@ function formApri(id){
    +'<div class="sechead"><span class="eyebrow">'+esc(L.tag[0][0])+' · '+esc(L.tag[1][0])+'</span>'
    +'<h2>'+esc(L.tit)+'</h2><span class="sub">'+L.sub+'</span>'
    +'</div>'
+   +'<div class="fvid">'
+   +  '<video id="fVideo" controls playsinline preload="none" '
+   +    'poster="media/lezioni/'+esc(L.id)+'.jpg" '
+   +    'aria-label="'+esc(L.tit)+'">'
+   +    '<source src="media/lezioni/'+esc(L.id)+'.mp4" type="video/mp4">'
+   +  '</video>'
+   +  '<p class="fvnota">Il filmato ha i sottotitoli dentro: si guarda senza audio. '
+   +  'Pesa circa <b>1,7 MB</b> e si scarica solo quando lo apri; dopo resta '
+   +  'nel telefono e funziona anche senza linea.</p>'
+   +'</div>'
    +'<div class="fdue"><div><div class="scena">'
    + fsvg('fScena','0 0 680 400', L.scena)
    +'<div class="scmd"><label for="fSl">'+esc(L.sl.lab)+'</label>'
    +'<input id="fSl" type="range" min="'+L.sl.min+'" max="'+L.sl.max+'" step="'+L.sl.step+'" value="'+L.sl.val+'">'
    +'<span class="val" id="fVal">—</span>'
    +'<button id="fGo">▶ Avvia</button><button class="gh" id="fRs">↺</button></div>'
-   +(L.copione?'<div class="fsub" id="fSub" aria-live="polite"><span id="fSubT"></span>'
-     +'<i class="fbar"><b id="fBar"></b></i></div>':'')
    +'<dl class="sfatti">'+f+'</dl></div>'
-   +'<p class="nota" style="margin-top:18px"><b>È il filmato, ma disegnato.</b> '
-   +'Stesse parole e stessi tempi dello short verticale, sottotitoli compresi, '
-   +'ma pesa pochi kilobyte invece di qualche megabyte: resta nitido a ogni misura '
-   +'e funziona senza linea, perché è dentro l’app. '
-   +'Tocca il cursore quando vuoi: il parlato si ferma e il disegno resta nelle tue mani.</p></div>'
+   +'<p class="nota" style="margin-top:18px"><b>Questo è lo stesso caso del filmato, da toccare.</b> '
+   +'Stessi numeri: trascina il cursore e guardali cambiare, '
+   +'oppure premi Avvia e lasciali scorrere da soli.</p></div>'
    +'<aside><button class="fapri" id="fPorta"><b>Aprila nella calcolatrice →</b><small>'
    +esc(L.pulsante)+'</small></button>'
    +'<div class="scheda" id="fCaso"></div>'
@@ -5615,8 +5597,8 @@ function formApri(id){
       (function passo(ts){
         if(!t0)t0=ts;
         var t=(ts-t0)/1000;
-        if(t>=C.dur){ fsub(C,C.dur); FANIM=null; fstop(); return; }
-        sl.value=C.v(t); FDIS(); fsub(C,t);
+        if(t>=C.dur){ FANIM=null; fstop(); return; }
+        sl.value=C.v(t); FDIS();
         FANIM=requestAnimationFrame(passo);
       })(performance.now());
       return;
