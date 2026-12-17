@@ -3368,8 +3368,13 @@ function eio(u){u=lcl(u);return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;}
 function eo(u){u=lcl(u);return 1-Math.pow(1-u,3);}
 
 /* STANDBY: la Formazione e' nascosta dalla home finche' i filmati veri non
-   sono dentro. Per riaccenderla basta rimettere false. */
-var FORM_STANDBY=true;
+   sono dentro. Per riaccenderla si rimette false qui sotto.
+   Si puo' scavalcare da un dispositivo solo, per guardarla mentre e'
+   nascosta, senza rimetterla in piedi per tutti:
+     localStorage.bftcalc_formazione = 'apri'
+   Serve anche alle prove automatiche, che altrimenti non potrebbero
+   nemmeno aprire le lezioni. */
+var FORM_STANDBY=(function(){try{return localStorage.getItem('bftcalc_formazione')!=='apri';}catch(e){return true;}})();
 
 var LEZ=[
 /* ---------------------------------------------------------------- 1 --- */
