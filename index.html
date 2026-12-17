@@ -1141,7 +1141,7 @@ footer b{color:var(--text)}
       </div>
     </div>
 
-    <div class="hubcard">
+    <div class="hubcard" id="cardForm">
       <button class="top" data-go="form">
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5h7a2 2 0 0 1 2 2v12a1.6 1.6 0 0 0-1.6-1.6H3z"/><path d="M21 5.5h-7a2 2 0 0 0-2 2v12a1.6 1.6 0 0 1 1.6-1.6H21z"/><path d="M16 9.5h2.5M16 12.5h2.5"/></svg></span>
         <span class="ttx"><span class="h">Formazione</span><span class="p">Lezioni brevi · si toccano, non si guardano</span></span>
@@ -1692,7 +1692,7 @@ function render(){
   else {$$('.tsub').forEach(function(x){x.classList.toggle('on',x.id==='tab-'+V.tsub);});}
   buildCrumb(); persistNav(); window.scrollTo(0,0);
 }
-function go(v){V.view=v; render();}
+function go(v){ if(v==='form'&&FORM_STANDBY)v='home'; V.view=v; render();}
 $$('[data-go]').forEach(function(b){b.addEventListener('click',function(){
   var v=b.getAttribute('data-go'),mode=b.getAttribute('data-mode'),sub=b.getAttribute('data-sub');
   if(mode)V.mode=mode; if(sub)V.tsub=sub; go(v);});});
@@ -3116,6 +3116,8 @@ function archInit(){
     var fs=$('#fSort'); if(fs)fs.value='date_desc'; renderArchive();});
   if($('#archExport'))$('#archExport').addEventListener('click',exportArchive);
   dirInit();
+  if(FORM_STANDBY){var cf=$('#cardForm'); if(cf)cf.hidden=true;
+    if(V.view==='form')V.view='home';}
   if($('#archImport'))$('#archImport').addEventListener('click',function(){var f=$('#archFile'); if(f)f.click();});
   if($('#archFile'))$('#archFile').addEventListener('change',function(){ if(this.files&&this.files[0])importArchive(this.files[0]); this.value=''; });
   if($('#archSyncBtn'))$('#archSyncBtn').addEventListener('click',function(){syncNow();});
@@ -3364,6 +3366,10 @@ function lcl(u){return u<0?0:u>1?1:u;}
 function mix(a,b,u){return a+(b-a)*u;}
 function eio(u){u=lcl(u);return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;}
 function eo(u){u=lcl(u);return 1-Math.pow(1-u,3);}
+
+/* STANDBY: la Formazione e' nascosta dalla home finche' i filmati veri non
+   sono dentro. Per riaccenderla basta rimettere false. */
+var FORM_STANDBY=true;
 
 var LEZ=[
 /* ---------------------------------------------------------------- 1 --- */
