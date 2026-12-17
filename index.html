@@ -4114,6 +4114,428 @@ var LEZ=[
         'Su Ø50 un <b>IT7</b> è 25 µm: il calibro, che legge a 10, se ne mangia il <b>40%</b>. Serve il micrometro, che si ferma al 4%.',
         'Il calibro diventa onesto solo da <b>IT10</b> in giù di precisione (100 µm e oltre). Per tutto il resto la risposta a «scarto o passa?» non la può dare lui.'],
  pulsante:'Carico la finitura su Ø50 · la tabella IT è in Tabelle'
+},
+/* --------------------------------------------------------------- 15 --- */
+{
+ id:'snello', tag:[['Perché succede','b'],['Tornitura','c']],
+ tit:'Raggio punta grande, pezzo che scappa',
+ sub:'col raggio punta la forza si gira di lato · spinta/avanzamento = cotg κ, con κ = atan(aₚ/√(2rₑaₚ − aₚ²)) · aₚ 0,30',
+ occ:'Pezzo snello<br>che <em>vibra</em>?<br>Il raggio punta<br>spinge <i>il doppio</i>',
+ nm:'a aₚ 0,30 da rₑ 0,4 a rₑ 1,2 la spinta laterale <b>raddoppia</b>',
+ cop:'<path d="M30 300 L320 300" stroke="#55585F" stroke-width="1.4"/>'
+    +'<rect x="30" y="236" width="290" height="64" fill="#22242A" stroke="#3A3D44"/>'
+    +'<path d="M150 236 A 72 72 0 0 1 222 164" fill="none" stroke="#F4C400" stroke-width="3.4"/>'
+    +'<path d="M186 200 L112 200" stroke="#5EC8F2" stroke-width="3.4"/>'
+    +'<path d="M112 200 l15 -8 l0 16 z" fill="#5EC8F2"/>'
+    +'<path d="M186 200 L186 128" stroke="#F4C400" stroke-width="3.4"/>'
+    +'<path d="M186 128 l-8 15 l16 0 z" fill="#F4C400"/>'
+    +'<text x="30" y="110" fill="#F4C400" font-family="monospace" font-size="12">SPINTA DI LATO</text>'
+    +'<text x="30" y="332" fill="#5EC8F2" font-family="monospace" font-size="12">AVANZAMENTO</text>',
+ scena:'<text x="40" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">LA PUNTA DELL’INSERTO · ingrandita, schizzo non in scala</text>'
+    +'<rect x="40" y="72" width="356" height="296" rx="8" fill="#15161A" stroke="#23252A"/>'
+    +'<rect x="60" y="250" width="316" height="100" fill="#22242A" stroke="#3A3D44" stroke-width="1.4"/>'
+    +'<text x="72" y="332" fill="#6B6E76" font-family="monospace" font-size="11">PEZZO</text>'
+    +'<path d="M60 250 L376 250" stroke="#55585F" stroke-width="1.6"/>'
+    +'<path id="sn_ar" d="" fill="none" stroke="#F4C400" stroke-width="3"/>'
+    +'<path id="sn_co" d="" stroke="#8F9299" stroke-width="1.6" stroke-dasharray="5 4"/>'
+    +'<path id="sn_fp" d="" stroke="#F4C400" stroke-width="3.4" fill="#F4C400"/>'
+    +'<path id="sn_ff" d="" stroke="#5EC8F2" stroke-width="3.4" fill="#5EC8F2"/>'
+    +'<text id="sn_ka" x="0" y="0" fill="#8F9299" font-family="monospace" font-size="13">—</text>'
+    +'<text x="420" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">DOVE VA A FINIRE LA FORZA</text>'
+    +'<text x="420" y="92" fill="#5EC8F2" font-family="monospace" font-size="11">AVANZAMENTO · lungo l’asse</text>'
+    +'<rect x="420" y="102" width="228" height="24" rx="4" fill="#26282E"/>'
+    +'<rect x="420" y="102" width="68" height="24" rx="4" fill="#5EC8F2"/>'
+    +'<text x="420" y="160" fill="#F4C400" font-family="monospace" font-size="11">SPINTA DI LATO · che fa vibrare</text>'
+    +'<rect x="420" y="170" width="228" height="24" rx="4" fill="#26282E"/>'
+    +'<rect id="sn_bp" x="420" y="170" width="140" height="24" rx="4" fill="#F4C400"/>'
+    +'<text id="sn_vo" x="420" y="246" fill="#fff" font-family="monospace" font-size="30">—</text>'
+    +'<text x="420" y="274" fill="#8F9299" font-family="monospace" font-size="11.5">volte l’avanzamento</text>'
+    +'<path d="M420 296 L648 296" stroke="#2A2C32" stroke-width="1.2"/>'
+    +'<text id="sn_nt" x="420" y="326" fill="#8F9299" font-family="monospace" font-size="11.5">—</text>'
+    +'<text x="420" y="356" fill="#6B6E76" font-family="monospace" font-size="10.5">a aₚ = rₑ il rapporto vale 1,00 esatto</text>',
+ sl:{min:2,max:20,val:8,step:1,lab:'Raggio punta rₑ (decimi di mm)'},
+ anim:{da:2,a:20,dur:3200},
+ fatti:[['Angolo di registrazione κ',''],['Spinta / avanzamento','ev'],['Rispetto a rₑ 0,4','ev']],
+ dis:function(v){
+   var re=v/10, ap=0.30;
+   var ka=Math.atan2(ap,Math.sqrt(Math.max(2*re*ap-ap*ap,1e-12))), rap=1/Math.tan(ka);
+   var ka0=Math.atan2(ap,Math.sqrt(2*0.4*ap-ap*ap)), rap0=1/Math.tan(ka0);
+   /* la punta: arco di raggio re, scala 108 px/mm, centro a 250 - re */
+   var S=108, cx=218, cy=250-re*S, R=re*S;
+   var xs=Math.sqrt(Math.max(R*R-(R-ap*S)*(R-ap*S),0));
+   var d='', i, N=36, a0=Math.asin(Math.min(xs/R,1));
+   for(i=0;i<=N;i++){ var a=-a0+2*a0*i/N; d+=(i?' L':'M')+(cx+R*Math.sin(a)).toFixed(1)+' '+(cy+R*Math.cos(a)).toFixed(1); }
+   fset('sn_ar','d',d);
+   fset('sn_co','d','M'+(cx-xs).toFixed(1)+' 250 L'+cx+' '+(cy+R).toFixed(1));
+   fset('sn_ka','x',Math.max(66,cx-xs-56)); fset('sn_ka','y',238);
+   ftxt('sn_ka','κ '+Math.round(ka*180/Math.PI)+'°');
+   var L=Math.min(150,34+rap*34);
+   fset('sn_ff','d','M218 210 L'+(218-62)+' 210 M'+(218-62)+' 210 l14 -8 l0 16 z');
+   fset('sn_fp','d','M218 210 L218 '+(210-L).toFixed(0)+' M218 '+(210-L).toFixed(0)+' l-8 14 l16 0 z');
+   fset('sn_bp','width',Math.max(6,Math.min(228,68*rap)));
+   ftxt('sn_vo',itc(rap.toFixed(2))+'×');
+   ftxt('sn_nt',rap>=2.4?'▲ la forza spinge quasi tutta di lato':(rap<=1.3?'la forza lavora quasi tutta lungo l’asse':'metà e metà'));
+   return {val:'rₑ '+itc(re.toFixed(1))+' mm',
+           f:[Math.round(ka*180/Math.PI)+'<small>°</small>',
+              itc(rap.toFixed(2))+'<small>×</small>',
+              itc((rap/rap0).toFixed(2))+'<small>×</small>'],
+           caso:[['Profondità aₚ','0,30','mm'],['Raggio punta rₑ',itc(re.toFixed(1)),'mm'],
+                 ['Angolo κ',''+Math.round(ka*180/Math.PI),'°'],
+                 ['Spinta / avanzamento',itc(rap.toFixed(2)),'×'],
+                 ['Rispetto a rₑ 0,4',itc((rap/rap0).toFixed(2)),'×']],
+           porta:{mode:'turn',Dc:20,vc:220,fn:0.15,ap:0.3,re:+re.toFixed(1)}};
+ },
+ punti:['Sotto il raggio punta non esiste un angolo di registrazione fisso: ne esiste uno <b>effettivo</b>, che si appiattisce man mano che la passata è piccola rispetto al raggio.',
+        'Appiattito l’angolo, la forza smette di spingere lungo l’asse e comincia a spingere <b>di lato</b>: da rₑ 0,4 a rₑ 1,2, a pari passata, la spinta laterale <b>raddoppia</b>.',
+        'Su un pezzo snello è quella spinta che fa vibrare. La via d’uscita è il contrario dell’istinto: raggio punta <b>più piccolo</b>, oppure passata più profonda del raggio.'],
+ pulsante:'Carico la tornitura col raggio punta che hai scelto'
+},
+/* --------------------------------------------------------------- 16 --- */
+{
+ id:'foro', tag:[['Scarto o passa?','b'],['Foratura','c']],
+ tit:'La punta che sbatte apre il foro',
+ sub:'la punta che gira fuori asse spazza un cerchio più grande di sé · Ø foro = Ø punta + TIR, esatto · punta Ø8, H8 = 22 µm',
+ occ:'<em>22 micron</em><br>di sbattimento?<br>Hai già finito<br>tutta la <i>H8</i>',
+ nm:'Ø foro = Ø punta + TIR · <b>non è un di più di sicurezza, è una somma</b>',
+ cop:'<circle cx="170" cy="180" r="104" fill="none" stroke="#5EC8F2" stroke-width="2.4" stroke-dasharray="6 5"/>'
+    +'<circle cx="186" cy="180" r="88" fill="#F4C400" opacity=".16"/>'
+    +'<circle cx="186" cy="180" r="88" fill="none" stroke="#F4C400" stroke-width="2.8"/>'
+    +'<circle cx="170" cy="180" r="4" fill="#8F9299"/>'
+    +'<text x="24" y="314" fill="#5EC8F2" font-family="monospace" font-size="12">IL FORO CHE ESCE</text>'
+    +'<text x="24" y="70" fill="#F4C400" font-family="monospace" font-size="12">LA PUNTA</text>',
+ scena:'<text x="40" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">DALL’ALTO · sbattimento ingrandito 20×</text>'
+    +'<rect x="40" y="72" width="356" height="296" rx="8" fill="#15161A" stroke="#23252A"/>'
+    +'<circle id="fo_bu" cx="218" cy="220" r="110" fill="#5EC8F2" opacity=".12"/>'
+    +'<circle id="fo_bo" cx="218" cy="220" r="110" fill="none" stroke="#5EC8F2" stroke-width="2.4" stroke-dasharray="6 5"/>'
+    +'<circle id="fo_pu" cx="218" cy="220" r="110" fill="#F4C400" opacity=".18"/>'
+    +'<circle id="fo_pl" cx="218" cy="220" r="110" fill="none" stroke="#F4C400" stroke-width="2.6"/>'
+    +'<circle cx="218" cy="220" r="4" fill="#8F9299"/>'
+    +'<text x="60" y="110" fill="#5EC8F2" font-family="monospace" font-size="11">il foro che esce</text>'
+    +'<text x="60" y="352" fill="#F4C400" font-family="monospace" font-size="11">la punta, Ø 8,000</text>'
+    +'<text x="420" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">IL FORO CHE TI RITROVI</text>'
+    +'<text id="fo_dn" x="420" y="112" fill="#fff" font-family="monospace" font-size="34">—</text>'
+    +'<text id="fo_dd" x="420" y="144" fill="#8F9299" font-family="monospace" font-size="12.5">—</text>'
+    +'<text x="420" y="188" fill="#8F9299" font-family="monospace" font-size="10.5">LA H8 SU Ø8 · 22 µm in tutto</text>'
+    +'<rect x="420" y="200" width="228" height="34" rx="5" fill="#26282E" stroke="#3A3D44"/>'
+    +'<rect id="fo_ba" x="420" y="200" width="20" height="34" rx="5" fill="#3DD68C"/>'
+    +'<text id="fo_bp" x="430" y="223" fill="#06301D" font-family="monospace" font-size="14">—</text>'
+    +'<text id="fo_ok" x="420" y="276" fill="#3DD68C" font-family="monospace" font-size="19">—</text>'
+    +'<path d="M420 300 L648 300" stroke="#2A2C32" stroke-width="1.2"/>'
+    +'<text id="fo_nt" x="420" y="330" fill="#8F9299" font-family="monospace" font-size="11">—</text>'
+    +'<text x="420" y="356" fill="#6B6E76" font-family="monospace" font-size="10.5">l’alesatore non lo raddrizza: segue il foro</text>',
+ sl:{min:0,max:100,val:0,step:2,lab:'Sbattimento della punta TIR (micron)'},
+ anim:{da:0,a:90,dur:3200},
+ fatti:[['Ø del foro','ev'],['Sopra il nominale','ev'],['Della H8 (22 micron)','ev']],
+ dis:function(v){
+   var D=8, tir=v/1000, foro=D+tir, H8=22;
+   var pc=tir*1000/H8*100, dentro=tir*1000<=H8;
+   var Rp=104, Rf=Rp*foro/D;             /* raggi a schermo */
+   var e=(Rf-Rp);                         /* lo scarto, gia' ingrandito dal rapporto */
+   fset('fo_pu','r',Rp); fset('fo_pl','r',Rp);
+   fset('fo_pu','cx',218+e*4); fset('fo_pl','cx',218+e*4);
+   fset('fo_bu','r',Rp+e*4); fset('fo_bo','r',Rp+e*4);
+   ftxt('fo_dn','Ø '+itc(foro.toFixed(3))+' mm');
+   ftxt('fo_dd',tir>0?'+ '+Math.round(tir*1000)+' µm sopra il nominale':'nessuno sbattimento: Ø 8,000');
+   fset('fo_ba','width',Math.max(8,Math.min(228,228*pc/100)));
+   fset('fo_ba','fill',dentro?'#3DD68C':'#FF8A2B');
+   ftxt('fo_bp',pc>=18?itc(pc.toFixed(0))+'%':'');
+   fset('fo_ok','fill',dentro?'#3DD68C':'#FF8A2B');
+   ftxt('fo_ok',dentro?'dentro la H8':'fuori: scarto');
+   ftxt('fo_nt',tir*1000<10?'un mandrino in ordine sta qui':(tir*1000<=22?'▲ stai consumando la tolleranza':'▲ il foro è fuori misura in partenza'));
+   return {val:Math.round(v)+' µm',
+           f:[itc(foro.toFixed(3))+'<small>mm</small>',
+              '+'+Math.round(tir*1000)+'<small>µm</small>',
+              itc(pc.toFixed(0))+'<small>%</small>'],
+           caso:[['Ø della punta','8,000','mm'],['Sbattimento TIR',''+Math.round(v),'µm'],
+                 ['Ø del foro',itc(foro.toFixed(3)),'mm'],
+                 ['Tolleranza H8','22','µm'],
+                 ['Consumata',itc(pc.toFixed(0)),'%']],
+           porta:{mode:'drill',Dc:8,vc:80,fn:0.15}};
+ },
+ punti:['Una punta che gira fuori asse non fa un foro storto: ne fa uno <b>più grande</b>. Il tagliente alto spazza un cerchio di raggio maggiore, e il foro esce di Ø punta + TIR. È una somma, non un margine.',
+        'Su Ø8 la <b>H8 vale 22 µm</b> in tutto: ventidue micron di sbattimento, e la tolleranza è finita prima ancora di contare usura, temperatura e flessione.',
+        'L’alesatore non raddrizza niente: <b>segue il foro</b> che trova. Se il preforo è fuori asse, la misura la decide il mandrino, non l’utensile.'],
+ pulsante:'Carico la foratura Ø8 nella calcolatrice'
+},
+/* --------------------------------------------------------------- 17 --- */
+{
+ id:'raggio', tag:[['Perché succede','b'],['Fresatura','c']],
+ tit:'Nel raggio interno il tagliente corre',
+ sub:'il controllo tiene l’avanzamento al <b>centro</b> della fresa, non al tagliente · al tagliente va per R/(R−r) · fresa Ø8',
+ occ:'Raggio interno<br>da <em>5 mm</em>?<br>Il tagliente va<br><i>cinque volte</i>',
+ nm:'tagliente = programmato · R/(R−r) · <b>il centro percorre molto meno strada</b>',
+ cop:'<circle cx="176" cy="180" r="124" fill="none" stroke="#5EC8F2" stroke-width="2.8"/>'
+    +'<circle cx="176" cy="180" r="62" fill="none" stroke="#8F9299" stroke-width="2" stroke-dasharray="6 5"/>'
+    +'<circle cx="238" cy="180" r="62" fill="#F4C400" opacity=".18"/>'
+    +'<circle cx="238" cy="180" r="62" fill="none" stroke="#F4C400" stroke-width="2.6"/>'
+    +'<text x="24" y="60" fill="#5EC8F2" font-family="monospace" font-size="12">STRADA DEL TAGLIENTE</text>'
+    +'<text x="24" y="330" fill="#8F9299" font-family="monospace" font-size="12">STRADA DEL CENTRO</text>',
+ scena:'<text x="40" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">DALL’ALTO · la tasca e la fresa Ø8</text>'
+    +'<rect x="40" y="72" width="356" height="296" rx="8" fill="#15161A" stroke="#23252A"/>'
+    +'<circle id="ra_ta" cx="218" cy="220" r="120" fill="#1B1D22" stroke="#5EC8F2" stroke-width="2.6"/>'
+    +'<circle id="ra_ce" cx="218" cy="220" r="60" fill="none" stroke="#8F9299" stroke-width="1.8" stroke-dasharray="6 5"/>'
+    +'<circle id="ra_fr" cx="278" cy="220" r="60" fill="#F4C400" opacity=".18"/>'
+    +'<circle id="ra_fl" cx="278" cy="220" r="60" fill="none" stroke="#F4C400" stroke-width="2.4"/>'
+    +'<circle id="ra_fc" cx="278" cy="220" r="4" fill="#8F9299"/>'
+    +'<text id="ra_rt" x="60" y="110" fill="#5EC8F2" font-family="monospace" font-size="11.5">—</text>'
+    +'<text x="60" y="352" fill="#8F9299" font-family="monospace" font-size="11">tratteggio: dove va il centro</text>'
+    +'<text x="420" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">AVANZAMENTO PROGRAMMATO · 800 mm/min</text>'
+    +'<rect x="420" y="70" width="228" height="22" rx="4" fill="#26282E"/>'
+    +'<rect x="420" y="70" width="76" height="22" rx="4" fill="#8F9299"/>'
+    +'<text x="420" y="130" fill="#F4C400" font-family="monospace" font-size="10.5">QUELLO CHE PRENDE IL TAGLIENTE</text>'
+    +'<rect x="420" y="142" width="228" height="22" rx="4" fill="#26282E"/>'
+    +'<rect id="ra_bt" x="420" y="142" width="128" height="22" rx="4" fill="#F4C400"/>'
+    +'<text id="ra_vf" x="420" y="206" fill="#fff" font-family="monospace" font-size="27">—</text>'
+    +'<text id="ra_vo" x="420" y="238" fill="#F4C400" font-family="monospace" font-size="16">—</text>'
+    +'<path d="M420 262 L648 262" stroke="#2A2C32" stroke-width="1.2"/>'
+    +'<text x="420" y="292" fill="#8F9299" font-family="monospace" font-size="10.5">PER NON SFONDARE, PROGRAMMA</text>'
+    +'<text id="ra_co" x="420" y="324" fill="#3DD68C" font-family="monospace" font-size="21">—</text>'
+    +'<text x="420" y="356" fill="#6B6E76" font-family="monospace" font-size="10.5">sul dritto il rapporto vale 1,00</text>',
+ sl:{min:45,max:600,val:100,step:5,lab:'Raggio interno della tasca R (decimi di mm)'},
+ anim:{da:600,a:45,dur:3600},
+ fatti:[['Al tagliente','ev'],['Volte il programmato','ev'],['Da programmare','ev']],
+ dis:function(v){
+   var R=v/10, r=4, VF=800;
+   var k=R/(R-r), vft=VF*k, corr=VF/k;
+   var S=120/Math.max(R,9);               /* la tasca al massimo riempie il riquadro */
+   var Rp=R*S, rp=r*S, cp=Math.max(0,(R-r)*S);
+   fset('ra_ta','r',Rp); fset('ra_ce','r',cp);
+   fset('ra_fr','r',rp); fset('ra_fl','r',rp);
+   fset('ra_fr','cx',218+cp); fset('ra_fl','cx',218+cp); fset('ra_fc','cx',218+cp);
+   ftxt('ra_rt','R '+itc(R.toFixed(1))+' mm · fresa Ø8');
+   fset('ra_bt','width',Math.max(6,Math.min(228,76*k)));
+   fset('ra_bt','fill',k>=2?'#FF8A2B':'#F4C400');
+   ftxt('ra_vf',Math.round(vft).toLocaleString('it-IT')+' mm/min');
+   ftxt('ra_vo',itc(k.toFixed(2))+'× il programmato');
+   ftxt('ra_co',Math.round(corr).toLocaleString('it-IT')+' mm/min');
+   return {val:'R '+itc(R.toFixed(1))+' mm',
+           f:[Math.round(vft).toLocaleString('it-IT')+'<small>mm/min</small>',
+              itc(k.toFixed(2))+'<small>×</small>',
+              Math.round(corr).toLocaleString('it-IT')+'<small>mm/min</small>'],
+           caso:[['Fresa Ø','8,00','mm'],['Raggio interno R',itc(R.toFixed(1)),'mm'],
+                 ['Programmato','800','mm/min'],
+                 ['Al tagliente',Math.round(vft).toLocaleString('it-IT'),'mm/min'],
+                 ['Da programmare',Math.round(corr).toLocaleString('it-IT'),'mm/min']],
+           porta:{mode:'mill',Dc:8,z:3,ap:4,ae:3,fz:+(corr/(3*4500)).toFixed(3),vc:113}};
+ },
+ punti:['Il controllo numerico tiene l’avanzamento sul <b>centro utensile</b>. In un raggio interno il centro percorre un cerchio più piccolo del tagliente, e quindi il tagliente è costretto a correre di più.',
+        'Il fattore è <b>R/(R−r)</b> e esplode quando il raggio si avvicina a quello della fresa: con Ø8 in un raggio da 6 mm il tagliente va <b>tre volte</b>, a 5 mm <b>cinque volte</b>.',
+        'È lì che le frese si rompono negli angoli, non sul dritto. O si rallenta nel raggio, o si usa una fresa più piccola: sul dritto il rapporto torna <b>1,00</b>.'],
+ pulsante:'Carico la fresatura con l’avanzamento già corretto per il raggio'
+},
+/* --------------------------------------------------------------- 18 --- */
+{
+ id:'deff', tag:[['Come funziona','a'],['Fresatura','b']],
+ tit:'La sferica non taglia col suo diametro',
+ sub:'a poca profondità tocca il pezzo con una corda, non col diametro · Øₑᶠᶠ = 2√(aₚ(Ø − aₚ)) · sferica Ø10',
+ occ:'Sferica <em>Ø10</em><br>a 0,5 di fondo?<br>Tagli al<br><i>44%</i> della Vc',
+ nm:'Øₑᶠᶠ = 2√(aₚ(Ø − aₚ)) · <b>la Vc che hai scritto non è quella che taglia</b>',
+ cop:'<path d="M20 252 L320 252" stroke="#55585F" stroke-width="1.6"/>'
+    +'<rect x="20" y="252" width="300" height="60" fill="#22242A" stroke="#3A3D44"/>'
+    +'<circle cx="170" cy="162" r="106" fill="none" stroke="#3A3D44" stroke-width="2" stroke-dasharray="6 5"/>'
+    +'<path d="M106 252 A 106 106 0 0 1 234 252" fill="none" stroke="#F4C400" stroke-width="3.4"/>'
+    +'<path d="M106 252 L234 252" stroke="#5EC8F2" stroke-width="4"/>'
+    +'<text x="20" y="300" fill="#5EC8F2" font-family="monospace" font-size="12">QUESTO TAGLIA</text>'
+    +'<text x="20" y="60" fill="#8F9299" font-family="monospace" font-size="12">NON QUESTO</text>',
+ scena:'<text x="40" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">LA SFERICA DI FIANCO · scala vera</text>'
+    +'<rect x="40" y="72" width="356" height="296" rx="8" fill="#15161A" stroke="#23252A"/>'
+    +'<circle cx="218" cy="200" r="110" fill="none" stroke="#3A3D44" stroke-width="1.8" stroke-dasharray="6 5"/>'
+    +'<rect id="de_pz" x="60" y="310" width="316" height="50" fill="#22242A" stroke="#3A3D44" stroke-width="1.4"/>'
+    +'<path id="de_ca" d="" fill="#F4C400" opacity=".22"/>'
+    +'<path id="de_ar" d="" fill="none" stroke="#F4C400" stroke-width="3"/>'
+    +'<path id="de_su" d="" stroke="#55585F" stroke-width="1.6"/>'
+    +'<path id="de_ch" d="" stroke="#5EC8F2" stroke-width="5"/>'
+    +'<text id="de_lb" x="218" y="0" fill="#5EC8F2" font-family="monospace" font-size="14" text-anchor="middle">—</text>'
+    +'<text x="60" y="360" fill="#6B6E76" font-family="monospace" font-size="11">tratteggio: il Ø nominale, 10 mm</text>'
+    +'<text x="420" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">Ø CHE TAGLIA DAVVERO</text>'
+    +'<text id="de_dn" x="420" y="106" fill="#5EC8F2" font-family="monospace" font-size="31">—</text>'
+    +'<text x="420" y="150" fill="#8F9299" font-family="monospace" font-size="10.5">Vc IMPOSTATA · 200 m/min</text>'
+    +'<rect x="420" y="162" width="228" height="22" rx="4" fill="#26282E"/>'
+    +'<rect x="420" y="162" width="228" height="22" rx="4" fill="#3A3D44"/>'
+    +'<text x="420" y="220" fill="#F4C400" font-family="monospace" font-size="10.5">Vc CHE OTTIENI</text>'
+    +'<rect x="420" y="232" width="228" height="22" rx="4" fill="#26282E"/>'
+    +'<rect id="de_bv" x="420" y="232" width="100" height="22" rx="4" fill="#F4C400"/>'
+    +'<text id="de_vc" x="420" y="292" fill="#fff" font-family="monospace" font-size="28">—</text>'
+    +'<text id="de_pc" x="420" y="322" fill="#F4C400" font-family="monospace" font-size="15">—</text>'
+    +'<text x="420" y="356" fill="#6B6E76" font-family="monospace" font-size="10.5">a aₚ = Ø/2 il Ø effettivo torna 10,00</text>',
+ sl:{min:1,max:50,val:5,step:1,lab:'Profondità di passata aₚ (decimi di mm)'},
+ anim:{da:50,a:1,dur:3400},
+ fatti:[['Ø effettivo','ev'],['Vc che ottieni','ev'],['Della Vc impostata','ev']],
+ dis:function(v){
+   var D=10, ap=v/10, VC=200;
+   var de=2*Math.sqrt(ap*(D-ap)), vcr=VC*de/D;
+   var S=22, R=110, cx=218, cy=200;      /* 22 px/mm, sfera r=110 px = 5 mm */
+   var ys=cy+R-ap*S;                      /* quota della superficie */
+   var half=de/2*S;
+   fset('de_pz','y',ys); fset('de_pz','height',Math.max(8,368-ys));
+   fset('de_su','d','M60 '+ys.toFixed(1)+' L376 '+ys.toFixed(1));
+   var a0=Math.asin(Math.min(half/R,1)), d='', i, N=34;
+   for(i=0;i<=N;i++){var a=-a0+2*a0*i/N; d+=(i?' L':'M')+(cx+R*Math.sin(a)).toFixed(1)+' '+(cy+R*Math.cos(a)).toFixed(1);}
+   fset('de_ar','d',d);
+   fset('de_ca','d',d+' L'+(cx-half).toFixed(1)+' '+ys.toFixed(1)+' Z');
+   fset('de_ch','d','M'+(cx-half).toFixed(1)+' '+ys.toFixed(1)+' L'+(cx+half).toFixed(1)+' '+ys.toFixed(1));
+   fset('de_lb','y',Math.min(362,ys+22));
+   ftxt('de_lb','Øₑᶠᶠ '+itc(de.toFixed(2))+' mm');
+   ftxt('de_dn','Ø '+itc(de.toFixed(2))+' mm');
+   fset('de_bv','width',Math.max(6,228*de/D));
+   fset('de_bv','fill',de/D<0.5?'#FF8A2B':'#F4C400');
+   ftxt('de_vc',Math.round(vcr)+' m/min');
+   ftxt('de_pc',Math.round(100*de/D)+'% di quella impostata');
+   return {val:'aₚ '+itc(ap.toFixed(1))+' mm',
+           f:[itc(de.toFixed(2))+'<small>mm</small>',
+              Math.round(vcr)+'<small>m/min</small>',
+              Math.round(100*de/D)+'<small>%</small>'],
+           caso:[['Sferica Ø','10,00','mm'],['Profondità aₚ',itc(ap.toFixed(1)),'mm'],
+                 ['Ø effettivo',itc(de.toFixed(2)),'mm'],
+                 ['Vc impostata','200','m/min'],
+                 ['Vc effettiva',''+Math.round(vcr),'m/min']],
+           porta:{mode:'mill',Dc:+de.toFixed(2),z:2,ap:+ap.toFixed(1),ae:+(de/2).toFixed(2),fz:0.06,vc:200}};
+ },
+ punti:['Una sferica che lavora di <b>sfioro</b> non tocca il pezzo col suo diametro: lo tocca con la <b>corda</b> tagliata dalla superficie, che a poca profondità è molto più corta.',
+        'A 0,5 di profondità su una Ø10 il diametro che taglia è <b>4,36</b>: stai lavorando al <b>44%</b> della velocità che hai scritto, e il tagliente sfrega invece di tagliare.',
+        'Il rimedio è alzare i giri finché la Vc <b>effettiva</b> torna giusta. Il pulsante qui accanto carica il Ø effettivo, non quello nominale: è su quello che vanno fatti i conti.'],
+ pulsante:'Carico il Ø effettivo — non il nominale — nella calcolatrice'
+},
+/* --------------------------------------------------------------- 19 --- */
+{
+ id:'altezza', tag:[['Perché succede','b'],['Tornitura','c']],
+ tit:'Mezzo millimetro fuori centro',
+ sub:'l’utensile fuori asse cambia spoglia e petto di Δ = arcsin(2h/Ø) · lo stesso errore pesa molto di più sui diametri piccoli',
+ occ:'Mezzo mm<br>fuori <em>centro</em>?<br>Sotto <i>Ø8</i> ti sei<br>mangiato la spoglia',
+ nm:'Δ = arcsin(2h/Ø) · <b>l’errore non cambia, cambia quanto pesa</b>',
+ cop:'<circle cx="170" cy="190" r="118" fill="#22242A" stroke="#3A3D44" stroke-width="2"/>'
+    +'<path d="M52 190 L288 190" stroke="#55585F" stroke-width="1.6" stroke-dasharray="6 5"/>'
+    +'<path d="M170 190 L288 134" stroke="#F4C400" stroke-width="3"/>'
+    +'<path d="M288 134 l30 -14 l0 34 z" fill="#5EC8F2"/>'
+    +'<circle cx="170" cy="190" r="5" fill="#8F9299"/>'
+    +'<text x="36" y="70" fill="#F4C400" font-family="monospace" font-size="12">FUORI CENTRO</text>'
+    +'<text x="36" y="338" fill="#6B6E76" font-family="monospace" font-size="11">tratteggio: l’asse</text>',
+ scena:'<text x="40" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">IL PEZZO DI FRONTE · h fisso 0,5 mm</text>'
+    +'<rect x="40" y="72" width="356" height="296" rx="8" fill="#15161A" stroke="#23252A"/>'
+    +'<circle id="al_pz" cx="218" cy="226" r="110" fill="#22242A" stroke="#3A3D44" stroke-width="1.8"/>'
+    +'<path d="M70 226 L366 226" stroke="#55585F" stroke-width="1.4" stroke-dasharray="6 5"/>'
+    +'<path id="al_ra" d="" stroke="#F4C400" stroke-width="2.6"/>'
+    +'<path id="al_ut" d="" fill="#5EC8F2"/>'
+    +'<path id="al_ac" d="" fill="none" stroke="#F4C400" stroke-width="2.2"/>'
+    +'<text id="al_an" x="0" y="0" fill="#F4C400" font-family="monospace" font-size="15">—</text>'
+    +'<circle cx="218" cy="226" r="4" fill="#8F9299"/>'
+    +'<text x="420" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">DI QUANTO SPOSTI PETTO E SPOGLIA</text>'
+    +'<text id="al_dg" x="420" y="108" fill="#fff" font-family="monospace" font-size="34">—</text>'
+    +'<text x="420" y="154" fill="#8F9299" font-family="monospace" font-size="10.5">LA SPOGLIA CHE HAI · 7° in tutto</text>'
+    +'<rect x="420" y="166" width="228" height="34" rx="5" fill="#26282E" stroke="#3A3D44"/>'
+    +'<rect id="al_ba" x="420" y="166" width="40" height="34" rx="5" fill="#3DD68C"/>'
+    +'<text id="al_bp" x="430" y="189" fill="#06301D" font-family="monospace" font-size="14">—</text>'
+    +'<text id="al_ok" x="420" y="242" fill="#3DD68C" font-family="monospace" font-size="17">—</text>'
+    +'<path d="M420 266 L648 266" stroke="#2A2C32" stroke-width="1.2"/>'
+    +'<text id="al_nt" x="420" y="296" fill="#8F9299" font-family="monospace" font-size="11">—</text>'
+    +'<text x="60" y="356" fill="#6B6E76" font-family="monospace" font-size="10.5">il pezzo è disegnato sempre uguale: a cambiare è l’angolo</text>'+'<text x="420" y="330" fill="#6B6E76" font-family="monospace" font-size="10.5">sopra centro: sfrega e lascia il codino</text>'
+    +'<text x="420" y="352" fill="#6B6E76" font-family="monospace" font-size="10.5">sotto centro: il pezzo sale sull’utensile</text>',
+ sl:{min:20,max:600,val:200,step:1,lab:'Diametro in lavorazione Ø (decimi di mm)'},
+ anim:{da:600,a:20,dur:3600},
+ fatti:[['Spostamento Δ','ev'],['Della spoglia (7°)','ev'],['Verdetto','']],
+ dis:function(v){
+   var D=v/10, h=0.5;
+   var dg=Math.asin(Math.min(2*h/D,1))*180/Math.PI, pc=dg/7*100, ok=dg<=7;
+   /* il pezzo si disegna sempre della stessa misura: a cambiare deve essere
+      l'ANGOLO, che e' la lezione. In scala vera i Ø piccoli sparirebbero. */
+   var R=104, cy=226, cx=218, hp=R*Math.min(2*h/D,1);
+   fset('al_pz','r',R);
+   var ty=cy-hp, tx=cx+Math.sqrt(Math.max(R*R-hp*hp,0));
+   fset('al_ra','d','M'+cx+' '+cy+' L'+tx.toFixed(1)+' '+ty.toFixed(1));
+   fset('al_ut','d','M'+tx.toFixed(1)+' '+ty.toFixed(1)+' l30 -13 l0 32 z');
+   var ar=58;
+   fset('al_ac','d','M'+(cx+ar)+' '+cy+' A'+ar+' '+ar+' 0 0 0 '+(cx+ar*Math.cos(Math.asin(hp/R))).toFixed(1)+' '+(cy-ar*hp/R).toFixed(1));
+   fset('al_an','x',cx-16); fset('al_an','y',cy-26-hp*0.4);
+   ftxt('al_an',itc(dg.toFixed(1))+'°');
+   ftxt('al_dg',itc(dg.toFixed(2))+'°');
+   fset('al_ba','width',Math.max(8,Math.min(228,228*pc/100)));
+   fset('al_ba','fill',ok?'#3DD68C':'#FF8A2B');
+   ftxt('al_bp',pc>=18?Math.round(pc)+'%':'');
+   fset('al_ok','fill',ok?'#3DD68C':'#FF8A2B');
+   ftxt('al_ok',ok?'la spoglia regge':'▲ spoglia finita');
+   ftxt('al_nt',D>=30?'su diametri grossi non te ne accorgi':(D>8.2?'qui comincia a sentirsi':'▲ su questi diametri è decisivo'));
+   return {val:'Ø '+itc(D.toFixed(1))+' mm',
+           f:[itc(dg.toFixed(2))+'<small>°</small>',
+              Math.round(pc)+'<small>%</small>',
+              ok?'regge':'sfrega'],
+           caso:[['Fuori centro h','0,50','mm'],['Ø in lavorazione',itc(D.toFixed(1)),'mm'],
+                 ['Spostamento Δ',itc(dg.toFixed(2)),'°'],
+                 ['Spoglia disponibile','7','°'],
+                 ['Consumata',''+Math.round(pc),'%']],
+           porta:{mode:'turn',Dc:+D.toFixed(1),vc:200,fn:0.15,ap:0.5,re:0.4}};
+ },
+ punti:['Lo stesso mezzo millimetro di errore non pesa uguale: conta il rapporto <b>2h/Ø</b>. Su Ø50 sposta poco più di un grado, su Ø5 ne sposta <b>undici e mezzo</b>.',
+        'Sotto <b>Ø8,2</b> quel mezzo millimetro si è mangiato tutti i <b>7°</b> di spoglia: il fianco dell’utensile appoggia sul pezzo e sfrega invece di tagliare.',
+        'Per questo gli stessi parametri che vanno bene sul grosso piantano in asso sul piccolo, e per questo in sfacciatura al centro resta <b>il codino</b>: lì il diametro è zero.'],
+ pulsante:'Carico la tornitura al diametro dove ti trovi'
+},
+/* --------------------------------------------------------------- 20 --- */
+{
+ id:'maschio', tag:[['I numeri','c'],['Maschiatura','b']],
+ tit:'Il maschio: comanda il passo, non tu',
+ sub:'in maschiatura l’avanzamento non si sceglie: vale il passo, esatto · vf = n · P · M8×1,25',
+ occ:'Maschio <em>M8</em><br>a Vc 15?<br>Hai <i>un decimo</i><br>di secondo per invertire',
+ nm:'vf = n · P · <b>un filetto è 1,25 mm, e passa in un soffio</b>',
+ cop:'<rect x="60" y="60" width="90" height="250" fill="#22242A" stroke="#3A3D44"/>'
+    +'<rect x="190" y="60" width="90" height="250" fill="#22242A" stroke="#3A3D44"/>'
+    +'<path d="M150 80 L190 96 M150 120 L190 136 M150 160 L190 176 M150 200 L190 216 M150 240 L190 256" stroke="#F4C400" stroke-width="3.4"/>'
+    +'<path d="M150 80 L150 310 M190 96 L190 310" stroke="#F4C400" stroke-width="2.4"/>'
+    +'<path d="M300 80 L300 120" stroke="#5EC8F2" stroke-width="4"/>'
+    +'<path d="M300 120 l-8 -14 l16 0 z" fill="#5EC8F2"/>'
+    +'<text x="24" y="40" fill="#F4C400" font-family="monospace" font-size="12">UN FILETTO = 1,25 mm</text>'
+    +'<text x="24" y="340" fill="#5EC8F2" font-family="monospace" font-size="12">E DEVI GIA’ INVERTIRE</text>',
+ scena:'<text x="40" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">IL MASCHIO NEL FORO · schizzo, non in scala</text>'
+    +'<rect x="40" y="72" width="300" height="296" rx="8" fill="#15161A" stroke="#23252A"/>'
+    +'<rect x="60" y="100" width="92" height="248" fill="#22242A" stroke="#3A3D44" stroke-width="1.4"/>'
+    +'<rect x="228" y="100" width="92" height="248" fill="#22242A" stroke="#3A3D44" stroke-width="1.4"/>'
+    +'<g id="ma_fi"></g>'
+    +'<path id="ma_ms" d="" stroke="#F4C400" stroke-width="2.6" fill="none"/>'
+    +'<path id="ma_qa" d="" stroke="#5EC8F2" stroke-width="2"/>'
+    +'<text id="ma_qt" x="176" y="0" fill="#5EC8F2" font-family="monospace" font-size="12" text-anchor="middle">P 1,25</text>'
+    +'<text x="368" y="58" fill="#8F9299" font-family="monospace" font-size="10.5">GIRI</text>'
+    +'<text id="ma_n" x="368" y="94" fill="#fff" font-family="monospace" font-size="26">—</text>'
+    +'<text x="368" y="136" fill="#8F9299" font-family="monospace" font-size="10.5">AVANZAMENTO TAVOLA · vf = n · P</text>'
+    +'<text id="ma_vf" x="368" y="172" fill="#F4C400" font-family="monospace" font-size="26">—</text>'
+    +'<path d="M368 196 L648 196" stroke="#2A2C32" stroke-width="1.2"/>'
+    +'<text x="368" y="226" fill="#8F9299" font-family="monospace" font-size="10.5">QUANTO DURA UN FILETTO</text>'
+    +'<text id="ma_tt" x="368" y="272" fill="#5EC8F2" font-family="monospace" font-size="38">—</text>'
+    +'<rect x="368" y="292" width="280" height="18" rx="4" fill="#26282E"/>'
+    +'<rect id="ma_bt" x="368" y="292" width="90" height="18" rx="4" fill="#5EC8F2"/>'
+    +'<text id="ma_nt" x="368" y="334" fill="#8F9299" font-family="monospace" font-size="11">—</text>'
+    +'<text x="368" y="358" fill="#6B6E76" font-family="monospace" font-size="10.5">vf/n vale sempre 1,25: è il passo</text>',
+ sl:{min:5,max:40,val:15,step:1,lab:'Velocità di taglio Vc'},
+ anim:{da:5,a:40,dur:3000},
+ fatti:[['Giri',''],['Avanzamento tavola','ev'],['Tempo di un filetto','ev']],
+ dis:function(v){
+   var D=8, P=1.25, vc=v;
+   var n=vc*1000/(Math.PI*D), vf=n*P, tsec=P/(vf/60);
+   var fh='', i, y;
+   for(i=0;i<6;i++){ y=130+i*40;
+     fh+='<path d="M152 '+y+' L228 '+(y+16)+'" stroke="#F4C400" stroke-width="3" opacity=".55"/>'; }
+   if(!$('#ma_fi').childNodes.length)$('#ma_fi').innerHTML=fh;
+   fset('ma_ms','d','M152 130 L152 348 M228 146 L228 348');
+   fset('ma_qa','d','M164 130 L164 170 M158 130 L170 130 M158 170 L170 170');
+   fset('ma_qt','y',196);
+   ftxt('ma_n',Math.round(n).toLocaleString('it-IT')+' giri/min');
+   ftxt('ma_vf',Math.round(vf).toLocaleString('it-IT')+' mm/min');
+   ftxt('ma_tt',itc(tsec.toFixed(3))+' s');
+   fset('ma_bt','width',Math.max(6,Math.min(280,280*tsec/0.31)));
+   fset('ma_bt','fill',tsec<0.08?'#FF8A2B':'#5EC8F2');
+   ftxt('ma_nt',tsec<0.08?'▲ nessun mandrino ci arriva senza sincronismo':'serve un mandrino sincronizzato o un compensatore');
+   return {val:'Vc '+v+' m/min',
+           f:[Math.round(n).toLocaleString('it-IT')+'<small>giri</small>',
+              Math.round(vf).toLocaleString('it-IT')+'<small>mm/min</small>',
+              itc(tsec.toFixed(3))+'<small>s</small>'],
+           caso:[['Maschio','M8×1,25',''],['Vc',''+v,'m/min'],
+                 ['Giri',Math.round(n).toLocaleString('it-IT'),'giri/min'],
+                 ['vf = n · P',Math.round(vf).toLocaleString('it-IT'),'mm/min'],
+                 ['Un filetto',itc(tsec.toFixed(3)),'s']],
+           porta:{mode:'tap',Dc:8,P:1.25,vc:v}};
+ },
+ punti:['In maschiatura l’avanzamento <b>non si sceglie</b>: il maschio è avvitato nel pezzo e avanza di un passo a ogni giro. vf = n · P, e il rapporto vf/n vale <b>sempre 1,25</b>.',
+        'A Vc 15 su un M8 sono <b>746 mm/min</b>, e un filetto passa in <b>un decimo di secondo</b>: è la finestra che la macchina ha per fermarsi e invertire sul fondo.',
+        'Per questo serve un <b>mandrino sincronizzato</b>, o un compensatore che assorba lo sfasamento. Senza, il maschio tira o spinge contro il filetto appena tagliato — e si rompe lì.'],
+ pulsante:'Carico la maschiatura M8×1,25 alla Vc scelta'
 }];
 var LEZMAP=Object.create(null);
 (function(){for(var i=0;i<LEZ.length;i++)LEZMAP[LEZ[i].id]=LEZ[i];})();
