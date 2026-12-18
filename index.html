@@ -1050,7 +1050,7 @@ footer b{color:var(--text)}
 
 <nav class="subnav hidden" id="subnav">
   <div class="bar">
-    <button class="back" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Home</button>
+    <button class="back" id="navBack" title="Torna alla schermata di prima"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Indietro</button>
     <div class="subtabs" id="subtabs"></div>
   </div>
 </nav>
@@ -1668,13 +1668,45 @@ function render(){
   if(V.view==='diretta'){ dirRender(); buildCrumb(); persistNav(); window.scrollTo(0,0); return; }
   var tabs=V.view==='calc'?CALC_TABS:TABLE_TABS, active=V.view==='calc'?V.mode:V.tsub;
   tabs.forEach(function(t){var b=el('button',{'class':'stab'+(t[0]===active?' on':'')},t[1]);
-    b.addEventListener('click',function(){ if(V.view==='calc')V.mode=t[0]; else V.tsub=t[0]; render(); });
+    b.addEventListener('click',function(){ if(V.view==='calc')V.mode=t[0]; else V.tsub=t[0]; render(); navAggiorna(); });
     st.appendChild(b);});
   if(V.view==='calc'){ if(cut.mode!==V.mode){cut.lastSpeed='vc'; cut.lastFeed='fz';} cut.mode=V.mode; buildCutInputs(); buildPwInputs(); recompute(null);}
   else {$$('.tsub').forEach(function(x){x.classList.toggle('on',x.id==='tab-'+V.tsub);});}
   buildCrumb(); persistNav(); window.scrollTo(0,0);
 }
-function go(v){ if(v==='form'&&FORM_STANDBY)v='home'; V.view=v; render();}
+/* ===== INDIETRO =====
+   Ogni schermata entra nella cronologia del browser, cosi' il gesto o il
+   tasto indietro del telefono torna alla schermata di prima invece di
+   chiudere l'app. Prima non c'era: le schermate cambiavano senza lasciare
+   traccia, e "indietro" usciva.
+   Lo stato porta la profondita' d: dalla home (d=0) un indietro esce
+   dall'app, com'e' giusto; tornare alla home dal logo riavvolge la pila
+   invece di accumulare schermate. */
+var NAV_STORIA=false, FLEZ=null;
+function navStato(d){return {v:V.view,mode:V.mode,tsub:V.tsub,lez:FLEZ,d:d};}
+function navProf(){var st=history.state; return (st&&typeof st.d==='number')?st.d:0;}
+function navSpingi(){ if(NAV_STORIA)return; try{history.pushState(navStato(navProf()+1),'',location.href);}catch(e){} }
+function navAggiorna(){ if(NAV_STORIA)return; try{history.replaceState(navStato(navProf()),'',location.href);}catch(e){} }
+function navIndietro(){ if(navProf()>0)history.back(); else go('home'); }
+function go(v){
+  if(v==='form'&&FORM_STANDBY)v='home';
+  if(v==='home'&&!NAV_STORIA&&navProf()>0){ history.go(-navProf()); return; }
+  var cambia=(v!==V.view)||!!FLEZ;
+  FLEZ=null; V.view=v; render();
+  if(cambia)navSpingi(); else navAggiorna();
+}
+window.addEventListener('popstate',function(e){
+  var st=e.state||{v:'home',d:0};
+  NAV_STORIA=true;
+  try{
+    if(st.mode)V.mode=st.mode; if(st.tsub)V.tsub=st.tsub;
+    FLEZ=null;
+    V.view=(st.v==='form'&&FORM_STANDBY)?'home':(st.v||'home');
+    render();
+    if(st.lez&&V.view==='form')formApri(st.lez);
+  } finally { NAV_STORIA=false; }
+});
+(function(){var nb=$('#navBack'); if(nb)nb.addEventListener('click',navIndietro);})();
 $$('[data-go]').forEach(function(b){b.addEventListener('click',function(){
   var v=b.getAttribute('data-go'),mode=b.getAttribute('data-mode'),sub=b.getAttribute('data-sub');
   if(mode)V.mode=mode; if(sub)V.tsub=sub; go(v);});});
@@ -3745,12 +3777,15 @@ function formBuild(){
   formChiudi();
 }
 function formChiudi(){
+  FLEZ=null;
   var g=$('#fGrid'),l=$('#fLez'),h=$('#fHead');
   if(g)g.hidden=false; if(h)h.hidden=false;
   if(l){l.hidden=true; l.innerHTML='';}
 }
 function formApri(id){
   var L=LEZMAP[id]; if(!L)return;
+  var nuova=(FLEZ!==id); FLEZ=id;
+  if(nuova)navSpingi();
   var g=$('#fGrid'),box=$('#fLez'),h=$('#fHead');
   if(g)g.hidden=true; if(h)h.hidden=true;
   var pu='',i;
@@ -3772,7 +3807,8 @@ function formApri(id){
      +esc(L.pulsante)+'</small></button>':'')
    +'<div class="fpunti"><h4>Quello che resta</h4><ul>'+pu+'</ul></div></aside></div>';
   box.hidden=false;
-  $('#fBack').addEventListener('click',formChiudi);
+  /* «Tutte le lezioni» fa la stessa cosa del tasto indietro del telefono */
+  $('#fBack').addEventListener('click',function(){ if(history.state&&history.state.lez)history.back(); else formChiudi(); });
   var pt=$('#fPorta');
   if(pt)pt.addEventListener('click',function(){
     var pp=L.porta,m=pp.mode||'mill';
@@ -4810,7 +4846,7 @@ if('serviceWorker' in navigator){
     if (cod) scrivi('a_article', cod);                   // il link dichiara l'utensile: vince lui
 
     // l'indirizzo si ripulisce: un ricarico non deve rifare tutto da capo
-    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) {}
 
     avviso(cod);
   }
