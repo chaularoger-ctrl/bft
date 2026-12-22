@@ -677,10 +677,8 @@ svg.chart .barval{fill:var(--text);font-weight:700}
   color:var(--muted); line-height:1.35; margin-top:2px}
 .scheda dl>div.dal-cat dd{color:var(--yellow-text)}
 /* ===================== FORMAZIONE =====================
-   Le lezioni non sono filmati: sono disegni che si muovono e si toccano.
-   Una lezione intera sta in pochi kilobyte contro i megabyte di un video,
-   e in un'app che si usa senza linea in reparto quella e' la differenza fra
-   poterlo fare e no. In piu' un video non lo trascini. */
+   Le lezioni sono video brevi verticali, in parole semplici: si scaricano
+   solo quando le apri e poi restano nel telefono (vedi sw.js, MEDIA_CACHE). */
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
 .fgrid[hidden]{display:none}
 .fcop{position:relative;aspect-ratio:16/9;background:#0E0F11;border-radius:var(--r-card);
@@ -1126,13 +1124,13 @@ footer b{color:var(--text)}
     <div class="hubcard" id="cardForm">
       <button class="top" data-go="form">
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5h7a2 2 0 0 1 2 2v12a1.6 1.6 0 0 0-1.6-1.6H3z"/><path d="M21 5.5h-7a2 2 0 0 0-2 2v12a1.6 1.6 0 0 1 1.6-1.6H21z"/><path d="M16 9.5h2.5M16 12.5h2.5"/></svg></span>
-        <span class="ttx"><span class="h">Formazione</span><span class="p">Lezioni brevi · si toccano, non si guardano</span></span>
+        <span class="ttx"><span class="h">Formazione</span><span class="p">Video brevi · si capiscono anche senza audio</span></span>
         <span class="arr">›</span>
       </button>
       <div class="hubitems">
-        <button class="hubitem" data-go="form"><span class="dot"></span><span class="lab">Assottigliamento del truciolo</span><span class="desc">aₑ · fz · hₑₓ</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="form"><span class="dot"></span><span class="lab">Perché il kc cresce</span><span class="desc">Kienzle · potenza</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="form"><span class="dot"></span><span class="lab">Sbalzo e flessione</span><span class="desc">L³ · Ø⁴</span><span class="chev">›</span></button>
+        <button class="hubitem" data-go="form"><span class="dot"></span><span class="lab">Assottigliamento del truciolo</span><span class="desc">passata stretta, truciolo sottile</span><span class="chev">›</span></button>
+        <button class="hubitem" data-go="form"><span class="dot"></span><span class="lab">Truciolo sottile, fatica più alta</span><span class="desc">sottile non vuol dire leggero</span><span class="chev">›</span></button>
+        <button class="hubitem" data-go="form"><span class="dot"></span><span class="lab">Sbalzo e flessione</span><span class="desc">sporgenza doppia, flessione per otto</span><span class="chev">›</span></button>
       </div>
     </div>
 
@@ -1168,7 +1166,7 @@ footer b{color:var(--text)}
   <div class="sechead" id="fHead">
     <span class="eyebrow">Formazione</span>
     <h2>Officina BFT</h2>
-    <span class="sub">lezioni brevi sui parametri di taglio · si toccano, e i numeri sono quelli veri</span>
+    <span class="sub">video brevi sui parametri di taglio · in parole semplici, con i numeri veri</span>
   </div>
   <div class="fgrid" id="fGrid"></div>
   <div id="fLez" hidden></div>
@@ -3371,9 +3369,9 @@ var LEZ=[
  id:'truciolo',
  tag:[['Come funziona','a'],['Fresatura','b']],
  tit:'Assottigliamento del truciolo',
- sub:'perché con la passata stretta il truciolo esce più sottile dell’avanzamento che hai scritto',
+ sub:'con la passata stretta il truciolo esce più sottile dell’avanzamento che hai scritto',
  occ:'Passata al <em>10%</em><br>del diametro?<br>L’avanzamento<br>va per <i>1,7</i>',
- nm:'hₑₓ = fz · <b>0,60</b> · il truciolo esce più sottile di quello che hai scritto',
+ nm:'Passata stretta? <b>Alza l’avanzamento</b>',
  cop:'<rect x="0" y="86" width="150" height="188" fill="#22242A"/>'
     +'<clipPath id="cp1"><rect x="0" y="86" width="150" height="188"/></clipPath>'
     +'<circle cx="186" cy="180" r="90" fill="#F4C400" opacity=".30" clip-path="url(#cp1)"/>'
@@ -3383,16 +3381,16 @@ var LEZ=[
  punti:['Sotto <b>metà diametro</b> il truciolo esce più sottile dell’avanzamento che hai scritto: la fresa entra di striscio.',
         'A <b>10% di passata</b> lo spessore è <b>0,60 volte</b> l’fz: per tagliare davvero come volevi, l’avanzamento va moltiplicato per <b>1,7</b>.',
         'Truciolo troppo sottile vuol dire <b>kc alto</b>: è la lezione qui accanto.'],
- pulsante:'Carico Ø 15, la passata scelta e il fz già corretto',
+ pulsante:'Carico la fresa Ø15 con l’avanzamento già corretto',
  porta:{mode:'mill',Dc:15,z:2,vc:175,fz:0.53,ap:0.3,ae:7.5}
 },
 {
  id:'kc',
  tag:[['Perché succede','b'],['Teoria','c']],
- tit:'Perché il kc cresce',
- sub:'la forza specifica di taglio sale quando il truciolo si assottiglia · 42CrMo4 bonificato, kc₁.₁ 1725, mc 0,24',
+ tit:'Truciolo sottile, fatica più alta',
+ sub:'più il truciolo è sottile, più forza serve per ogni millimetro tagliato',
  occ:'Truciolo a<br><em>0,05 mm</em>?<br>La forza sale<br>del <i>76%</i>',
- nm:'kc = kc₁.₁ · h<tspan>⁻ᵐᶜ</tspan> · <b>sottile non vuol dire leggero</b>',
+ nm:'Sottile <b>non vuol dire leggero</b>',
  cop:'<path d="M30 250 C 70 250, 110 230, 150 196 S 230 120, 300 70" fill="none" stroke="#F4C400" stroke-width="3"/>'
     +'<path d="M30 290 L320 290 M30 290 L30 40" stroke="#55585F" stroke-width="1.6"/>'
     +'<circle cx="150" cy="196" r="6" fill="#5EC8F2"/>'
@@ -3401,16 +3399,16 @@ var LEZ=[
  punti:['Il kc non è una costante del materiale: è <b>una curva</b>. Vale kc₁.₁ solo quando il truciolo è spesso 1 mm.',
         'Da 0,53 a 0,05 mm di spessore la forza specifica sale del <b>76%</b>: a parità di truciolo asportato l’utensile spinge molto di più.',
         'È il motivo per cui un truciolo troppo sottile <b>scalda invece di tagliare</b>: la stessa energia su meno materiale.'],
- pulsante:'Carico il 42CrMo4 bonificato e lo spessore scelto come fz',
+ pulsante:'Carico l’acciaio 42CrMo4 bonificato con lo spessore scelto come avanzamento',
  porta:{mode:'mill',mat:'42CrMo4',Dc:15,z:2,vc:175,fz:0.53,ap:0.3,ae:9}
 },
 {
  id:'sbalzo',
  tag:[['Come funziona','a'],['Officina','c']],
  tit:'Sbalzo doppio, flessione otto volte',
- sub:'la freccia va col cubo dello sbalzo e con la quarta potenza del diametro · fresa integrale Ø 12 in metallo duro',
+ sub:'raddoppi quanto sporge la fresa e la punta flette otto volte di più',
  occ:'Stesso Ø,<br>sbalzo <em>doppio</em>:<br>flessione<br><i>otto volte</i>',
- nm:'δ = F·L³ / (3·E·I) · <b>L³</b> · raddoppi la sporgenza, ottuplichi la freccia',
+ nm:'Sporgenza doppia, <b>flessione per otto</b>',
  cop:'<rect x="112" y="40" width="76" height="46" fill="#33363C"/>'
     +'<path d="M150 86 C150 150, 150 190, 178 250" stroke="#F4C400" stroke-width="11" fill="none" stroke-linecap="round"/>'
     +'<path d="M150 86 L150 250" stroke="#55585F" stroke-width="1.6" stroke-dasharray="5 5"/>'
@@ -3426,9 +3424,9 @@ var LEZ=[
  id:'rugosita',
  tag:[['Come funziona','a'],['Tornitura','b']],
  tit:'Raggio punta e rugosità',
- sub:'la Ra teorica va col QUADRATO dell’avanzamento · Ra = fn² · 1000 / (31,2 · rₑ)',
+ sub:'la rugosità va col quadrato dell’avanzamento: metà avanzamento, un quarto di rugosità',
  occ:'Dimezzi<br>l’avanzamento?<br>La rugosità<br>va a <em>un quarto</em>',
- nm:'Ra = fn² / (31,2 · rₑ) · <b>il quadrato</b> · non è proporzionale, è al quadrato',
+ nm:'Metà avanzamento: <b>un quarto</b> di rugosità, non metà',
  cop:'<path d="M20 230 Q 55 170, 90 230 T 160 230 T 230 230 T 300 230" fill="none" stroke="#F4C400" stroke-width="3.5"/>'
     +'<path d="M20 230 L310 230" stroke="#55585F" stroke-width="2"/>'
     +'<path d="M20 170 L310 170" stroke="#55585F" stroke-width="1.4" stroke-dasharray="5 5"/>'
@@ -3444,9 +3442,9 @@ var LEZ=[
  id:'tondi',
  tag:[['Perché succede','b'],['Inserti','c']],
  tit:'Inserti tondi: assottiglia anche la profondità',
- sub:'su un tondo l’angolo non è fisso · hₑₓ = fz · √(aₚ·(iC−aₚ)) / (iC/2)',
- occ:'Inserto tondo<br>a <em>0,3</em> di<br>profondità?<br>Truciolo a <i>0,40</i>',
- nm:'Il tondo non ha un angolo fisso: <b>cambia con la profondità</b>',
+ sub:'su un inserto tondo, a poca profondità, il truciolo esce molto più sottile dell’avanzamento',
+ occ:'Inserto tondo<br>a <em>0,3</em> di<br>profondità?<br>Truciolo al <i>40%</i>',
+ nm:'Poca profondità? <b>Alza l’avanzamento</b>',
  cop:'<rect x="0" y="104" width="168" height="172" fill="#22242A"/>'
     +'<clipPath id="cpT"><rect x="0" y="104" width="168" height="172"/></clipPath>'
     +'<circle cx="170" cy="190" r="86" fill="#F4C400" opacity=".28" clip-path="url(#cpT)"/>'
@@ -3456,16 +3454,16 @@ var LEZ=[
  punti:['Un inserto tondo <b>non ha un angolo di registrazione fisso</b>: cambia con la profondità. A 0,3 mm su un iC 7 vale circa <b>24°</b>.',
         'Angolo piccolo vuol dire truciolo sottile e largo: a 0,3 mm lo spessore è <b>0,40 volte</b> l’fz. È il motivo per cui il catalogo scrive avanzamenti alti, 0,5 e oltre.',
         'Si somma all’assottigliamento della <b>passata laterale</b>: le due cose si moltiplicano, non si scelgono.'],
- pulsante:'Carico l’inserto tondo con il fz già corretto',
- porta:{mode:'mill',Dc:15,z:2,vc:175,fz:0.535,ap:3,ae:9}
+ pulsante:'Carico l’inserto tondo con l’avanzamento già corretto',
+ porta:{mode:'mill',Dc:15,z:2,vc:175,fz:1.31,ap:0.3,ae:9,kr:24}
 },
 {
  id:'centro',
  tag:[['Come funziona','a'],['Foratura','b']],
  tit:'Al centro della punta la velocità è zero',
- sub:'la Vc dipende dal raggio: al centro il tagliente non taglia, schiaccia · Vc = 2π·r·n/1000',
+ sub:'la velocità di taglio cala verso il centro della punta, e sull’asse è zero: lì il materiale viene schiacciato',
  occ:'Al centro<br>della punta<br>la velocità<br>è <em>zero</em>',
- nm:'Vc = 2π · r · n / 1000 · <b>a r = 0 fa 0</b> · lì il materiale si estrude',
+ nm:'Al centro la punta <b>non taglia: schiaccia</b>',
  cop:'<path d="M110 80 L110 220 L170 286 L230 220 L230 80 Z" fill="#2E3540" stroke="#9AA2B2" stroke-width="2.5"/>'
     +'<path d="M170 286 L170 110" stroke="#55585F" stroke-width="2" stroke-dasharray="6 5"/>'
     +'<circle cx="170" cy="286" r="8" fill="#FF8A2B"/>'
@@ -3475,21 +3473,21 @@ var LEZ=[
         'Al centro il tagliente trasversale non taglia: <b>schiaccia</b> il materiale e lo estrude di lato. Da lì viene gran parte della <b>spinta assiale</b>.',
         'Per questo una punta con <b>foro di centro</b>, o con affilatura a croce, fora con molta meno spinta: le si toglie il pezzo che non tagliava.'],
  pulsante:'Carico la punta Ø 10 a 2000 giri',
- porta:{mode:'drill',Dc:10,vc:62.8,fn:0.2}
+ porta:{mode:'drill',Dc:10,vc:62.83,fn:0.2}
 },
 {
  id:'caldo',
  tag:[['Perché succede','b'],['Misura','c']],
  tit:'Il pezzo caldo misura di più',
- sub:'le quote del disegno valgono a 20 °C · ΔL = α · L · ΔT · acciaio 11,5 · 10⁻⁶/K',
- occ:'Misuri a<br><em>+20°</em>?<br>Su Ø50 leggi<br><i>11 micron</i> in più',
- nm:'ΔL = α · L · ΔT · <b>su un IT6 da 16 µm se ne mangia due terzi</b>',
+ sub:'le quote del disegno valgono a 20 °C: un pezzo caldo misura di più e sembra fuori tolleranza',
+ occ:'Misuri a<br><em>+20°</em>?<br>Su Ø50 leggi<br><i>11,5 micron</i> in più',
+ nm:'Fallo raffreddare, <b>poi misura</b>',
  cop:'<circle cx="160" cy="180" r="72" fill="none" stroke="#5EC8F2" stroke-width="3" stroke-dasharray="7 6"/>'
     +'<circle cx="160" cy="180" r="94" fill="#FF8A2B" fill-opacity=".12" stroke="#FF8A2B" stroke-width="3"/>'
     +'<path d="M160 180 L254 180 M232 174 L254 180 L232 186" stroke="#FF8A2B" stroke-width="2" fill="none"/>'
     +'<text x="60" y="300" fill="#5EC8F2" font-family="monospace" font-size="14">tratteggio: a 20 °C</text>',
  punti:['Le quote del disegno valgono a <b>20 °C</b>. Un pezzo appena uscito dalla macchina non ci è quasi mai.',
-        'Su Ø 50 in acciaio bastano <b>+20 °C</b> per leggere <b>11,5 µm</b> in più: su un IT6 da 16 µm se ne mangia due terzi. In alluminio raddoppia, perché α è il doppio.',
+        'Su Ø 50 in acciaio bastano <b>+20 °C</b> per leggere <b>11,5 µm</b> in più: su un IT6 da 16 µm se ne mangia quasi tre quarti. In alluminio raddoppia, perché α è il doppio.',
         'Non è un errore di lavorazione: è un errore di <b>misura</b>. Il pezzo rientra raffreddandosi, e un pezzo scartato caldo è un pezzo buono buttato.'],
  pulsante:null,
  porta:null
@@ -3498,9 +3496,9 @@ var LEZ=[
  id:'costo',
  tag:[['I numeri','c'],['Economia','b']],
  tit:'Costo per pezzo, non per inserto',
- sub:'l’inserto che costa il 50% in più può costare il 40% in meno · Tc 2 min, 60 €/h',
+ sub:'l’inserto che costa il 50% in più può farti spendere il 40% in meno per ogni pezzo',
  occ:'L’inserto<br>che costa<br><em>di più</em><br>può costare <i>meno</i>',
- nm:'Conta l’<b>€ al pezzo</b>, non l’€ all’inserto · e il fermo macchina pesa',
+ nm:'Conta il costo <b>al pezzo</b>, non il prezzo dell’inserto',
  cop:'<rect x="46" y="140" width="78" height="140" fill="#FF8A2B" opacity=".85"/>'
     +'<rect x="166" y="206" width="78" height="74" fill="#3DD68C" opacity=".85"/>'
     +'<path d="M20 280 L300 280" stroke="#55585F" stroke-width="2"/>'
@@ -3516,9 +3514,9 @@ var LEZ=[
  id:'cresta',
  tag:[['Come funziona','a'],['Fresatura','b']],
  tit:'Cresta: sferica o a barile',
- sub:'a parità di cresta lasciata, il passo laterale cresce con la √radice del raggio · h = R − √(R² − (aₑ/2)²)',
+ sub:'a parità di finitura, una fresa a barile può fare passate quattro volte più larghe di una sferica',
  occ:'Stessa cresta<br>di <em>5 micron</em>?<br>Col barile il passo<br>va per <i>4</i>',
- nm:'aₑ = 2√(2Rh − h²) · <b>16 volte il raggio, quattro volte il passo</b>',
+ nm:'Raggio 16 volte più grande, <b>passo 4 volte più largo</b>',
  cop:'<path d="M20 250 Q 50 286 80 250 Q 110 286 140 250 Q 170 286 200 250 Q 230 286 260 250 Q 290 286 320 250" fill="none" stroke="#F4C400" stroke-width="2.6"/>'
     +'<path d="M20 150 Q 95 178 170 150 Q 245 178 320 150" fill="none" stroke="#5EC8F2" stroke-width="2.6"/>'
     +'<text x="20" y="128" fill="#5EC8F2" font-family="monospace" font-size="12">BARILE</text>'
@@ -3534,9 +3532,9 @@ var LEZ=[
  id:'g96',
  tag:[['Perché succede','b'],['Tornitura','c']],
  tit:'Sfacciatura al centro: il mandrino non ce la fa',
- sub:'a velocità di taglio costante i giri salgono con 1/Ø · arrivati al fermo giri, è la Vc che scende',
- occ:'Vc <em>300</em> fissa?<br>A <i>Ø10</i> la macchina<br>ne fa <i>94</i>',
- nm:'n = Vc · 1000 / (π · Ø) · <b>il fermo giri decide l’ultimo terzo della faccia</b>',
+ sub:'a velocità di taglio costante i giri salgono verso il centro, finché il mandrino arriva al suo limite',
+ occ:'Velocità fissa<br>a <em>300</em>?<br>Al diametro 10<br>ne fai solo <i>94</i>',
+ nm:'Al centro la velocità crolla: <b>la faccia si strappa</b>',
  cop:'<path d="M40 300 L320 300" stroke="#55585F" stroke-width="1.4" stroke-dasharray="6 5"/>'
     +'<rect x="40" y="188" width="196" height="112" fill="#22242A" stroke="#3A3D44"/>'
     +'<path d="M30 90 C 110 90, 150 120, 180 300" fill="none" stroke="#F4C400" stroke-width="3"/>'
@@ -3554,9 +3552,9 @@ var LEZ=[
  id:'taylor',
  tag:[['I numeri','c'],['Durata','b']],
  tit:'Più veloce, ma quanto ti costa',
- sub:'legge di Taylor V·Tⁿ = C con n 0,25 (metallo duro) · base: Vc 200, tagliente 20 min, 2 min di taglio a pezzo',
+ sub:'aumenti la velocità del 20% e il tagliente dura la metà: conviene solo fino a un certo punto',
  occ:'<em>+20%</em> di giri?<br>La durata<br>del tagliente<br>si <i>dimezza</i>',
- nm:'V·T<tspan>ⁿ</tspan> = C · <b>eppure il costo al pezzo scende: il minimo è a Vc 244</b>',
+ nm:'Né al massimo né al minimo: <b>nel mezzo</b>',
  cop:'<path d="M30 60 C 90 150, 150 230, 320 268" fill="none" stroke="#F4C400" stroke-width="3"/>'
     +'<path d="M30 140 C 110 240, 200 254, 320 190" fill="none" stroke="#5EC8F2" stroke-width="3"/>'
     +'<circle cx="168" cy="247" r="6" fill="#5EC8F2"/>'
@@ -3567,16 +3565,16 @@ var LEZ=[
  punti:['La durata non cala in proporzione: cala con la <b>quarta potenza</b>. <b>+20%</b> di Vc e il tagliente dura <b>poco più della metà</b> (48%).',
         'Eppure andare più piano non conviene: a Vc 160 il tagliente dura <b>49 minuti</b>, ma il costo al pezzo sale a <b>2,65 €</b> perché la macchina resta lì a girare.',
         'Il minimo è a <b>Vc 244</b>, e intorno è piatto: fra 220 e 270 cambia pochi centesimi. È lì che conviene stare — non al massimo, non al minimo.'],
- pulsante:'Carico la tornitura alla Vc che hai scelto',
+ pulsante:'Carico la tornitura alla velocità di taglio della lezione',
  porta:{mode:'turn',Dc:50,vc:200,fn:0.25,ap:2,re:0.8}
 },
 {
  id:'sbatt',
  tag:[['Perché succede','b'],['Fresatura','c']],
  tit:'Sbattimento: un tagliente fa tutto il lavoro',
- sub:'con lo sbattimento radiale il tagliente alto prende fz + TIR e quello basso fz − TIR · fresa Ø8 a due taglienti, fz 0,040',
+ sub:'se la fresa sbatte, un tagliente lavora più dell’altro e si consuma prima · fresa Ø8 a due taglienti',
  occ:'<em>40 micron</em> di<br>sbattimento?<br>Tagliano in<br><i>uno solo</i>',
- nm:'alto = fz + TIR · basso = fz − TIR · <b>la somma resta sempre 0,080</b>',
+ nm:'Sbattimento alto: <b>lavora un dente solo</b>',
  cop:'<circle cx="170" cy="180" r="96" fill="none" stroke="#3A3D44" stroke-width="2" stroke-dasharray="5 5"/>'
     +'<circle cx="182" cy="180" r="96" fill="none" stroke="#F4C400" stroke-width="2.6"/>'
     +'<circle cx="278" cy="180" r="8" fill="#F4C400"/>'
@@ -3586,16 +3584,16 @@ var LEZ=[
  punti:['Il truciolo che il giro deve portare via è sempre lo stesso: <b>0,080 mm</b>. Lo sbattimento non lo cambia, decide solo <b>come si divide</b>.',
         'Quando il TIR arriva a <b>0,040</b>, cioè quanto l’fz, il tagliente basso non tocca più niente: resti con <b>un tagliente che fa il doppio</b>, e la fresa dura la metà o meno.',
         'Un mandrino a calettamento sta sotto i <b>5 µm</b>, una pinza ER buona intorno ai <b>10</b>, una stanca passa i <b>30</b>. Su frese piccole è lì che se ne vanno i taglienti.'],
- pulsante:'Carico la Ø8 col truciolo che prende davvero il tagliente carico',
+ pulsante:'Carico la Ø8 a due taglienti con l’avanzamento della lezione',
  porta:{mode:'mill',Dc:8,z:2,vc:120,fz:0.04,ap:4,ae:2}
 },
 {
  id:'morsa',
  tag:[['Come funziona','a'],['Staffaggio','b']],
  tit:'Per trattenere uno, devi stringere dieci',
- sub:'il pezzo lo tiene l’attrito, non il serraggio · F = S·Fₜₐₕₗᵢₒ/μ con margine S 1,5 e taglio 1,4 kN',
+ sub:'il pezzo lo tiene l’attrito, non la morsa: per trattenere 1 devi stringere circa 10',
  occ:'Tagli con<br><em>1,4 kN</em>?<br>Devi stringere<br>con <i>14</i>',
- nm:'F = S · Fₜ / μ · <b>le volte sono 1,5/μ: non dipendono da quanto tagli</b>',
+ nm:'Meglio <b>una battuta</b> che stringere di più',
  cop:'<rect x="40" y="150" width="54" height="130" fill="#3A3D44"/>'
     +'<rect x="246" y="150" width="54" height="130" fill="#3A3D44"/>'
     +'<rect x="94" y="150" width="152" height="130" fill="#22242A" stroke="#55585F"/>'
@@ -3614,9 +3612,9 @@ var LEZ=[
  id:'strum',
  tag:[['Scarto o passa?','b'],['Misura','c']],
  tit:'Il calibro non può giudicare quella quota',
- sub:'regola 10:1 · lo strumento deve risolvere un decimo della tolleranza · valori IT della fascia Ø30–50 della norma, gli stessi delle Tabelle',
- occ:'<em>IT7</em> su Ø50?<br>Il calibro si mangia<br>il <i>40%</i>',
- nm:'risoluzione ≤ tolleranza/10 · <b>il calibro diventa onesto solo da IT10 in su</b>',
+ sub:'per giudicare una quota, lo strumento deve leggere un decimo della tolleranza',
+ occ:'Tolleranza di<br><em>25 micron</em>?<br>Il calibro si mangia<br>il <i>40%</i>',
+ nm:'Tolleranza stretta: <b>micrometro, non calibro</b>',
  cop:'<rect x="30" y="150" width="290" height="56" rx="6" fill="#26282E" stroke="#3A3D44"/>'
     +'<rect x="30" y="150" width="116" height="56" rx="6" fill="#FF8A2B"/>'
     +'<rect x="30" y="150" width="12" height="56" rx="4" fill="#3DD68C"/>'
@@ -3628,16 +3626,16 @@ var LEZ=[
  punti:['La regola di officina è <b>10:1</b>: lo strumento deve risolvere <b>un decimo</b> della tolleranza, altrimenti non stai misurando il pezzo, stai misurando lo strumento.',
         'Su Ø50 un <b>IT7</b> è 25 µm: il calibro, che legge a 10, se ne mangia il <b>40%</b>. Serve il micrometro, che si ferma al 4%.',
         'Il calibro diventa onesto solo da <b>IT10</b> in giù di precisione (100 µm e oltre). Per tutto il resto la risposta a «scarto o passa?» non la può dare lui.'],
- pulsante:'Carico la finitura su Ø50 · la tabella IT è in Tabelle',
+ pulsante:'Carico la finitura su Ø50 · le tolleranze sono in Tabelle',
  porta:{mode:'turn',Dc:50,vc:220,fn:0.1,ap:0.5,re:0.8}
 },
 {
  id:'snello',
  tag:[['Perché succede','b'],['Tornitura','c']],
  tit:'Raggio punta grande, pezzo che scappa',
- sub:'col raggio punta la forza si gira di lato · spinta/avanzamento = cotg κ, con κ = atan(aₚ/√(2rₑaₚ − aₚ²)) · aₚ 0,30',
+ sub:'un raggio punta grande spinge di lato e fa vibrare i pezzi lunghi e sottili',
  occ:'Pezzo snello<br>che <em>vibra</em>?<br>Il raggio punta<br>spinge <i>il doppio</i>',
- nm:'a aₚ 0,30 da rₑ 0,4 a rₑ 1,2 la spinta laterale <b>raddoppia</b>',
+ nm:'Pezzo snello? <b>Raggio punta piccolo</b>',
  cop:'<path d="M30 300 L320 300" stroke="#55585F" stroke-width="1.4"/>'
     +'<rect x="30" y="236" width="290" height="64" fill="#22242A" stroke="#3A3D44"/>'
     +'<path d="M150 236 A 72 72 0 0 1 222 164" fill="none" stroke="#F4C400" stroke-width="3.4"/>'
@@ -3657,9 +3655,9 @@ var LEZ=[
  id:'foro',
  tag:[['Scarto o passa?','b'],['Foratura','c']],
  tit:'La punta che sbatte apre il foro',
- sub:'la punta che gira fuori asse spazza un cerchio più grande di sé · Ø foro = Ø punta + TIR, esatto · punta Ø8, H8 = 22 µm',
+ sub:'una punta che sbatte fa il foro più grande: diametro della punta più lo sbattimento',
  occ:'<em>22 micron</em><br>di sbattimento?<br>Hai già finito<br>tutta la <i>H8</i>',
- nm:'Ø foro = Ø punta + TIR · <b>non è un di più di sicurezza, è una somma</b>',
+ nm:'Sbattimento = <b>foro più grande</b>, esatto',
  cop:'<circle cx="170" cy="180" r="104" fill="none" stroke="#5EC8F2" stroke-width="2.4" stroke-dasharray="6 5"/>'
     +'<circle cx="186" cy="180" r="88" fill="#F4C400" opacity=".16"/>'
     +'<circle cx="186" cy="180" r="88" fill="none" stroke="#F4C400" stroke-width="2.8"/>'
@@ -3676,9 +3674,9 @@ var LEZ=[
  id:'raggio',
  tag:[['Perché succede','b'],['Fresatura','c']],
  tit:'Nel raggio interno il tagliente corre',
- sub:'il controllo tiene l’avanzamento al <b>centro</b> della fresa, non al tagliente · al tagliente va per R/(R−r) · fresa Ø8',
+ sub:'negli angoli interni il tagliente va più veloce dell’avanzamento programmato',
  occ:'Raggio interno<br>da <em>5 mm</em>?<br>Il tagliente va<br><i>cinque volte</i>',
- nm:'tagliente = programmato · R/(R−r) · <b>il centro percorre molto meno strada</b>',
+ nm:'Angolo stretto: <b>rallenta</b> o usa una fresa più piccola',
  cop:'<circle cx="176" cy="180" r="124" fill="none" stroke="#5EC8F2" stroke-width="2.8"/>'
     +'<circle cx="176" cy="180" r="62" fill="none" stroke="#8F9299" stroke-width="2" stroke-dasharray="6 5"/>'
     +'<circle cx="238" cy="180" r="62" fill="#F4C400" opacity=".18"/>'
@@ -3695,9 +3693,9 @@ var LEZ=[
  id:'deff',
  tag:[['Come funziona','a'],['Fresatura','b']],
  tit:'La sferica non taglia col suo diametro',
- sub:'a poca profondità tocca il pezzo con una corda, non col diametro · Øₑᶠᶠ = 2√(aₚ(Ø − aₚ)) · sferica Ø10',
- occ:'Sferica <em>Ø10</em><br>a 0,5 di fondo?<br>Tagli al<br><i>44%</i> della Vc',
- nm:'Øₑᶠᶠ = 2√(aₚ(Ø − aₚ)) · <b>la Vc che hai scritto non è quella che taglia</b>',
+ sub:'a poca profondità la sferica taglia con un diametro più piccolo, e quindi più piano',
+ occ:'Sferica <em>Ø10</em><br>a 0,5 di fondo?<br>Tagli al<br><i>44%</i> della velocità',
+ nm:'Alza i giri finché <b>la velocità torna giusta</b>',
  cop:'<path d="M20 252 L320 252" stroke="#55585F" stroke-width="1.6"/>'
     +'<rect x="20" y="252" width="300" height="60" fill="#22242A" stroke="#3A3D44"/>'
     +'<circle cx="170" cy="162" r="106" fill="none" stroke="#3A3D44" stroke-width="2" stroke-dasharray="6 5"/>'
@@ -3708,16 +3706,16 @@ var LEZ=[
  punti:['Una sferica che lavora di <b>sfioro</b> non tocca il pezzo col suo diametro: lo tocca con la <b>corda</b> tagliata dalla superficie, che a poca profondità è molto più corta.',
         'A 0,5 di profondità su una Ø10 il diametro che taglia è <b>4,36</b>: stai lavorando al <b>44%</b> della velocità che hai scritto, e il tagliente sfrega invece di tagliare.',
         'Il rimedio è alzare i giri finché la Vc <b>effettiva</b> torna giusta. Il pulsante qui accanto carica il Ø effettivo, non quello nominale: è su quello che vanno fatti i conti.'],
- pulsante:'Carico il Ø effettivo — non il nominale — nella calcolatrice',
+ pulsante:'Carico il diametro che taglia davvero, non quello scritto sulla fresa',
  porta:{mode:'mill',Dc:4.36,z:2,vc:200,fz:0.06,ap:0.5,ae:2.18}
 },
 {
  id:'altezza',
  tag:[['Perché succede','b'],['Tornitura','c']],
  tit:'Mezzo millimetro fuori centro',
- sub:'l’utensile fuori asse cambia spoglia e petto di Δ = arcsin(2h/Ø) · lo stesso errore pesa molto di più sui diametri piccoli',
+ sub:'l’utensile fuori centro cambia gli angoli di taglio, e pesa molto di più sui diametri piccoli',
  occ:'Mezzo mm<br>fuori <em>centro</em>?<br>Sotto <i>Ø8</i> ti sei<br>mangiato la spoglia',
- nm:'Δ = arcsin(2h/Ø) · <b>l’errore non cambia, cambia quanto pesa</b>',
+ nm:'Stesso errore: <b>pesa di più sul piccolo</b>',
  cop:'<circle cx="170" cy="190" r="118" fill="#22242A" stroke="#3A3D44" stroke-width="2"/>'
     +'<path d="M52 190 L288 190" stroke="#55585F" stroke-width="1.6" stroke-dasharray="6 5"/>'
     +'<path d="M170 190 L288 134" stroke="#F4C400" stroke-width="3"/>'
@@ -3735,9 +3733,9 @@ var LEZ=[
  id:'maschio',
  tag:[['I numeri','c'],['Maschiatura','b']],
  tit:'Il maschio: comanda il passo, non tu',
- sub:'in maschiatura l’avanzamento non si sceglie: vale il passo, esatto · vf = n · P · M8×1,25',
- occ:'Maschio <em>M8</em><br>a Vc 15?<br>Hai <i>un decimo</i><br>di secondo per invertire',
- nm:'vf = n · P · <b>un filetto è 1,25 mm, e passa in un soffio</b>',
+ sub:'in maschiatura l’avanzamento non si sceglie: per ogni giro il maschio avanza di un passo, esatto · M8×1,25',
+ occ:'Maschio <em>M8</em><br>a 15 metri al minuto?<br>Hai <i>un decimo</i><br>di secondo per invertire',
+ nm:'L’avanzamento <b>lo decide il passo</b>, non tu',
  cop:'<rect x="60" y="60" width="90" height="250" fill="#22242A" stroke="#3A3D44"/>'
     +'<rect x="190" y="60" width="90" height="250" fill="#22242A" stroke="#3A3D44"/>'
     +'<path d="M150 80 L190 96 M150 120 L190 136 M150 160 L190 176 M150 200 L190 216 M150 240 L190 256" stroke="#F4C400" stroke-width="3.4"/>'
@@ -3749,7 +3747,7 @@ var LEZ=[
  punti:['In maschiatura l’avanzamento <b>non si sceglie</b>: il maschio è avvitato nel pezzo e avanza di un passo a ogni giro. vf = n · P, e il rapporto vf/n vale <b>sempre 1,25</b>.',
         'A Vc 15 su un M8 sono <b>746 mm/min</b>, e un filetto passa in <b>un decimo di secondo</b>: è la finestra che la macchina ha per fermarsi e invertire sul fondo.',
         'Per questo serve un <b>mandrino sincronizzato</b>, o un compensatore che assorba lo sfasamento. Senza, il maschio tira o spinge contro il filetto appena tagliato — e si rompe lì.'],
- pulsante:'Carico la maschiatura M8×1,25 alla Vc scelta',
+ pulsante:'Carico la maschiatura M8×1,25 a 15 metri al minuto',
  porta:{mode:'tap',Dc:8,P:1.25,vc:15}
 }];
 var LEZMAP=Object.create(null);
@@ -3799,7 +3797,7 @@ function formApri(id){
    +    '<source src="media/lezioni/'+esc(L.id)+'.mp4" type="video/mp4">'
    +  '</video>'
    +  '<p class="fvnota">Il filmato ha i sottotitoli dentro: si guarda senza audio. '
-   +  'Pesa circa <b>1,7 MB</b> e si scarica solo quando lo apri; dopo resta '
+   +  'Pesa circa <b>2,5 MB</b> e si scarica solo quando lo apri; dopo resta '
    +  'nel telefono e funziona anche senza linea.</p>'
    +'</div>'
    +'<aside>'

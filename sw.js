@@ -1,8 +1,9 @@
 /* Service worker BFT MATRIX — funzionamento offline e installazione PWA.
  * Cambia CACHE_VERSION quando aggiorni l'app per forzare il refresh della cache. */
-const CACHE_VERSION = 'bft-calc-v70';
-// Cache media separata e NON versionata: il video pesante sopravvive agli update dell'app.
-const MEDIA_CACHE = 'bft-media-v1';
+const CACHE_VERSION = 'bft-calc-v71';
+// Cache media separata: il video pesante sopravvive agli update dell'app. Si cambia SOLO
+// quando cambiano i filmati (v2: lezioni rifatte "chiare"), cosi' i telefoni buttano i vecchi.
+const MEDIA_CACHE = 'bft-media-v2';
 // Quanto si aspetta la rete per l'HTML prima di servire la cache (ms).
 const ATTESA_RETE = 1500;
 
