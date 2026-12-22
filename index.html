@@ -3507,8 +3507,10 @@ var LEZ=[
  punti:['L’inserto B costa il <b>50% in più</b> ma dura il doppio: i pezzi per tagliente raddoppiano, e il costo utensile al pezzo <b>scende</b>.',
         'Poi c’è il <b>fermo macchina</b>: ogni cambio è tempo in cui la macchina non produce. Più lungo è il cambio, più l’inserto che dura vince — muovi il cursore e guarda.',
         'Il prezzo sulla bolla non è il costo. Il costo è <b>€ al pezzo</b>, e lo trovi nella sezione <b>Costo</b> della calcolatrice.'],
- pulsante:'Carico i parametri del caso nella calcolatrice',
- porta:{mode:'mill',Dc:15,z:2,vc:175,fz:0.43,ap:0.3,ae:9}
+ pulsante:'Carico gli inserti A e B della lezione, già messi a confronto',
+ porta:{mode:'turn',Dc:50,vc:200,fn:0.25,ap:2,re:0.8,
+   pw:{L:636.6,np:1,rate:1,rateStop:1,tChange:3,edges:4,bodyP:0,bodyLife:0},
+   confronto:{A:{nome:'Inserto A · 8 €',pw:{insP:8,life:20}},B:{nome:'Inserto B · 12 €',pw:{insP:12,life:40}}}}
 },
 {
  id:'cresta',
@@ -3605,8 +3607,8 @@ var LEZ=[
  punti:['Il pezzo non lo tiene la morsa: lo tiene <b>l’attrito</b> fra ganasce e pezzo. Il serraggio serve solo a generarlo, e ne torna indietro una frazione pari a μ.',
         'Le volte sono <b>1,5/μ</b> e non dipendono da quanto stai tagliando: con μ 0,15 sono <b>dieci</b>, con un velo d’olio a μ 0,08 diventano <b>diciannove</b> e la morsa non ce la fa più.',
         'La via d’uscita non è stringere di più, è <b>non chiedere all’attrito</b>: una battuta che prende la spinta di taglio toglie il problema, e le ganasce rigate alzano μ.'],
- pulsante:'Carico la fresatura che genera quella forza di taglio',
- porta:{mode:'mill',mat:'42CrMo4',Dc:16,z:3,vc:150,fz:0.10,ap:10,ae:8}
+ pulsante:'Carico la fresatura che spinge 1,4 kN: coppia 11,2 Nm sulla fresa da 16',
+ porta:{mode:'mill',mat:'42CrMo4',Dc:16,z:3,vc:150,fz:0.10,ap:8.5,ae:8}
 },
 {
  id:'strum',
@@ -3686,8 +3688,8 @@ var LEZ=[
  punti:['Il controllo numerico tiene l’avanzamento sul <b>centro utensile</b>. In un raggio interno il centro percorre un cerchio più piccolo del tagliente, e quindi il tagliente è costretto a correre di più.',
         'Il fattore è <b>R/(R−r)</b> e esplode quando il raggio si avvicina a quello della fresa: con Ø8 in un raggio da 6 mm il tagliente va <b>tre volte</b>, a 5 mm <b>cinque volte</b>.',
         'È lì che le frese si rompono negli angoli, non sul dritto. O si rallenta nel raggio, o si usa una fresa più piccola: sul dritto il rapporto torna <b>1,00</b>.'],
- pulsante:'Carico la fresatura con l’avanzamento già corretto per il raggio',
- porta:{mode:'mill',Dc:8,z:3,vc:113,fz:0.036,ap:4,ae:3}
+ pulsante:'Carico la Ø8 a 160 mm/min: l’avanzamento rallentato per il raggio da 5 mm',
+ porta:{mode:'mill',Dc:8,z:3,vc:113,vf:160,ap:4,ae:3}
 },
 {
  id:'deff',
@@ -3812,10 +3814,21 @@ function formApri(id){
     var pp=L.porta,m=pp.mode||'mill';
     V.mode=m; cut.mode=m;
     if(pp.mat){var r=findMat(pp.mat); if(r)resolveMaterial(r[0]);}
-    var d=cut[m],kk;
-    for(kk in pp){ if(kk==='mode'||kk==='mat')continue; d[kk]=pp[kk]; }
-    cut.lastSpeed='vc'; if(m==='mill')cut.lastFeed='fz';
+    var d=cut[m],kk,SALTA={mode:1,mat:1,pw:1,confronto:1};
+    for(kk in pp){ if(SALTA[kk])continue; d[kk]=pp[kk]; }
+    /* pw: i dati di potenza ed economia della lezione (tariffe, vita, inserti) */
+    if(pp.pw)for(kk in pp.pw)cut.pw[kk]=pp.pw[kk];
+    /* vf senza fz: la lezione parla di avanzamento al minuto (raggio interno) */
+    cut.lastSpeed='vc'; if(m==='mill')cut.lastFeed=(pp.vf!=null&&pp.fz==null)?'vf':'fz';
     persistCut(); go('calc');
+    /* confronto: salva le due strategie della lezione come A e B, cosi' la
+       calcolatrice mostra subito il confronto del costo al pezzo */
+    if(pp.confronto){
+      ['A','B'].forEach(function(sl){var c=pp.confronto[sl],k2;
+        for(k2 in c.pw)cut.pw[k2]=c.pw[k2];
+        cut.cmpNames[sl]=c.nome; var ni=$('#name'+sl); if(ni)ni.value=c.nome;
+        buildPwInputs(); recompute(null); saveCmp(sl);});
+    }
   });
   window.scrollTo(0,0);
 }
