@@ -1,6 +1,6 @@
 /* Service worker BFT MATRIX — funzionamento offline e installazione PWA.
  * Cambia CACHE_VERSION quando aggiorni l'app per forzare il refresh della cache. */
-const CACHE_VERSION = 'bft-calc-v74';
+const CACHE_VERSION = 'bft-calc-v75';
 // Cache media separata: il video pesante sopravvive agli update dell'app. Si cambia SOLO
 // quando cambiano i filmati (v2: lezioni rifatte "chiare"; v3: con la voce; v4: voce maschile), cosi' i telefoni buttano i vecchi.
 const MEDIA_CACHE = 'bft-media-v4';
@@ -64,10 +64,16 @@ function ritagliaIntervallo(res, range) {
   });
 }
 
+// Le copertine delle lezioni (20 jpg, ~320 KB in tutto): si scaricano subito,
+// cosi' la griglia della Formazione e' completa anche senza linea. I filmati no.
+const LEZIONI = ['truciolo','kc','sbalzo','rugosita','tondi','centro','caldo','costo','cresta','g96',
+  'taylor','sbatt','morsa','strum','snello','foro','raggio','deff','altezza','maschio'];
+const MEDIA_SUBITO = ['./media/hero.mp4'].concat(LEZIONI.map((id) => './media/lezioni/' + id + '-cop.jpg'));
+
 function precacheMedia() {
-  return caches.open(MEDIA_CACHE).then((c) =>
-    c.match('./media/hero.mp4').then((hit) => (hit ? null : c.add('./media/hero.mp4').catch(() => {})))
-  );
+  return caches.open(MEDIA_CACHE).then((c) => Promise.all(MEDIA_SUBITO.map((u) =>
+    c.match(u).then((hit) => (hit ? null : c.add(u).catch(() => {})))
+  )));
 }
 
 self.addEventListener('message', (event) => {
