@@ -714,17 +714,50 @@ svg.chart .barval{fill:var(--text);font-weight:700}
   text-transform:uppercase;color:var(--yellow-text);border-bottom:2px solid var(--yellow);padding-bottom:2px;
   transition:color .14s,border-color .14s}
 .fcop:hover .fc-cta{color:var(--text);border-color:var(--text)}
-/* Il filmato della lezione. Verticale come uno short, quindi incorniciato e
-   non a tutta larghezza: a schermo largo starebbe alto duemila pixel. */
-.fvid{margin:0 0 22px}
-.fvid video{display:block;width:100%;max-width:300px;aspect-ratio:9/16;border-radius:14px;
-  border:1px solid var(--line-2);background:#0C111B}
-.fvnota{margin-top:10px;max-width:420px;font-family:var(--mono);font-size:11.5px;
-  line-height:1.6;color:var(--muted)}
-.fvnota b{color:var(--text)}
-@media(min-width:900px){
-  .fvid{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}
-  .fvnota{margin-top:0;align-self:center}
+/* La pagina della lezione e' la SCHEDA ARTICOLO di e-PANTHER: briciole, a
+   sinistra il riquadro con il filmato al posto del disegno, a destra famiglia,
+   titolo, bollini, le quote del caso nei riquadri e i pulsanti. */
+.fcrumb{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:20px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fcrumb button{font:inherit;color:var(--muted);background:none;border:0;padding:6px 0;margin:-6px 0;cursor:pointer;transition:color .14s}
+.fcrumb button:hover{color:var(--yellow-text)}
+.fcrumb b{color:var(--text);font-weight:500}
+.fd-top{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:34px;align-items:start}
+.fd-pan{background:var(--panel);border:1px solid var(--hair);border-radius:var(--r-card);padding:20px;box-shadow:var(--sh-1)}
+.fd-dl{font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.13em;color:var(--muted);
+  text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px}
+/* il filmato e' verticale: sta al centro di un riquadro del suo stesso fondo,
+   a tutta larghezza su uno schermo grande sarebbe alto mille pixel */
+.fd-med{background:#0B101A;border-radius:var(--r-sm);display:grid;place-items:center;overflow:hidden}
+.fd-med video{display:block;width:100%;max-width:350px;aspect-ratio:9/16;background:#0B101A}
+.fd-nota{margin:12px 0 0;font-size:11.5px;line-height:1.5;letter-spacing:.02em;color:var(--muted);text-align:center}
+.fd-fam{font-family:var(--display);font-weight:600;font-size:14px;letter-spacing:.14em;color:var(--yellow-text);text-transform:uppercase}
+.fd-h{font-family:var(--display);font-size:40px;font-weight:700;margin:4px 0 12px;line-height:1;letter-spacing:.01em;
+  text-transform:uppercase;color:var(--text)}
+.fd-desc{font-size:17px;line-height:1.45;color:var(--muted);margin:0;max-width:640px}
+.fd-bad{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.fd-bad span{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:var(--r-xs);border:1px solid var(--line);
+  color:var(--muted);background:var(--panel)}
+.fd-sez{font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.13em;color:var(--muted);
+  text-transform:uppercase;margin:22px 0 9px}
+.fd-spec{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:9px}
+.fd-spec>div{border:1px solid var(--hair);border-radius:var(--r-sm);padding:10px 12px;background:var(--panel);min-width:0;
+  box-shadow:0 1px 2px rgba(23,24,26,.03);display:flex;flex-direction:column;justify-content:space-between}
+.fd-spec .k{font-size:11.5px;font-weight:600;line-height:1.2;color:var(--yellow-text)}
+.fd-spec .v{font-size:23px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1;margin-top:5px;color:var(--text)}
+.fd-spec .v small{font-size:12px;font-weight:400;color:var(--muted);margin-left:3px}
+.fd-act{display:flex;gap:7px;margin-top:20px;flex-wrap:wrap}
+.fd-btn{font-family:var(--display);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:14px;line-height:1.2;
+  padding:11px 15px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--panel);color:var(--text);cursor:pointer;
+  transition:border-color .16s,transform .16s var(--ease)}
+.fd-btn:hover{border-color:var(--muted-2);transform:translateY(-1px)}
+.fd-btn.primo{background:var(--yellow);border-color:var(--yellow);color:#000}
+.fcrumb button:focus-visible,.fd-btn:focus-visible{outline:2px solid var(--yellow-text);outline-offset:2px}
+.fd-sotto{font-size:12.5px;line-height:1.45;color:var(--muted);margin:9px 0 0}
+@media(max-width:900px){
+  .fd-top{grid-template-columns:minmax(0,1fr);gap:24px}
+  .fd-pan{padding:14px}
+  .fd-h{font-size:30px}
+  .fd-act .fd-btn{flex:1 1 auto}
 }
 .authst{display:inline-flex;align-items:center;gap:9px;margin-left:auto}
 .authst .chi{font-family:var(--mono);font-size:12px;color:#3DD68C;
@@ -800,10 +833,7 @@ body.vetrina .sechead h2{font-size:38px}
   .dbtn.big{flex:1 1 100%} .dbtn.fine{margin-left:0;flex:1 1 100%}
   .dn .v{font-size:23px}
 }
-.fdue{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
-@media(max-width:1040px){.fdue{grid-template-columns:1fr}}
-  background:var(--yellow);color:#1a1500;border:0;border-radius:var(--r-sm);padding:9px 15px;cursor:pointer}
-.fpunti{background:var(--panel);border:1px solid var(--hair);border-radius:var(--r-card);box-shadow:var(--sh-1);padding:16px 18px;margin-bottom:16px}
+.fpunti{background:var(--panel);border:1px solid var(--hair);border-radius:var(--r-card);box-shadow:var(--sh-1);padding:16px 18px;margin-top:22px}
 .fpunti h4{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:11.5px;color:var(--muted);margin:0 0 10px}
 .fpunti ul{margin:0;padding-left:18px}
 .fpunti li{font-size:13.5px;line-height:1.5;margin-bottom:7px}
@@ -811,9 +841,6 @@ body.vetrina .sechead h2{font-size:38px}
   padding:15px 18px;cursor:pointer;box-shadow:var(--sh-1);margin-bottom:16px}
 .fapri b{display:block;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:15.5px;color:#1a1500}
 .fapri small{display:block;color:#5a4a00;font-size:12.5px;margin-top:2px}
-.findietro{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--muted);background:none;border:0;cursor:pointer;padding:0;margin-bottom:14px}
-.findietro:hover{color:var(--yellow-text)}
 .rapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px;align-items:start}
 .rapcard{background:var(--panel);border:1px solid var(--hair);border-radius:var(--r-card);
   box-shadow:var(--sh-1);overflow:hidden;transition:box-shadow .24s var(--ease),border-color .18s}
@@ -3382,10 +3409,10 @@ var LEZ=[
  tit:'Assottigliamento del truciolo',
  sub:'con la passata stretta il truciolo esce più sottile dell’avanzamento che hai scritto',
  punti:['Sotto <b>metà diametro</b> il truciolo esce più sottile dell’avanzamento che hai scritto: la fresa entra di striscio.',
-        'A <b>10% di passata</b> lo spessore è <b>0,60 volte</b> l’fz: per tagliare davvero come volevi, l’avanzamento va moltiplicato per <b>1,7</b>.',
-        'Truciolo troppo sottile vuol dire <b>kc alto</b>: è la lezione qui accanto.'],
+        'A <b>10% di passata</b> lo spessore è il <b>60%</b> dell’avanzamento: per tagliare davvero come volevi, l’avanzamento va moltiplicato per <b>1,7</b>.',
+        'Truciolo troppo sottile vuol dire <b>più forza e più calore</b>: lo spiega la lezione «Truciolo sottile, fatica più alta».'],
  pulsante:'Carico la fresa Ø15 con l’avanzamento già corretto',
- porta:{mode:'mill',Dc:15,z:2,vc:175,fz:0.53,ap:0.3,ae:7.5}
+ porta:{mode:'mill',Dc:15,z:2,vc:175,fz:0.88,ap:0.3,ae:1.5}
 },
 {
  id:'kc',
@@ -3396,8 +3423,8 @@ var LEZ=[
  punti:['Il kc non è una costante del materiale: è <b>una curva</b>. Vale kc₁.₁ solo quando il truciolo è spesso 1 mm.',
         'Da 0,53 a 0,05 mm di spessore la forza specifica sale del <b>76%</b>: a parità di truciolo asportato l’utensile spinge molto di più.',
         'È il motivo per cui un truciolo troppo sottile <b>scalda invece di tagliare</b>: la stessa energia su meno materiale.'],
- pulsante:'Carico l’acciaio 42CrMo4 bonificato con lo spessore scelto come avanzamento',
- porta:{mode:'mill',mat:'42CrMo4',Dc:15,z:2,vc:175,fz:0.53,ap:0.3,ae:9}
+ pulsante:'Carico l’acciaio 42CrMo4 bonificato con il truciolo da 0,53 mm',
+ porta:{mode:'mill',mat:'42 CrMo 4 (bonificato)',Dc:15,z:2,vc:175,fz:0.53,ap:0.3,ae:9}
 },
 {
  id:'sbalzo',
@@ -3420,7 +3447,7 @@ var LEZ=[
  punti:['La Ra teorica va col <b>quadrato</b> dell’avanzamento: dimezzi fn e la rugosità va a <b>un quarto</b>, non a metà.',
         'Il raggio punta invece divide: <b>raddoppi rₑ</b> e la Ra si dimezza. Ma un raggio grande spinge di lato, e su un pezzo snello fa vibrare.',
         'Questa è la Ra <b>teorica</b>: quella vera è sempre peggiore. Serve a sapere da dove partire, non a promettere un collaudo.'],
- pulsante:'Carico un Ø 50 al tornio con questo avanzamento',
+ pulsante:'Carico un Ø 50 al tornio, a 0,2 mm al giro',
  porta:{mode:'turn',Dc:50,vc:220,fn:0.2,ap:1.5,re:0.8}
 },
 {
@@ -3482,7 +3509,7 @@ var LEZ=[
  punti:['La cresta non dipende dal diametro ma dal <b>raggio del profilo</b> che tocca il pezzo: un barile è una sferica con un raggio molto più grande nel punto di contatto.',
         'Il passo va con la <b>radice</b> del raggio: per raddoppiarlo serve <b>quattro volte</b> il raggio, per quadruplicarlo <b>sedici volte</b>. Da R 5 a R 80: da 224 passate a 56.',
         'Non è gratis: il barile vuole una macchina a <b>cinque assi</b> e un contatto che resta dove deve. Su tre assi la sferica resta l’unica che si appoggia sempre allo stesso modo.'],
- pulsante:'Carico la Ø10 a due taglienti col passo appena calcolato',
+ pulsante:'Carico la sferica Ø10 a due taglienti con il suo passo, 0,447 mm',
  porta:{mode:'mill',Dc:10,z:2,vc:120,fz:0.06,ap:0.2,ae:0.447}
 },
 {
@@ -3494,7 +3521,7 @@ var LEZ=[
  punti:['A <b>Vc costante</b> i giri vanno con 1/Ø: dimezzi il diametro e i giri raddoppiano. A Ø0,5 servirebbero <b>190.000 giri/min</b>.',
         'Il fermo giri entra a <b>Ø31,8</b>: da lì in giù la macchina non tiene più la Vc, e a Ø10 stai tagliando a <b>94 m/min</b>, un terzo di quella scritta.',
         'Per questo l’ultimo tratto della faccia si strappa: non hai cambiato niente, ma la velocità di taglio è crollata. È il gemello della lezione sulla punta, dove al centro la velocità è zero.'],
- pulsante:'Carico la tornitura al diametro dove ti trovi adesso',
+ pulsante:'Carico la tornitura al diametro 50, dove i giri bastano ancora',
  porta:{mode:'turn',Dc:50,vc:300,fn:0.2,ap:1.5,re:0.8}
 },
 {
@@ -3554,8 +3581,8 @@ var LEZ=[
  punti:['Sotto il raggio punta non esiste un angolo di registrazione fisso: ne esiste uno <b>effettivo</b>, che si appiattisce man mano che la passata è piccola rispetto al raggio.',
         'Appiattito l’angolo, la forza smette di spingere lungo l’asse e comincia a spingere <b>di lato</b>: da rₑ 0,4 a rₑ 1,2, a pari passata, la spinta laterale <b>raddoppia</b>.',
         'Su un pezzo snello è quella spinta che fa vibrare. La via d’uscita è il contrario dell’istinto: raggio punta <b>più piccolo</b>, oppure passata più profonda del raggio.'],
- pulsante:'Carico la tornitura col raggio punta che hai scelto',
- porta:{mode:'turn',Dc:20,vc:220,fn:0.15,ap:0.3,re:0.8}
+ pulsante:'Carico la tornitura con il raggio punta piccolo, 0,4 mm',
+ porta:{mode:'turn',Dc:20,vc:220,fn:0.15,ap:0.3,re:0.4}
 },
 {
  id:'foro',
@@ -3591,6 +3618,7 @@ var LEZ=[
         'A 0,5 di profondità su una Ø10 il diametro che taglia è <b>4,36</b>: stai lavorando al <b>44%</b> della velocità che hai scritto, e il tagliente sfrega invece di tagliare.',
         'Il rimedio è alzare i giri finché la Vc <b>effettiva</b> torna giusta. Il pulsante qui accanto carica il Ø effettivo, non quello nominale: è su quello che vanno fatti i conti.'],
  pulsante:'Carico il diametro che taglia davvero, non quello scritto sulla fresa',
+ nomi:{Dc:'Diametro che taglia'},
  porta:{mode:'mill',Dc:4.36,z:2,vc:200,fz:0.06,ap:0.5,ae:2.18}
 },
 {
@@ -3602,7 +3630,7 @@ var LEZ=[
  punti:['Lo stesso mezzo millimetro di errore non pesa uguale: conta il rapporto <b>2h/Ø</b>. Su Ø50 sposta poco più di un grado, su Ø5 ne sposta <b>undici e mezzo</b>.',
         'Sotto <b>Ø8,2</b> quel mezzo millimetro si è mangiato tutti i <b>7°</b> di spoglia: il fianco dell’utensile appoggia sul pezzo e sfrega invece di tagliare.',
         'Per questo gli stessi parametri che vanno bene sul grosso piantano in asso sul piccolo, e per questo in sfacciatura al centro resta <b>il codino</b>: lì il diametro è zero.'],
- pulsante:'Carico la tornitura al diametro dove ti trovi',
+ pulsante:'Carico la tornitura al diametro 20',
  porta:{mode:'turn',Dc:20,vc:200,fn:0.15,ap:0.5,re:0.4}
 },
 {
@@ -3626,14 +3654,13 @@ function formBuild(){
     var h='',i,L;
     for(i=0;i<LEZ.length;i++){
       L=LEZ[i];
-      var sub=L.sub.split(' \u00b7 ')[0];
       h+='<button class="fcop" data-lez="'+esc(L.id)+'">'
         +'<span class="fc-media"><img src="media/lezioni/'+esc(L.id)+'-cop.jpg" alt="" loading="lazy">'
         +'<span class="fc-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span>'
-        +'<span class="fc-dur">'+Math.floor(L.dur/60)+':'+('0'+(L.dur%60)).slice(-2)+'</span></span>'
+        +'<span class="fc-dur">'+lezDurata(L)+'</span></span>'
         +'<span class="fc-body"><span class="fc-eye">'+esc(L.tag[0][0])+' \u00b7 '+esc(L.tag[1][0])+'</span>'
         +'<span class="fc-h">'+esc(L.tit)+'</span>'
-        +'<span class="fc-desc">'+sub.charAt(0).toUpperCase()+sub.slice(1)+'.</span>'
+        +'<span class="fc-desc">'+lezFrase(L)+'</span>'
         +'<span class="fc-foot"><span class="fc-cta">Guarda la lezione \u2192</span></span></span></button>';
     }
     g.innerHTML=h;
@@ -3650,33 +3677,58 @@ function formChiudi(){
   if(g)g.hidden=false; if(h)h.hidden=false;
   if(l){l.hidden=true; l.innerHTML='';}
 }
+/* Pezzi comuni alla card e alla pagina della lezione */
+function lezDurata(L){return Math.floor(L.dur/60)+':'+('0'+(L.dur%60)).slice(-2);}
+function lezFrase(L){var t=L.sub.split(' \u00b7 ')[0]; return t.charAt(0).toUpperCase()+t.slice(1)+'.';}
+/* Le quote mostrate sono quelle che il pulsante carica davvero: si leggono da
+   porta, non si riscrivono. nomi serve dove l'etichetta comune mentirebbe. */
+var LEZ_QUOTE={
+  mill:[['Dc','Diametro fresa','mm'],['z','Taglienti',''],['vc','Velocit\u00e0 di taglio','m/min'],['fz','Avanzamento per dente','mm'],
+    ['vf','Avanzamento','mm/min'],['ap','Profondit\u00e0','mm'],['ae','Passata laterale','mm'],['kr','Angolo del tagliente','\u00b0']],
+  turn:[['Dc','Diametro pezzo','mm'],['vc','Velocit\u00e0 di taglio','m/min'],['fn','Avanzamento al giro','mm'],
+    ['ap','Profondit\u00e0','mm'],['re','Raggio punta','mm']],
+  drill:[['Dc','Diametro punta','mm'],['vc','Velocit\u00e0 di taglio','m/min'],['fn','Avanzamento al giro','mm']],
+  tap:[['Dc','Diametro filetto','mm'],['P','Passo','mm'],['vc','Velocit\u00e0 di taglio','m/min']]};
+function lezQuote(L){
+  var p=L.porta,o=[]; if(!p)return o;
+  LEZ_QUOTE[p.mode].forEach(function(c){ if(p[c[0]]==null)return;
+    o.push([(L.nomi&&L.nomi[c[0]])||c[1],String(p[c[0]]).replace('.',','),c[2]]);});
+  return o;
+}
 function formApri(id){
   var L=LEZMAP[id]; if(!L)return;
   var nuova=(FLEZ!==id); FLEZ=id;
   if(nuova)navSpingi();
   var g=$('#fGrid'),box=$('#fLez'),h=$('#fHead');
   if(g)g.hidden=true; if(h)h.hidden=true;
-  var pu='',i;
+  var pu='',i,q=lezQuote(L),qu='';
   for(i=0;i<L.punti.length;i++)pu+='<li>'+L.punti[i]+'</li>';
-  box.innerHTML='<button class="findietro" id="fBack">\u2039 Tutte le lezioni</button>'
-   +'<div class="sechead"><span class="eyebrow">'+esc(L.tag[0][0])+' \u00b7 '+esc(L.tag[1][0])+'</span>'
-   +'<h2>'+esc(L.tit)+'</h2><span class="sub">'+L.sub+'</span></div>'
-   +'<div class="fdue"><div class="fvid">'
-   +  '<video id="fVideo" controls playsinline preload="none" '
+  for(i=0;i<q.length;i++)qu+='<div><span class="k">'+esc(q[i][0])+'</span><span class="v">'+esc(q[i][1])
+    +(q[i][2]?'<small>'+esc(q[i][2])+'</small>':'')+'</span></div>';
+  box.innerHTML='<nav class="fcrumb" aria-label="Percorso"><button type="button" id="fBack" data-ftutte>Formazione</button>'
+   +'<span aria-hidden="true">/</span><span>'+esc(L.tag[1][0])+'</span><span aria-hidden="true">/</span><b>'+esc(L.tit)+'</b></nav>'
+   +'<div class="fd-top"><div class="fd-pan">'
+   +  '<div class="fd-dl"><span>Video lezione</span><span>'+lezDurata(L)+'</span></div>'
+   +  '<div class="fd-med"><video id="fVideo" controls playsinline preload="none" '
    +    'poster="media/lezioni/'+esc(L.id)+'.jpg" aria-label="'+esc(L.tit)+'">'
    +    '<source src="media/lezioni/'+esc(L.id)+'.mp4" type="video/mp4">'
-   +  '</video>'
-   +  '<p class="fvnota">Il filmato ha la voce e i sottotitoli: si capisce anche senza audio. '
-   +  'Pesa circa <b>3,5 MB</b> e si scarica solo quando lo apri; dopo resta '
-   +  'nel telefono e funziona anche senza linea.</p>'
+   +  '</video></div>'
+   +  '<p class="fd-nota">Circa 3,5 MB: si scarica quando lo apri, poi resta nel telefono anche senza linea.</p>'
    +'</div>'
-   +'<aside>'
-   +(L.porta?'<button class="fapri" id="fPorta"><b>Aprila nella calcolatrice \u2192</b><small>'
-     +esc(L.pulsante)+'</small></button>':'')
-   +'<div class="fpunti"><h4>Quello che resta</h4><ul>'+pu+'</ul></div></aside></div>';
+   +'<div><div class="fd-fam">'+esc(L.tag[0][0])+' \u00b7 '+esc(L.tag[1][0])+'</div>'
+   +'<h2 class="fd-h">'+esc(L.tit)+'</h2>'
+   +'<p class="fd-desc">'+lezFrase(L)+'</p>'
+   +'<div class="fd-bad"><span>Con la voce</span><span>Con i sottotitoli</span></div>'
+   +(qu?'<div class="fd-sez">Il caso della lezione</div><div class="fd-spec">'+qu+'</div>':'')
+   +'<div class="fd-act">'
+   +(L.porta?'<button type="button" class="fd-btn primo" id="fPorta">Aprila nella calcolatrice</button>':'')
+   +'<button type="button" class="fd-btn" data-ftutte>Tutte le lezioni</button></div>'
+   +(L.porta?'<p class="fd-sotto">'+esc(L.pulsante)+'.</p>':'')
+   +'<div class="fpunti"><h4>Quello che resta</h4><ul>'+pu+'</ul></div></div></div>';
   box.hidden=false;
-  /* «Tutte le lezioni» fa la stessa cosa del tasto indietro del telefono */
-  $('#fBack').addEventListener('click',function(){ if(history.state&&history.state.lez)history.back(); else formChiudi(); });
+  /* «Formazione» e «Tutte le lezioni» fanno la stessa cosa del tasto indietro del telefono */
+  Array.prototype.forEach.call(box.querySelectorAll('[data-ftutte]'),function(b){
+    b.addEventListener('click',function(){ if(history.state&&history.state.lez)history.back(); else formChiudi(); });});
   var pt=$('#fPorta');
   if(pt)pt.addEventListener('click',function(){
     var pp=L.porta,m=pp.mode||'mill';
@@ -3684,6 +3736,8 @@ function formApri(id){
     if(pp.mat){var r=findMat(pp.mat); if(r)resolveMaterial(r[0]);}
     var d=cut[m],kk,SALTA={mode:1,mat:1,pw:1,confronto:1};
     for(kk in pp){ if(SALTA[kk])continue; d[kk]=pp[kk]; }
+    /* gli inserti tondi caricano 24 gradi: senza azzerarlo resterebbe a chi viene dopo */
+    if(m==='mill'&&pp.kr==null)d.kr=0;
     /* pw: i dati di potenza ed economia della lezione (tariffe, vita, inserti) */
     if(pp.pw)for(kk in pp.pw)cut.pw[kk]=pp.pw[kk];
     /* vf senza fz: la lezione parla di avanzamento al minuto (raggio interno) */
