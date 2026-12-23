@@ -1,6 +1,6 @@
 /* Service worker BFT MATRIX — funzionamento offline e installazione PWA.
  * Cambia CACHE_VERSION quando aggiorni l'app per forzare il refresh della cache. */
-const CACHE_VERSION = 'bft-calc-v77';
+const CACHE_VERSION = 'bft-calc-v78';
 // Cache media separata: il video pesante sopravvive agli update dell'app. Si cambia SOLO
 // quando cambiano i filmati (v2: lezioni rifatte "chiare"; v3: con la voce; v4: voce maschile), cosi' i telefoni buttano i vecchi.
 const MEDIA_CACHE = 'bft-media-v4';
@@ -14,7 +14,11 @@ const APP_SHELL = [
   './cloud-config.js',
   './manifest.webmanifest',
   './icons/icon.svg',
-  './icons/logo-feline.jpg',
+  './img/occhio.webp',
+  './img/rapido.jpg',
+  './img/calcolatrice.jpg',
+  './img/tabelle.jpg',
+  './img/archivio.jpg',
   './icons/logo-bft.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -68,7 +72,7 @@ function ritagliaIntervallo(res, range) {
 // cosi' la griglia della Formazione e' completa anche senza linea. I filmati no.
 const LEZIONI = ['truciolo','kc','sbalzo','rugosita','tondi','centro','caldo','costo','cresta','g96',
   'taylor','sbatt','morsa','strum','snello','foro','raggio','deff','altezza','maschio'];
-const MEDIA_SUBITO = ['./media/hero.mp4'].concat(LEZIONI.map((id) => './media/lezioni/' + id + '-cop.jpg'));
+const MEDIA_SUBITO = LEZIONI.map((id) => './media/lezioni/' + id + '-cop.jpg');
 
 function precacheMedia() {
   return caches.open(MEDIA_CACHE).then((c) => Promise.all(MEDIA_SUBITO.map((u) =>
@@ -89,10 +93,10 @@ self.addEventListener('activate', (event) => {
       .then((keys) => Promise.all(
         keys.filter((k) => k !== CACHE_VERSION && k !== MEDIA_CACHE).map((k) => caches.delete(k))
       ))
+      // il vecchio video della prima pagina: 6,9 MB che non servono piu' a nessuno
+      .then(() => caches.open(MEDIA_CACHE)).then((c) => c.delete('./media/hero.mp4'))
       .then(() => self.clients.claim())
   );
-  // Il video NON si precarica qui: competerebbe con lo streaming del <video> della
-  // Home, raddoppiando il traffico al primo avvio. Lo chiede la pagina a riposo.
 });
 
 self.addEventListener('fetch', (event) => {

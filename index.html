@@ -186,6 +186,24 @@ html[data-theme="dark"] .logo .mark img{filter:none}
   text-transform:uppercase; color:#fff; white-space:nowrap; user-select:none; line-height:1;
   padding-right:4px}
 .prodotto b{color:var(--yellow); font-weight:700}
+/* Sopra i 1100 px la testata di e-PANTHER e' alta 124 e porta la foto
+   dell'occhio; la nostra fa lo stesso, con il nostro nome accanto. */
+@media (min-width:1101px){
+  :root{--testata:124px}
+  .masthead .bar{position:relative; overflow:hidden}
+  .masthead .bar>*{position:relative; z-index:1}
+  .logo img,.logo .mark img{height:66px}
+  .prodotto{z-index:0!important; font-size:32px; padding-left:282px}
+  .prodotto::before{content:''; position:absolute; z-index:-1; left:0; top:50%; height:124px; margin-top:-62px; width:297px;
+    background:url(img/occhio.webp) left 38%/auto 210px no-repeat;
+    -webkit-mask:linear-gradient(90deg,transparent,#000 20%,#000 74%,transparent); mask:linear-gradient(90deg,transparent,#000 20%,#000 74%,transparent)}
+}
+body[data-vista="home"] .masthead .crumb{display:none}
+body[data-vista="home"] .prodotto{margin-left:auto}
+@media (max-width:1100px){
+  body[data-vista="home"] .prodotto{display:none}   /* c'e' gia' nella fascia */
+  body[data-vista="home"] .masthead .pdfbtn{margin-left:auto}
+}
 .crumb{margin-right:auto; font-family:var(--display); font-weight:600; font-size:15px; color:var(--yellow); letter-spacing:.7px; text-transform:uppercase; padding-left:14px; border-left:1px solid rgba(255,255,255,.18); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .crumb .sep{color:var(--muted-2); margin:0 7px; font-weight:400}
 .crumb .dim{color:var(--muted)}
@@ -231,61 +249,86 @@ html[data-theme="dark"] .hubhero .hh-art{filter:none; mix-blend-mode:screen}
 @media (max-width:380px){.hubhero .hh-art{display:none}}
 .hubintro h1{font-family:var(--display); font-weight:700; text-transform:uppercase; letter-spacing:.4px; font-size:30px; margin:0; color:var(--text); line-height:1}
 .hubintro p{margin:7px 0 0; font-size:13px; color:var(--muted)}
-.herovid{position:relative; border-radius:var(--r-card); overflow:hidden; margin-bottom:28px; min-height:max(340px,60vh); background:var(--panel-2); display:flex; align-items:flex-end; border:1px solid var(--hair); box-shadow:var(--sh-1)}
-.herovid .hv-media{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; background:#0b0b0c}
-.herovid .hv-overlay{position:absolute; inset:0; z-index:1; background:linear-gradient(180deg, rgba(8,8,10,.10) 0%, rgba(8,8,10,.30) 45%, rgba(8,8,10,.74) 100%)}
-.herovid .hv-tx{position:relative; z-index:2; padding:24px 26px}
-.herovid .hv-tx h1{font-family:var(--display); font-weight:700; text-transform:uppercase; letter-spacing:.5px; font-size:36px; margin:0; line-height:1; color:#fff; text-shadow:0 2px 14px rgba(0,0,0,.55); min-height:1em; white-space:nowrap}
-.herovid .hv-tx p{margin:9px 0 0; font-size:14px; line-height:1.4; color:rgba(255,255,255,.93); text-shadow:0 1px 8px rgba(0,0,0,.55); max-width:560px; opacity:0; transform:translateY(6px); transition:opacity .52s ease-out, transform .52s ease-out}
-.herovid .hv-tx p.show{opacity:1; transform:none}
-.tw-out,.tw-cur{user-select:none}
-.tw-cur{display:inline-block; width:.6ch; height:.78em; margin-left:.06em; background:var(--yellow); vertical-align:-.02em; border-radius:1px}
-@keyframes twBlink{0%,50%{opacity:1}50.01%,100%{opacity:0}}
-@media (prefers-reduced-motion: no-preference){.tw-cur.is-idle{animation:twBlink 1.06s step-end infinite}}
-@media (prefers-reduced-motion: reduce){.tw-cur{display:none} .herovid .hv-tx p{opacity:1; transform:none; transition:none}}
-.sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
-@media (max-width:560px){.herovid{min-height:max(260px,52vh)} .herovid .hv-tx{padding:18px 18px} .herovid .hv-tx h1{font-size:28px}}
-@media print{.herovid{display:none !important}}
-/* Tre colonne, come la griglia dei capitoli di e-PANTHER (.lp-list). */
-.hub{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; align-items:stretch}
-@media (max-width:1100px){.hub{grid-template-columns:repeat(2,1fr)}}
-/* Le schede sono quelle di e-PANTHER: stesso raggio, stesso bordo tenue,
-   stessa ombra, e il filo giallo che entra da sinistra al passaggio. */
-.hubcard{display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--hair);
-  border-radius:var(--r-card); overflow:hidden; position:relative; box-shadow:var(--sh-1);
-  transition:box-shadow .24s var(--ease), border-color .18s}
-.hubcard::after{content:''; position:absolute; left:0; right:0; top:0; height:3px; background:var(--yellow);
-  transform:scaleX(0); transform-origin:left; transition:transform .3s var(--ease); z-index:2}
-.hubcard:hover{box-shadow:var(--sh-2); border-color:#E4E4E8}
-.hubcard:hover::after{transform:scaleX(1)}
-.hubcard .top{display:flex; align-items:center; gap:14px; padding:18px 20px 20px; border-bottom:1px solid var(--hair); background:var(--panel); border-radius:0; border-left:0; border-right:0; border-top:0; text-align:left; width:100%}
-.hubcard .ico{width:46px; height:46px; border-radius:9px; background:var(--sel); border:1px solid var(--yellow-dim); display:grid; place-items:center; flex-shrink:0; color:#7a6200}
-.hubcard .ico svg{width:26px; height:26px}
-.hubcard .ttx{display:flex; flex-direction:column; min-width:0}
-.hubcard .ttx .h{font-family:var(--display); font-weight:700; text-transform:uppercase; letter-spacing:.02em; font-size:23px; color:var(--text); line-height:1.1}
-.hubcard .ttx .p{font-size:13.5px; line-height:1.55; color:var(--muted); margin-top:4px}
-.hubcard .top .arr{margin-left:auto; color:var(--muted-2); font-size:20px; transition:transform .15s,color .15s; align-self:center}
-.hubcard .top:hover .arr{color:var(--yellow-text); transform:translateX(3px)}
-.hubitems{display:flex; flex-direction:column}
-.hubitem{display:flex; align-items:center; gap:12px; padding:13px 20px; border:0; border-top:1px solid var(--hair); background:transparent; text-align:left; width:100%; transition:color .14s,padding-left .16s var(--ease)}
-.hubitem:hover{padding-left:25px}
-.hubitem:first-child{border-top:0}
-.hubitem:hover{background:var(--row-hover)}
-.hubitem .dot{width:9px; height:9px; border-radius:2px; background:var(--yellow); flex-shrink:0}
-.hubitem .lab{font-family:var(--display); font-weight:600; font-size:14px; letter-spacing:.06em; color:var(--text); text-transform:uppercase}
-.hubitem:hover .lab{color:var(--yellow-text)}
-.hubitem .desc{font-family:var(--mono); font-size:10.5px; color:var(--muted); margin-left:auto; margin-right:10px}
-.hubitem .chev{color:var(--muted-2); font-size:18px; transition:transform .15s,color .15s}
-.hubitem:hover .chev{transform:translateX(3px); color:var(--yellow-text)}
-.hubhint{margin:18px 2px 0; font-size:11.5px; color:var(--muted)}
-.onboard{position:relative;background:var(--sel);border:1px solid var(--yellow-dim);border-radius:var(--r);padding:13px 38px 13px 14px;margin-bottom:18px;font-size:13px;color:var(--text);line-height:1.55}
+/* ===== PRIMA PAGINA =====
+   E' la home di e-PANTHER con le nostre funzioni al posto delle linee di
+   prodotto: stessa briciola, stesse card .lp-* (foto a filo dei bordi, titolo,
+   descrizione, conto in verde, elenco a scomparsa, collegamento sottolineato).
+   I valori sono copiati da li': chi cambia programma non se ne deve accorgere. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.home-crumb{font-family:var(--mono);font-size:12px;color:var(--text);font-weight:500;margin-bottom:30px;display:flex;align-items:center;gap:12px}
+.home-chi{margin-left:auto;padding:4px 0;border:0;background:none;font-family:var(--display);font-size:15px;font-weight:400;
+  color:var(--muted);text-decoration:underline dotted;text-underline-offset:4px;cursor:pointer}
+.home-chi:hover{color:var(--yellow-text)}
+.lp-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+@media (max-width:1100px){.lp-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:680px){.lp-list{grid-template-columns:minmax(0,1fr)}}
+@keyframes bftIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.lp-cat{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--hair);
+  border-radius:var(--r-card);overflow:hidden;box-shadow:var(--sh-1);position:relative;
+  transition:box-shadow .24s var(--ease),border-color .18s}
+.lp-cat[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .lp-cat{animation:bftIn .42s both}
+  .lp-cat:nth-child(2){animation-delay:.03s} .lp-cat:nth-child(3){animation-delay:.06s} .lp-cat:nth-child(4){animation-delay:.09s}
+  .lp-cat:nth-child(5){animation-delay:.12s} .lp-cat:nth-child(6){animation-delay:.15s}
+}
+.lp-cat::after{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--yellow);
+  transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease);z-index:2;pointer-events:none}
+.lp-cat:hover{box-shadow:var(--sh-2);border-color:var(--line)}
+.lp-cat:hover::after{transform:scaleX(1)}
+.lp-media{display:grid;place-items:center;aspect-ratio:3/2;width:100%;padding:0;border:0;border-bottom:1px solid var(--hair);
+  background:var(--surface);cursor:pointer;overflow:hidden;position:relative}
+.lp-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s var(--ease)}
+.lp-cat:hover .lp-media img{transform:scale(1.05)}
+.lp-media.nera{background:#0A0A0B}
+.lp-new{font-family:var(--display);font-weight:800;font-size:56px;line-height:1;letter-spacing:.06em;color:#17181A;
+  background:var(--yellow);padding:12px 26px 14px;border-radius:10px;transform:rotate(-4deg);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+html[data-theme="dark"] .lp-media:not(.nera) img{filter:brightness(.86)}
+.lp-body{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1;min-width:0}
+.lp-h{font-family:var(--display);font-size:23px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1.1;
+  margin:0 0 8px;padding:0;border:0;background:none;text-align:left;color:var(--text);cursor:pointer;transition:color .14s}
+.lp-t{margin:0;font-size:0;line-height:0}
+.lp-h:hover{color:var(--yellow-text)}
+.lp-desc{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0 0 10px}
+.lp-n{font-family:var(--mono);font-size:11px;color:var(--green);display:block;margin-bottom:16px}
+.lp-foot{margin-top:auto;border-top:1px solid var(--hair);padding-top:12px}
+.lp-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:2px 0 6px;
+  background:none;border:0;color:var(--text);font-family:var(--display);font-weight:600;font-size:14px;
+  letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:color .14s}
+.lp-toggle:hover{color:var(--yellow-text)}
+.lp-toggle svg{width:16px;height:16px;flex-shrink:0;transition:transform .3s var(--ease)}
+.lp-cat.open .lp-toggle svg{transform:rotate(180deg)}
+/* visibility: da chiuso le voci non si devono raggiungere col tasto Tab */
+.lp-subwrap{overflow:hidden;max-height:0;opacity:0;visibility:hidden;
+  transition:max-height .34s var(--ease),opacity .24s ease,visibility 0s .34s}
+.lp-cat.open .lp-subwrap{max-height:520px;opacity:1;visibility:visible;transition:max-height .34s var(--ease),opacity .24s ease}
+.lp-subs{display:flex;flex-direction:column;padding-bottom:14px}
+.lp-sub{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-family:var(--sans);font-size:13.5px;
+  color:var(--text);background:none;border:0;border-bottom:1px solid var(--hair);text-align:left;width:100%;cursor:pointer;
+  transition:color .14s,padding-left .16s var(--ease)}
+.lp-sub:first-child{margin-top:6px;border-top:1px solid var(--hair)}
+.lp-sub:hover{color:var(--yellow-text);padding-left:5px}
+.lp-sub .n{font-family:var(--mono);font-size:10.5px;color:var(--muted);flex-shrink:0}
+.lp-toggle:focus-visible,.lp-sub:focus-visible,.lp-all:focus-visible,.lp-h:focus-visible,.home-chi:focus-visible{outline:2px solid var(--yellow-text);outline-offset:2px}
+.lp-media:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+@media (pointer:coarse),(max-width:680px){.lp-sub{padding:12px 0;font-size:15px} .lp-toggle{padding:8px 0 10px} .home-crumb{margin-bottom:18px}}
+/* la fascia con l'occhio: solo dove nella testata non ci sta, come in e-PANTHER */
+.hb{display:none}
+@media (max-width:1100px){
+  .hb{display:flex;align-items:center;justify-content:flex-end;height:150px;margin:-40px calc(50% - 50vw) 26px;padding:0 max(18px,6vw);
+    background:#020202;position:relative;overflow:hidden}
+  .hb::before{content:'';position:absolute;inset:0;background:url(img/occhio.webp) left 40%/auto 178px no-repeat;
+    -webkit-mask:linear-gradient(90deg,#000 0,#000 180px,transparent 248px);mask:linear-gradient(90deg,#000 0,#000 180px,transparent 248px)}
+  .hb span{position:relative;font-family:var(--display);font-weight:700;font-size:clamp(20px,6.4vw,40px);letter-spacing:.06em;color:#fff;white-space:nowrap}
+  .hb b{color:var(--yellow)}
+}
+@media (max-width:680px){.hb{margin-top:-20px;margin-bottom:18px}}
+@media print{.hb{display:none!important}}
+.onboard{position:relative;background:var(--panel);border:1px solid var(--hair);box-shadow:var(--sh-1);border-radius:var(--r);padding:13px 38px 13px 14px;margin-bottom:18px;font-size:13px;color:var(--text);line-height:1.55}
 .onboard b{color:var(--text)}
 .onboard .ob-x{position:absolute;top:7px;right:9px;background:transparent;border:0;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px}
 .onboard .ob-x:hover{color:var(--text)}
 .onboard .ob-step{display:inline-block;width:17px;height:17px;line-height:17px;text-align:center;border-radius:50%;background:var(--yellow);color:#1a1500;font-weight:800;font-size:11px;margin:0 3px}
-.hubcard.wide{grid-column:auto}
-@media (max-width:1100px){.hubcard.wide{grid-column:1 / -1}}
-.hubcard .ico.arch{background:#EEF1F6;border-color:#C9CFDA;color:#566071}
 
 /* ---------- ARCHIVIO: dati prova nel calcolatore ---------- */
 textarea{font-family:var(--mono);font-size:14px;padding:9px 10px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);width:100%;border-radius:var(--rs);resize:vertical}
@@ -468,9 +511,6 @@ td.key{color:var(--text); font-weight:700}
 .search-in:focus{outline:none; border-color:var(--yellow); background:var(--card); box-shadow:0 0 0 3px var(--sel)}
 .tsub{display:none} .tsub.on{display:block}
 .tolpane{display:none} .tolpane.on{display:block}
-.hubitem .ti{width:22px;height:22px;flex-shrink:0;color:#6B6E76;display:grid;place-items:center}
-.hubitem .ti svg{width:22px;height:22px}
-.hubitem:hover .ti{color:var(--yellow-text)}
 .thr-draw{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
 .thr-draw .dh{display:flex;justify-content:space-between;align-items:center;padding:11px 15px;background:var(--panel-2);border-bottom:1px solid var(--line)}
 .thr-draw .dh>span:first-child{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.5px;font-size:14.5px;color:var(--text)}
@@ -956,8 +996,6 @@ table td.pf{background:#FFFBE8;color:var(--yellow-text);font-weight:700;text-dec
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* ---------- TEMA SCURO: ritocchi su tinte chiare fisse ---------- */
-html[data-theme="dark"] .hubcard .ico{color:var(--yellow-text)}
-html[data-theme="dark"] .hubcard .ico.arch{background:#1B2230;border-color:#33415A;color:#9DB2D0}
 html[data-theme="dark"] .warnbox{color:#E6D89E}
 html[data-theme="dark"] table th.pf{background:#3A3413;color:var(--yellow-text)}
 html[data-theme="dark"] table td.pf{background:#262111;color:var(--yellow-text)}
@@ -1010,7 +1048,6 @@ footer{margin-top:34px; border-top:1px solid var(--line); padding-top:16px; font
 footer b{color:var(--text)}
 
 @media (max-width:680px){
-  .hub{grid-template-columns:1fr}
   .crumb{font-size:13px; letter-spacing:.4px}
   .logo .wm span{display:none}
   .sechead h2{font-size:23px} .hubintro h1{font-size:25px}
@@ -1026,8 +1063,6 @@ footer b{color:var(--text)}
   .iconbtn{width:42px; height:42px}
   .stab{padding:15px 15px 12px; font-size:16px}
   .back{padding:15px 14px 15px 0}
-  .hubitem{padding:16px 18px}
-  .hubitem .lab{font-size:17px}
   .arch-filters{display:grid; grid-template-columns:1fr 1fr; gap:9px}
   .arch-filters .fdate{flex-direction:column; align-items:flex-start; gap:3px}
   .arch-actions{width:100%}
@@ -1095,107 +1130,93 @@ footer b{color:var(--text)}
 
 <!-- ===================== HOME ===================== -->
 <section id="view-home" class="view on">
+  <div class="hb" aria-hidden="true"><span>BFT&nbsp;<b>MATRIX</b></span></div>
+  <h1 class="sr-only">BFT MATRIX</h1>
+  <div class="home-crumb"><span>Officina</span><button type="button" class="home-chi" id="homeAiuto" aria-expanded="false" aria-controls="onboard">Prima volta? Come si usa</button></div>
   <div class="onboard" id="onboard" hidden>
     <button class="ob-x" id="obClose" aria-label="Chiudi">×</button>
-    <b>Benvenuto in BFT&nbsp;MATRIX.</b> In tre passi:
+    <b>Il conto completo, in tre passi.</b> Apri la <b>Calcolatrice</b>, poi:
     <span class="ob-step">1</span> scegli il <b>materiale</b> ·
-    <span class="ob-step">2</span> inserisci <b>Ø</b> e <b>Vc</b> (o i giri) ·
+    <span class="ob-step">2</span> inserisci <b>diametro</b> e <b>velocità di taglio</b> (o i giri) ·
     <span class="ob-step">3</span> leggi i risultati e, se vuoi, <b>salva la prova</b> in archivio.
     Tocca il <b>?</b> accanto a un campo per l’aiuto.
   </div>
-  <div class="herovid" id="heroVid">
-    <video class="hv-media" id="hvMedia" autoplay muted loop playsinline preload="metadata" poster="icons/logo-feline.jpg" aria-hidden="true" tabindex="-1">
-      <source src="media/hero.mp4" type="video/mp4">
-    </video>
-    <div class="hv-overlay"></div>
-    <div class="hv-tx">
-      <h1 aria-label="BFT MATRIX"><span class="tw-out" id="twOut" aria-hidden="true"></span><span class="tw-cur" id="twCur" aria-hidden="true"></span><span class="sr-only">BFT MATRIX</span></h1>
-      <p id="heroSub">Calcolo parametri di taglio e tabelle tecniche di riferimento — 100% offline.</p>
+  <div class="lp-list">
+    <div class="lp-cat">
+      <button class="top lp-media" type="button" data-go="rapido" aria-label="Calcolo rapido"><img src="img/rapido.jpg" alt="" width="720" height="480"></button>
+      <div class="lp-body">
+        <h2 class="lp-t"><button class="lp-h" type="button" data-go="rapido">Calcolo rapido</button></h2>
+        <p class="lp-desc">I conti da banco: scrivi i numeri che hai ed esce quello che manca. Senza scegliere il materiale.</p>
+        <span class="lp-n">4 calcoli</span>
+        <div class="lp-foot">
+          <button class="lp-toggle" type="button" aria-expanded="false"><span>Vedi i calcoli</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="lp-subwrap"><div class="lp-subs"><button class="lp-sub hubitem" type="button" data-go="rapido"><span>Giri e velocità</span><span class="n">diametro · giri</span></button><button class="lp-sub hubitem" type="button" data-go="rapido"><span>Avanzamenti</span><span class="n">per dente · al giro</span></button><button class="lp-sub hubitem" type="button" data-go="rapido"><span>Asportazione e tempo</span><span class="n">volume · minuti</span></button><button class="lp-sub hubitem" type="button" data-go="rapido"><span>Punta: altezza del cono</span><span class="n">diametro · angolo</span></button></div></div>
+          <button class="lp-all" type="button" data-go="rapido">Apri Calcolo rapido →</button>
+        </div>
+      </div>
+    </div>
+    <div class="lp-cat">
+      <button class="top lp-media" type="button" data-go="calc" aria-label="Calcolatrice"><img src="img/calcolatrice.jpg" alt="" width="720" height="480"></button>
+      <div class="lp-body">
+        <h2 class="lp-t"><button class="lp-h" type="button" data-go="calc">Calcolatrice</button></h2>
+        <p class="lp-desc">Parametri di taglio completi: materiale, utensile, potenza, costo al pezzo e confronto fra due strategie.</p>
+        <span class="lp-n">4 lavorazioni</span>
+        <div class="lp-foot">
+          <button class="lp-toggle" type="button" aria-expanded="false"><span>Vedi le lavorazioni</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="lp-subwrap"><div class="lp-subs"><button class="lp-sub hubitem" type="button" data-go="calc" data-mode="mill"><span>Fresatura</span><span class="n">anche truciolo</span></button><button class="lp-sub hubitem" type="button" data-go="calc" data-mode="turn"><span>Tornitura</span><span class="n">anche rugosità</span></button><button class="lp-sub hubitem" type="button" data-go="calc" data-mode="drill"><span>Foratura</span><span class="n">anche spinta</span></button><button class="lp-sub hubitem" type="button" data-go="calc" data-mode="tap"><span>Filettatura</span><span class="n">anche passo</span></button></div></div>
+          <button class="lp-all" type="button" data-go="calc">Apri la calcolatrice →</button>
+        </div>
+      </div>
+    </div>
+    <div class="lp-cat">
+      <button class="top lp-media" type="button" data-go="tables" aria-label="Tabelle"><img src="img/tabelle.jpg" alt="" width="720" height="480"></button>
+      <div class="lp-body">
+        <h2 class="lp-t"><button class="lp-h" type="button" data-go="tables">Tabelle</button></h2>
+        <p class="lp-desc">I riferimenti di norma da tenere sottomano: tolleranze, filetti, rugosità e conversioni.</p>
+        <span class="lp-n">4 tabelle</span>
+        <div class="lp-foot">
+          <button class="lp-toggle" type="button" aria-expanded="false"><span>Vedi le tabelle</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="lp-subwrap"><div class="lp-subs"><button class="lp-sub hubitem" type="button" data-go="tables" data-sub="tol"><span>Tolleranze</span><span class="n">ISO 286</span></button><button class="lp-sub hubitem" type="button" data-go="tables" data-sub="thread"><span>Filettature</span><span class="n">M · UNC · UNF</span></button><button class="lp-sub hubitem" type="button" data-go="tables" data-sub="rough"><span>Rugosità</span><span class="n">tornio e fresa</span></button><button class="lp-sub hubitem" type="button" data-go="tables" data-sub="units"><span>Convertitore</span><span class="n">mm · pollici · durezza</span></button></div></div>
+          <button class="lp-all" type="button" data-go="tables">Apri le tabelle →</button>
+        </div>
+      </div>
+    </div>
+    <div class="lp-cat" id="cardForm">
+      <button class="top lp-media nera" type="button" data-go="form" aria-label="Formazione"><img src="media/lezioni/truciolo-cop.jpg" alt="" width="720" height="480"><span class="fc-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></span></button>
+      <div class="lp-body">
+        <h2 class="lp-t"><button class="lp-h" type="button" data-go="form">Formazione</button></h2>
+        <p class="lp-desc">Video brevi con la voce, in parole semplici: un problema d’officina, il perché e cosa fare.</p>
+        <span class="lp-n" id="formHomeCount">20 lezioni</span>
+        <div class="lp-foot">
+          <button class="lp-toggle" type="button" aria-expanded="false"><span>Vedi le prime lezioni</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+          <div class="lp-subwrap"><div class="lp-subs"><button class="lp-sub hubitem" type="button" data-go="form" data-lez-home="truciolo"><span>Assottigliamento del truciolo</span><span class="n">1:14</span></button><button class="lp-sub hubitem" type="button" data-go="form" data-lez-home="kc"><span>Truciolo sottile, fatica più alta</span><span class="n">1:29</span></button><button class="lp-sub hubitem" type="button" data-go="form" data-lez-home="sbalzo"><span>Sbalzo doppio, flessione otto volte</span><span class="n">1:12</span></button></div></div>
+          <button class="lp-all" type="button" data-go="form">Apri la formazione →</button>
+        </div>
+      </div>
+    </div>
+    <div class="lp-cat">
+      <button class="top lp-media nera" type="button" data-go="diretta" aria-label="Diretta"><span class="lp-new">LIVE</span></button>
+      <div class="lp-body">
+        <h2 class="lp-t"><button class="lp-h" type="button" data-go="diretta">Diretta</button></h2>
+        <p class="lp-desc">La prova in corso, minuto per minuto: pezzi, misure e foto. Al cliente mandi un link in sola lettura.</p>
+        <span class="lp-n">una prova alla volta</span>
+        <div class="lp-foot">
+          <button class="lp-all" type="button" data-go="diretta">Apri la diretta →</button>
+        </div>
+      </div>
+    </div>
+    <div class="lp-cat">
+      <button class="top lp-media" type="button" data-go="archive" aria-label="Archivio"><img src="img/archivio.jpg" alt="" width="720" height="480"></button>
+      <div class="lp-body">
+        <h2 class="lp-t"><button class="lp-h" type="button" data-go="archive">Archivio</button></h2>
+        <p class="lp-desc">Il registro delle prove salvate dalla Calcolatrice, con ricerca e filtri.</p>
+        <span class="lp-n" id="archHomeCount">0 prove</span>
+        <div class="lp-foot">
+          <button class="lp-all" type="button" data-go="archive">Apri l’archivio →</button>
+        </div>
+      </div>
     </div>
   </div>
-  <p class="side-h">Officina</p>
-  <div class="hub">
-
-    <div class="hubcard">
-      <button class="top" data-go="rapido">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M7.5 6.5h9"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h4"/></svg></span>
-        <span class="ttx"><span class="h">Calcolo rapido</span><span class="p">Da banco · senza materiale, niente da salvare</span></span>
-        <span class="arr">›</span>
-      </button>
-      <div class="hubitems">
-        <button class="hubitem" data-go="rapido"><span class="dot"></span><span class="lab">Giri e velocità</span><span class="desc">Ø · Vc · n</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="rapido"><span class="dot"></span><span class="lab">Avanzamenti</span><span class="desc">fz · fn · vf</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="rapido"><span class="dot"></span><span class="lab">Asportazione e tempo</span><span class="desc">Q · Tc</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="rapido"><span class="dot"></span><span class="lab">Punta: altezza cono</span><span class="desc">Ø · θ · h</span><span class="chev">›</span></button>
-      </div>
-    </div>
-
-    <div class="hubcard">
-      <button class="top" data-go="calc">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><line x1="7.5" y1="6.5" x2="16.5" y2="6.5"/><line x1="8" y1="11" x2="8" y2="11"/><line x1="12" y1="11" x2="12" y2="11"/><line x1="16" y1="11" x2="16" y2="11"/><line x1="8" y1="14.5" x2="8" y2="14.5"/><line x1="12" y1="14.5" x2="12" y2="14.5"/><line x1="16" y1="14.5" x2="16" y2="14.5"/><line x1="8" y1="18" x2="16" y2="18"/></svg></span>
-        <span class="ttx"><span class="h">Calcolatrice</span><span class="p">Parametri di taglio · 4 lavorazioni</span></span>
-        <span class="arr">›</span>
-      </button>
-      <div class="hubitems">
-        <button class="hubitem" data-go="calc" data-mode="mill"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v15l-3 3-3-3V3z"/><path d="M9 8l6-3M9 12l6-3M9 16l6-3"/></svg></span><span class="lab">Fresatura</span><span class="desc">Vc · fz · MRR</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="calc" data-mode="turn"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.5l8 8.5-8 8.5-8-8.5z"/><circle cx="12" cy="12" r="2.4"/></svg></span><span class="lab">Tornitura</span><span class="desc">Vc · fn · Ra</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="calc" data-mode="drill"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v13l3 4 3-4V3"/><path d="M9 7l6 3M9 11l6 3"/></svg></span><span class="lab">Foratura</span><span class="desc">Ø · penetrazione</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="calc" data-mode="tap"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4v3h-4z"/><path d="M9 6v10l3 4 3-4V6"/><path d="M9 9h6M9 12h6M9 15h6"/></svg></span><span class="lab">Filettatura</span><span class="desc">passo · n</span><span class="chev">›</span></button>
-      </div>
-    </div>
-
-    <div class="hubcard">
-      <button class="top" data-go="tables">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="14.5" x2="21" y2="14.5"/><line x1="10" y1="9" x2="10" y2="20"/><line x1="15.5" y1="9" x2="15.5" y2="20"/></svg></span>
-        <span class="ttx"><span class="h">Tabelle</span><span class="p">Riferimenti tecnici normati</span></span>
-        <span class="arr">›</span>
-      </button>
-      <div class="hubitems">
-        <button class="hubitem" data-go="tables" data-sub="tol"><span class="dot"></span><span class="lab">Tolleranze</span><span class="desc">ISO 286 · quota</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="tables" data-sub="thread"><span class="dot"></span><span class="lab">Filettature</span><span class="desc">M · UNC · UNF</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="tables" data-sub="rough"><span class="dot"></span><span class="lab">Rugosità</span><span class="desc">Ra/Rz/N · finitura tornio e fresa</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="tables" data-sub="units"><span class="dot"></span><span class="lab">Convertitore</span><span class="desc">mm/pollici · angoli · durezza · rugosità</span><span class="chev">›</span></button>
-      </div>
-    </div>
-
-    <div class="hubcard" id="cardForm">
-      <button class="top" data-go="form">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5h7a2 2 0 0 1 2 2v12a1.6 1.6 0 0 0-1.6-1.6H3z"/><path d="M21 5.5h-7a2 2 0 0 0-2 2v12a1.6 1.6 0 0 1 1.6-1.6H21z"/><path d="M16 9.5h2.5M16 12.5h2.5"/></svg></span>
-        <span class="ttx"><span class="h">Formazione</span><span class="p">Video brevi · si capiscono anche senza audio</span></span>
-        <span class="arr">›</span>
-      </button>
-      <div class="hubitems">
-        <button class="hubitem" data-go="form"><span class="dot"></span><span class="lab">Assottigliamento del truciolo</span><span class="desc">passata stretta, truciolo sottile</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="form"><span class="dot"></span><span class="lab">Truciolo sottile, fatica più alta</span><span class="desc">sottile non vuol dire leggero</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="form"><span class="dot"></span><span class="lab">Sbalzo e flessione</span><span class="desc">sporgenza doppia, flessione per otto</span><span class="chev">›</span></button>
-      </div>
-    </div>
-
-    <div class="hubcard">
-      <button class="top" data-go="diretta">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M6.5 7.5a7 7 0 0 0 0 9M17.5 16.5a7 7 0 0 0 0-9"/><path d="M3.5 4.5a11 11 0 0 0 0 15M20.5 19.5a11 11 0 0 0 0-15"/></svg></span>
-        <span class="ttx"><span class="h">Diretta</span><span class="p">La prova in corso, minuto per minuto</span></span>
-        <span class="arr">›</span>
-      </button>
-      <div class="hubitems">
-        <button class="hubitem" data-go="diretta"><span class="dot"></span><span class="lab">Apri la diretta</span><span class="desc">pezzi · misure · foto</span><span class="chev">›</span></button>
-        <button class="hubitem" data-go="diretta"><span class="dot"></span><span class="lab">Link per il cliente</span><span class="desc">sola lettura</span><span class="chev">›</span></button>
-      </div>
-    </div>
-
-    <div class="hubcard">
-      <button class="top" data-go="archive">
-        <span class="ico arch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5h18M4.5 7.5V19a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V7.5"/><path d="M3 4.5h18v3H3z"/><path d="M9.5 11.5h5"/></svg></span>
-        <span class="ttx"><span class="h">Archivio</span><span class="p">Registro delle prove salvate · ricerca e filtri</span></span>
-        <span class="arr">›</span>
-      </button>
-      <div class="hubitems">
-        <button class="hubitem" data-go="archive"><span class="dot"></span><span class="lab">Apri archivio</span><span class="desc" id="archHomeCount">0 prove</span><span class="chev">›</span></button>
-      </div>
-    </div>
-
-  </div>
-  <div class="hubhint">Suggerimento: salva una prova dalla <b>Calcolatrice</b> (sezione “Dati prova”) per ritrovarla qui nell’archivio.</div>
 </section>
 
 <!-- ===================== FORMAZIONE ===================== -->
@@ -1682,13 +1703,8 @@ function buildCrumb(){var c=$('#crumb');
   if(V.view==='diretta'){c.textContent='Diretta'; return;}
   var name={tol:'Tolleranze',thread:'Filettature',rough:'Rugosità',units:'Convertitore'}[V.tsub];
   c.innerHTML='Tabelle<span class="sep">/</span><span class="dim">'+name+'</span>';}
-/* Il video hero resta in loop anche con la Home nascosta (display:none non ferma
-   la decodifica): su tablet e consumo di CPU e batteria per tutto il turno. */
-function heroVideo(on){var v=$('#hvMedia'); if(!v)return;
-  var rm=false; try{rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
-  try{ if(on&&!rm){var pr=v.play(); if(pr&&pr.catch)pr.catch(function(){});} else if(!v.paused)v.pause(); }catch(e){}}
 function render(){
-  heroVideo(V.view==='home');
+  document.body.setAttribute('data-vista',V.view);
   /* render() esce in tre punti (home, archivio, resto): la barra va governata
      qui in cima, o resterebbe appesa sopra le altre viste. */
   renderLiveBar();
@@ -4492,47 +4508,16 @@ function wireGuide(){
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.qmark'); if(b){e.preventDefault(); toggleHint(b.getAttribute('data-k'),b.getAttribute('data-t'));}});
   wireCollapse('#cmpToggle','#cmpPanel'); wireCollapse('#detToggle','#archDetails'); wireCollapse('#archFiltToggle','#archFilters');
   var det=$('#archDetails'); if(det)det.addEventListener('input',updateDetCnt); updateDetCnt();
-  var ob=$('#onboard'); if(ob){ if(!store.get('seen1'))ob.hidden=false; var obx=$('#obClose'); if(obx)obx.addEventListener('click',function(){ob.hidden=true; store.set('seen1','1');}); }
+  /* il «come si usa» sta dietro un invito a destra della briciola, dove
+     e-PANTHER saluta: si apre quando serve, non occupa la prima schermata */
+  var ob=$('#onboard'),oa=$('#homeAiuto'); if(ob&&oa){
+    var apriOb=function(si){ob.hidden=!si; oa.setAttribute('aria-expanded',si?'true':'false');};
+    oa.addEventListener('click',function(){apriOb(ob.hidden);}); $('#obClose').addEventListener('click',function(){apriOb(false); oa.focus();}); }
+  $$('.lp-toggle').forEach(function(b){b.addEventListener('click',function(){
+    b.setAttribute('aria-expanded',b.closest('.lp-cat').classList.toggle('open')?'true':'false');});});
+  $$('[data-lez-home]').forEach(function(b){b.addEventListener('click',function(){formApri(b.getAttribute('data-lez-home'));});});
+  var fh=$('#formHomeCount'); if(fh)fh.textContent=LEZ.length+' lezioni';
 }
-
-/* Hero video: rispetta prefers-reduced-motion (mostra il poster) e gestisce il file mancante */
-(function(){var v=$('#hvMedia'); if(!v)return;
-  try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay'); v.pause();}}catch(e){}
-  v.addEventListener('error',function(){var s=v.querySelector('source'); if(s)s.remove();},true);})();
-
-/* Hero titolo: effetto macchina da scrivere — "BENVENUTI IN" → resta "B" → "BFT MATRIX" (una sola volta) */
-(function(){
-  var out=$('#twOut'),cur=$('#twCur'),sub=$('#heroSub');
-  if(!out||window.__bftHeroTyped)return; window.__bftHeroTyped=true;
-  var reduce=false; try{reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
-  if(reduce){ out.textContent='BFT MATRIX'; if(cur)cur.style.display='none'; if(sub)sub.classList.add('show'); return; }
-  var ZW='\u200b',TYPE=75,DEL=45,HOLD1=900,HOLD2=350,START=350,timers=[];
-  function after(ms,fn){timers.push(setTimeout(fn,ms));}
-  function idle(on){ if(cur)cur.classList.toggle('is-idle',!!on); }
-  function jit(base,pct){return Math.max(20,base*(1+(Math.random()*2-1)*pct));}
-  function txt(){return out.textContent===ZW?'':out.textContent;}
-  function typeStr(str,done){var i=0;
-    function step(){ if(i>=str.length){done();return;}
-      var ch=str.charAt(i); out.textContent=txt()+ch; i++;
-      var d=jit(TYPE,0.25);
-      if(ch===' ')d+=(str==='BENVENUTI IN'?110:90);
-      if(i>=str.length||str.charAt(i)===' ')d+=60;
-      after(d,step); }
-    idle(false); step(); }
-  function delTo(len,done){
-    function step(){ var c=txt(); if(c.length<=len){done();return;}
-      out.textContent=c.slice(0,-1); after(jit(DEL,0.15),step); }
-    idle(false); step(); }
-  out.textContent=ZW;
-  after(START,function(){ typeStr('BENVENUTI IN',function(){ idle(true);
-    after(HOLD1,function(){ delTo(1,function(){ idle(true);
-      after(HOLD2,function(){ typeStr('FT MATRIX',function(){ idle(true);
-        after(260,function(){ if(sub)sub.classList.add('show'); });
-        after(2600,function(){ if(cur){cur.style.transition='opacity .4s'; cur.style.opacity='0'; after(400,function(){cur.style.display='none';});} });
-      }); });
-    }); });
-  }); });
-})();
 
 /* ================= INIT ================= */
 (function(){
@@ -4647,8 +4632,7 @@ if('serviceWorker' in navigator){
       if(go)go.onclick=function(){var w=reg.waiting||reg.installing; b.hidden=true; if(w){wantReload=true; w.postMessage({type:'SKIP_WAITING'});} else {window.location.reload();}};
       if(x)x.onclick=function(){b.hidden=true;};
     }
-    /* Il precache del video (6,9 MB) parte a pagina ferma: in activate competeva
-       con lo streaming del <video> stesso, raddoppiando il traffico al 1o avvio. */
+    /* Le copertine delle lezioni si scaricano a pagina ferma, non all'avvio. */
     window.addEventListener('load',function(){
       try{var cn=navigator.connection; if(cn&&(cn.saveData||/(^|-)2g$/.test(cn.effectiveType||'')))return;}catch(e){}
       var go=function(){try{if(navigator.serviceWorker.controller)navigator.serviceWorker.controller.postMessage({type:'PRECACHE_MEDIA'});}catch(e){}};
