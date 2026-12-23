@@ -93,12 +93,6 @@ button{font-family:inherit; cursor:pointer}
    La visibilita' e' solo a schermo: in stampa il report deve restare intero. */
 /* .cs-hide non viene piu' applicata: le sezioni restano tutte a schermo. */
 @media screen{ .cs-hide{display:none!important} }
-/* Il nastro mostra le scelte gia' fatte: e' cio' che distingue B2 da uno
-   stepper decorativo — chi torna indietro vede cosa aveva deciso. */
-.cstep .cs-gia{display:block; font-family:var(--mono); font-size:11px; color:var(--muted);
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; margin-top:1px}
-.cstep.done .cs-gia{color:var(--yellow-text)}
-.cstep{text-align:left}
 /* Promemoria di cio' che il passo 1 ha deciso, portato dentro il passo 2. */
 .recall{border:1px solid var(--line); border-radius:var(--r-sm); overflow:hidden; margin:0 0 16px; background:var(--panel)}
 .recall .cap{background:var(--panel-2); border-bottom:1px solid var(--line); padding:8px 13px;
@@ -589,36 +583,6 @@ td.key{color:var(--text); font-weight:700}
 .tt-opt+.tt-opt{border-left:1px solid var(--line-2)}
 .tt-opt.on{background:var(--yellow);color:#1a1500}
 .tt-opt:not(.on):hover{color:var(--text);background:var(--card)}
-/* ---------- STEPPER GUIDATO ---------- */
-.cstepper{position:sticky;top:calc(var(--testata) + 41px);z-index:30;display:flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--hair);border-radius:var(--r-sm);padding:5px 7px;margin-bottom:18px;box-shadow:var(--sh-1);
-  /* I tre riquadri non stanno in 412 px e spingevano la pagina di lato:
-     scorrono dentro la loro barra, come fanno le schede qui sopra. */
-  overflow-x:auto;scrollbar-width:none}
-.cstepper::-webkit-scrollbar{display:none}
-/* Un passo e' «fatto» quando il suo dato c'e', ed e' «qui» quando la sua
-   sezione e' quella che stai guardando. Due cose diverse: la prima dice a che
-   punto sei del lavoro, la seconda dove sei con gli occhi. */
-.cstep{flex:1 1 0;min-width:0;padding:6px 9px;border-radius:var(--r-xs)}
-.cstep .cs-t{font-size:11.5px;letter-spacing:.06em}
-.cstep .cs-gia{font-size:10.5px}
-.cstep .cs-n{width:20px;height:20px;font-size:11.5px}
-.cstep.done .cs-n::after{font-size:11.5px}
-.cstepper .cs-bar{flex:0 0 12px}
-.cstep.qui{background:var(--sel)}
-.cstep.qui .cs-t{color:var(--yellow-text)}
-@media(max-width:560px){.cstepper{top:calc(var(--testata) + 45px)}}
-.cstep{flex:1 1 0;display:flex;align-items:center;gap:8px;min-width:0;background:transparent;border:1px solid transparent;border-radius:var(--r-sm);padding:7px 9px;cursor:pointer;color:var(--muted);font-family:var(--sans);text-align:left}
-.cstep .cs-n{flex:0 0 auto;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:13px;background:var(--card);border:1px solid var(--line-2);color:var(--muted)}
-.cstep .cs-t{font-size:12.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cstep.done{color:var(--text)}
-.cstep.done .cs-n{background:var(--ok-bg,var(--sel));border-color:var(--yellow-dim);color:var(--yellow-text)}
-.cstep.done .cs-n::after{content:"✓";font-size:13px}
-.cstep.done .cs-n span{display:none}
-.cstep.active{color:var(--text);border-color:var(--yellow);background:var(--sel)}
-.cstep.active .cs-n{background:var(--yellow);border-color:var(--yellow);color:#1a1500;box-shadow:0 0 0 4px var(--sel)}
-.cstep:not(.active):not(.done){opacity:.72}
-.cs-bar{flex:0 0 16px;height:2px;background:var(--line-2);border-radius:2px}
-@media(max-width:520px){.cstep .cs-t{display:none}.cstep{flex:0 0 auto;justify-content:center}.cstepper{justify-content:center;gap:4px}.cs-bar{flex:1 1 auto}.cstep.active .cs-t{display:inline}}
 /* sezioni: blocco/sblocco e fuoco sull'azione corrente */
 .locked{position:relative;opacity:.5;filter:saturate(.5)}
 .locked>*{pointer-events:none}
@@ -630,7 +594,6 @@ td.key{color:var(--text); font-weight:700}
 @keyframes focusPulse{0%,100%{box-shadow:0 0 0 3px var(--sel)}45%{box-shadow:0 0 0 7px var(--sel)}}
 .subdiv{display:flex;align-items:center;gap:12px;margin:22px 2px 14px;color:var(--muted);font-family:var(--mono);font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase}
 .subdiv::before,.subdiv::after{content:"";flex:1;height:1px;background:var(--line)}
-@media print{.cstepper{display:none}.ttype{display:none}.locked{opacity:1;filter:none}.lockmsg{display:none}}
 /* ---------- GRAFICI (SVG) ---------- */
 .chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:600px){.chart-row{grid-template-columns:1fr}}
@@ -1034,8 +997,10 @@ html[data-theme="dark"] .thr-svg svg{filter:invert(1) hue-rotate(180deg)}
   .toast{display:none !important}
   .thrcard{display:none !important}
   body.cmp-active #view-calc > *{display:none !important}
-  body.cmp-active #view-calc > .sechead{display:block !important}
-  body.cmp-active #view-calc > #cmpOut{display:block !important}
+  body.cmp-active #view-calc > .fcrumb{display:flex !important}
+  body.cmp-active #view-calc > #avz-cmp{display:block !important}
+  #avz-cmp > *:not(#cmpOut){display:none !important}
+  #cmpOut > .card,#cmpOut .tbl-wrap,#cmpOut table{overflow:visible !important;break-inside:auto !important;page-break-inside:auto !important} #cmpOut tr,#cmpOut svg{break-inside:avoid}
   body.detail-open > *:not(.det-ov){display:none !important}
   body.detail-open .det-ov{position:static;background:none;padding:0;display:block;overflow:visible}
   body.detail-open .det-sheet{box-shadow:none;border:0;max-width:none;width:auto;margin:0}
@@ -1095,6 +1060,100 @@ footer b{color:var(--text)}
   .masthead{position:static}
   body{background:var(--card)}
   th{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+}
+
+/* ===== CALCOLATRICE COME LA SCHEDA ARTICOLO DI e-PANTHER ===== */
+#moreDiv[hidden]{display:none}
+.cx-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:34px;align-items:start}
+.cx-dis{background:var(--surface);border-radius:var(--r-sm);padding:6px}
+.cx-dis svg{display:block;width:100%;height:auto;max-height:310px}
+.cx-dis text{font-family:var(--mono);font-size:13px;fill:var(--text)}
+.cx-dis .q{stroke:#7A7E86;stroke-width:1;fill:none} .cx-dis .gi{stroke:#8F7400;stroke-width:1.6;fill:none} .cx-dis .fr{stroke:var(--text);stroke-width:1.8;fill:none}
+.cx-dis .pz{fill:var(--panel-2);stroke:#9A9DA6;stroke-width:1} .cx-dis .pf{fill:var(--panel);stroke:#9A9DA6;stroke-width:1} .cx-dis .fo{fill:var(--line);stroke:none}
+.cx-dis .ac,.cx-dis .ma{fill:var(--steel);stroke:#5A6070;stroke-width:1.1} .cx-dis .or{fill:var(--yellow);stroke:#8F7400;stroke-width:1.1}
+.cx-dis .el{stroke:#424854;stroke-width:1.2;fill:none} .cx-dis .as{stroke:#9A9DA6;stroke-dasharray:9 4 2 4;fill:none}
+#view-calc .fd-h{margin-bottom:0}
+#view-calc .fd-sez{margin:18px 0 8px}
+/* materiale e codice: etichetta sopra, casella bianca, come «Scegli le condizioni» */
+.cx-cond{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+#view-calc .gstep{border:0;background:none;box-shadow:none;padding:0;margin:0;gap:6px 8px;border-radius:0;align-items:center}
+#view-calc .gstep .g-num,#view-calc .gstep .g-lab small{display:none}
+#view-calc .gstep .g-lab{flex:0 0 100%}
+#view-calc .gstep .g-lab b{font-family:var(--sans);font-size:11px;font-weight:400;letter-spacing:.08em;color:var(--muted)}
+#view-calc .gstep .g-sel{flex:1 1 120px;min-width:0;background-color:var(--panel);border:1px solid var(--line);font-size:14px;height:40px;padding:0 26px 0 12px}
+#view-calc .gstep.guide-on .g-sel{border-color:var(--yellow);box-shadow:0 0 0 3px var(--sel)}
+#view-calc .g-iso{border:0;border-radius:6px;min-width:38px;height:38px;padding:0 6px;display:grid;place-items:center;font-size:14px;color:#17181A;background:#A9ABB0}
+#view-calc .g-iso:empty{display:none}
+#view-calc .g-iso[data-iso="P"]{background:#29A3DC} #view-calc .g-iso[data-iso="M"]{background:#F0C000} #view-calc .g-iso[data-iso="K"]{background:#E0251B;color:#fff}
+#view-calc .g-iso[data-iso="N"]{background:#3DAA5C} #view-calc .g-iso[data-iso="S"]{background:#EF7D00} #view-calc .g-iso[data-iso="H"]{background:#9A9DA4}
+#view-calc .g-chips{margin:9px 0 0;gap:6px} #view-calc .g-chips button{font-size:11.5px;padding:5px 10px;border-radius:var(--r-xs);border-color:var(--line)}
+#view-calc .g-hint{margin:8px 0 0} #view-calc .g-hint:empty{display:none}
+#view-calc .ttype{margin:12px 0 0} #view-calc .tt-lab{font-weight:400;font-size:11px;letter-spacing:.08em}
+#view-calc .tt-seg{background:var(--panel);border-color:var(--line)} #view-calc .tt-opt{padding:7px 14px}
+/* gli ingressi sono i riquadri delle quote: si scrive dentro il numero */
+#secIn.card{background:none;border:0;box-shadow:none;margin:0;overflow:visible;border-radius:0} #secIn .ch{display:none} #secIn .cb{padding:0}
+#view-calc .card .grid{gap:9px} #secIn .grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))} .avz .card .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}
+#view-calc .card .f{border:1px solid var(--hair);border-radius:var(--r-sm);padding:9px 12px 8px;background:var(--panel);box-shadow:0 1px 2px rgba(23,24,26,.03);justify-content:space-between;gap:3px;transition:border-color .14s,box-shadow .14s}
+#view-calc .card .f:hover{border-color:var(--line-2)} #view-calc .card .f:focus-within{border-color:var(--yellow);box-shadow:0 0 0 3px var(--sel)}
+#view-calc .card .f label{font-size:11.5px;letter-spacing:0;text-transform:none;color:var(--yellow-text);line-height:1.2}
+#view-calc .card .f{position:relative} #view-calc .card .f label{padding-right:20px;min-height:28px} #view-calc .card .f label .qmark{position:absolute;right:8px;top:8px;margin:0}
+#view-calc .card .f input,#view-calc .card .f select{border:0;background-color:transparent;box-shadow:none;border-radius:0;padding:0;font-family:var(--sans);font-size:23px;font-weight:500;height:30px;min-height:0;font-variant-numeric:tabular-nums}
+#view-calc .card .f select{font-size:17px} #view-calc .card .f input::placeholder{color:var(--muted-2);opacity:.75}
+#view-calc .card .f input[type=text],.avz .card .f select,#view-calc .card .f textarea{font-size:15px;font-weight:400}
+#view-calc .card .f textarea{border:0;background:none;padding:0;font-family:var(--sans)}
+/* le carte delle schede perdono la cornice: restano l'etichetta e i riquadri */
+.avz>.card:not(#chartCard){background:none;border:0;box-shadow:none;overflow:visible;border-radius:0;margin-bottom:20px}
+.avz>.card:not(#chartCard)>.ch{background:none;border:0;padding:0 0 10px} .avz>.card:not(#chartCard)>.cb{padding:0}
+.avz>.card>.ch>span:first-child{font-size:12px;letter-spacing:.13em;color:var(--muted);font-weight:600} .avz>.card>.ch>span:first-child::before{display:none}
+.avz>.card:not(#chartCard)>.ch .tag{display:none}
+#view-calc .lockmsg{margin:10px 0 0}
+#view-calc .spintaw{margin:14px 0 0}
+/* schede dati: strisce come «Quello che dice la tabella» */
+.cx-pan .scheda{margin-top:16px;border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:none}
+.cx-pan .scheda .sc-h{background:var(--panel-2)}
+.cx-pan .scheda dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:1px;background:var(--line);padding:0}
+.cx-pan .scheda dl>div{display:block;border:0;background:var(--panel);padding:9px 12px}
+.cx-pan .scheda dd{text-align:left;margin-top:2px;font-size:15px} .cx-pan .scheda dt{font-size:10.5px}
+#schedaMat dl>div:first-child{grid-column:1/-1} #schedaMat dl>div:first-child dd{font-size:13px} 
+/* schede in fila */
+.cx-tabs{display:flex;border-bottom:1px solid var(--line);margin:34px 0 24px;overflow-x:auto;scrollbar-width:none;scroll-margin-top:calc(var(--testata) + 50px)}
+.cx-tabs::-webkit-scrollbar{display:none}
+.cx-tab{font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:.05em;text-transform:uppercase;padding:12px 18px;color:var(--muted);
+  background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;transition:color .16s,border-color .16s}
+.cx-tab:hover{color:var(--text)} .cx-tab.on{color:var(--text);border-bottom-color:var(--yellow)}
+#view-calc .avz{margin:0} #view-calc .avz.open{display:block} #view-calc .avz:not(.open){display:none}
+#cmpToggle{display:none}
+/* il blocco inchiostro con le cifre in giallo e la formula sotto */
+#view-calc .readout{background:var(--ink);border:0;border-radius:var(--r-card);padding:18px 20px 20px;margin-bottom:16px}
+#view-calc .readout .rh{background:none;border:0;padding:0 0 12px;font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--on-ink)}
+#view-calc .rgrid{background:none;gap:18px 16px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#view-calc .rcell,#view-calc .rcell.hero{background:none;box-shadow:none;padding:0}
+#view-calc .rcell .k{color:var(--on-ink);font-weight:400;font-size:11px;letter-spacing:.08em} #view-calc .rcell.hero .k::after{content:none}
+#view-calc .rcell .v,#view-calc .rcell.alt .v{color:#fff;font-size:21px} #view-calc .rcell.warn .v{color:#FFB35C}
+#rgrid .rcell:first-child .v,#rgrid .rcell:nth-child(3) .v,#view-calc .rcell.hero .v{color:var(--yellow);font-size:27px}
+#view-calc .rcell .v small{color:#fff;font-family:var(--sans);font-size:12px}
+.rcell .fm{font-family:var(--mono);font-size:10.5px;color:var(--on-ink);margin-top:3px}
+#view-calc .advice{background:none;border:0;padding:16px 0 0} #view-calc .advice:empty{display:none}
+#view-calc .ro-empty{background:none;color:var(--on-ink);text-align:left;padding:4px 0} #view-calc .ro-empty .big{color:#fff} #view-calc .ro-empty b{color:#fff}
+.livebar{transition:transform .22s var(--ease)} body.ro-vista .livebar{transform:translateY(110%)}
+@media(max-width:1000px){.cx-top{grid-template-columns:minmax(0,1fr);gap:22px} .cx-dati{order:-1}}
+@media(max-width:680px){
+  .cx-dati{order:-1} .cx-cond{grid-template-columns:1fr} .cx-pan .scheda dl{grid-template-columns:1fr 1fr}
+  #secIn .grid{grid-template-columns:1fr 1fr} #view-calc .rgrid{grid-template-columns:1fr 1fr}
+  .cx-tabs{margin:26px -14px 18px;padding:0 6px} .cx-tab{font-size:15.5px;padding:12px 12px}
+  #view-calc .gstep .g-sel{height:46px;font-size:16px}
+}
+/* Stampa: condizioni, disegno, risultati e potenza sempre; il costo se c'e'.
+   Il riquadro nero diventa bianco: sul foglio sarebbe solo inchiostro. */
+@media print{
+  .locked{opacity:1;filter:none}
+  .fd-act,.g-chips,.ttype,.cx-pan .fd-nota,#cutNote,#kcNote,#secInLock,#view-calc .g-clear{display:none!important}
+  .cx-top{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px} .cx-dati{order:0} .fd-pan{padding:12px;break-inside:avoid}
+  .cx-dati{min-width:0} .cx-cond{grid-template-columns:minmax(0,1fr)} #secTool:not(:has(#c_toolSearch:not(:placeholder-shown))){display:none} #view-calc .fd-h{font-size:28px}
+  #secIn .grid{grid-template-columns:repeat(3,minmax(0,1fr))} #view-calc .card .f input,#view-calc .card .f select{font-size:16px;height:22px}
+  #view-calc #avz-ris,#view-calc #avz-pw,#view-calc #avz-eco.pieno{display:block}
+  #view-calc .readout{background:#fff;border:1px solid #999;padding:12px 14px} #view-calc .rgrid{grid-template-columns:repeat(5,1fr);gap:12px}
+  #view-calc .rcell .k,#view-calc .readout .rh,.rcell .fm{color:#555!important} #view-calc .rcell .v,#view-calc .rcell .v small{color:#000!important;font-size:17px} #view-calc .rcell .v small{font-size:10px}
 }
 </style>
 <script>
@@ -1250,20 +1309,21 @@ footer b{color:var(--text)}
 
 <!-- ===================== CALCOLATRICE ===================== -->
 <section id="view-calc" class="view">
-  <div class="sechead">
-    <span class="eyebrow">Calcolatrice</span>
-    <h2 id="calcTitle">Fresatura</h2>
-    <span class="sub" id="calcSub">parametri di taglio · calcolo in tempo reale</span>
-  </div>
-  <nav class="cstepper no-print" id="cstepper" aria-label="Avanzamento">
-    <button class="cstep" data-go-step="secMat" type="button"><span class="cs-n"><span>1</span></span><span class="cs-t">Materiale</span><span class="cs-gia" id="gia_secMat">—</span></button>
-    <span class="cs-bar"></span>
-    <button class="cstep" data-go-step="secIn" type="button"><span class="cs-n"><span>2</span></span><span class="cs-t">Parametri</span><span class="cs-gia" id="gia_secIn">—</span></button>
-    <span class="cs-bar"></span>
-    <button class="cstep" data-go-step="readout" type="button"><span class="cs-n"><span>3</span></span><span class="cs-t">Risultati</span><span class="cs-gia" id="gia_readout">—</span></button>
-  </nav>
-  <div class="blocco">
-   <div class="bl-main">
+  <nav class="fcrumb" aria-label="Percorso"><button type="button" data-go="home">Officina</button><span aria-hidden="true">/</span><span>Calcolatrice</span><span aria-hidden="true">/</span><b id="cxMode">Fresatura</b></nav>
+  <div class="cx-top">
+   <div class="fd-pan cx-pan">
+    <div class="fd-dl"><span>Disegno — segue i tuoi numeri</span><span id="cxScala"></span></div>
+    <div class="cx-dis" id="cxDis"></div>
+    <p class="fd-nota">Disegno solo a scopo illustrativo</p>
+    <div class="scheda" id="schedaMat" hidden></div>
+    <div class="scheda" id="schedaUt" hidden></div>
+   </div>
+   <div class="cx-dati">
+    <div class="fd-fam">Calcolatrice</div>
+    <h2 class="fd-h" id="calcTitle">Fresatura</h2>
+    <span id="calcSub" hidden></span>
+    <div class="fd-sez">Scegli le condizioni</div>
+    <div class="cx-cond">
   <div class="gstep" id="secMat">
     <span class="g-num">1</span>
     <div class="g-lab"><b>Materiale</b><small>kc dal gruppo ISO 513</small></div>
@@ -1272,8 +1332,6 @@ footer b{color:var(--text)}
     <span class="g-iso" id="matIso" title="Gruppo ISO 513"></span>
     <button class="g-clear" id="matClear" type="button" title="Azzera materiale" hidden>×</button>
   </div>
-  <div class="g-chips" id="matChips"></div>
-  <div class="g-hint" id="matHint"></div>
   <div class="gstep" id="secTool">
     <span class="g-num">⌀</span>
     <div class="g-lab"><b>Codice utensile</b><small>facoltativo, dal catalogo</small></div>
@@ -1281,6 +1339,9 @@ footer b{color:var(--text)}
     <span class="g-iso" id="toolIso" title="Qualità inserto"></span>
     <button class="g-clear" id="toolClear" type="button" title="Togli l'utensile" hidden>×</button>
   </div>
+    </div>
+  <div class="g-chips" id="matChips"></div>
+  <div class="g-hint" id="matHint"></div>
   <div class="g-hint" id="toolHint"></div>
   <div class="ttype" id="toolTypeBar" hidden>
     <span class="tt-lab">Tipo utensile</span>
@@ -1289,12 +1350,12 @@ footer b{color:var(--text)}
       <button type="button" class="tt-opt" data-ttype="mdi">Integrale (MDI)</button>
     </div>
   </div>
-  <div class="ctools"><button class="ctbtn ghost" id="btnClear">↺ Svuota campi</button></div>
+    <div class="fd-sez cx-num">I tuoi numeri</div>
   <div class="card cs-big" id="secIn">
     <div class="ch"><span id="inHdr">2 · Ingressi di taglio</span><span class="tag" id="inTag"></span></div>
     <div class="cb"><div class="grid" id="inGrid"></div></div>
   </div>
-  <div class="lockmsg" id="secInLock">🔒&nbsp;<b>Scegli prima il materiale</b> (passo 1): poi qui inserisci Ø e Vc.</div>
+  <div class="lockmsg" id="secInLock">🔒&nbsp;<b>Scegli prima il materiale</b>: poi qui inserisci Ø e Vc.</div>
   <div class="spintaw" id="spintaWrap" hidden>
     <div class="side-h">Vc di catalogo · estremi dell'intervallo</div>
     <div class="spinta" id="spinta" role="group" aria-label="Porta la Vc a un estremo dell'intervallo di catalogo">
@@ -1304,25 +1365,27 @@ footer b{color:var(--text)}
     </div>
     <p class="d" id="spintaD"></p>
   </div>
+    <div class="fd-act">
+     <button type="button" class="fd-btn primo" data-cx="arch">Salva la prova</button>
+     <button type="button" class="fd-btn" data-cx="cmp">Confronta</button>
+     <button type="button" class="fd-btn" id="btnClear">Svuota</button>
+    </div>
+   </div>
+  </div>
+  <div class="cx-tabs no-print" id="cxTabs" role="tablist"></div>
   <div class="readout" id="readout">
-    <div class="rh"><span id="roMode">FRESATURA</span><span>OUTPUT&nbsp;·&nbsp;<b id="roStatus">LIVE</b></span></div>
+    <div class="rh"><span>Il calcolo, con i tuoi numeri</span><span id="roMode" hidden></span><b id="roStatus" hidden>LIVE</b></div>
     <div class="rgrid" id="rgrid"></div>
     <div class="advice" id="roAdvice"></div>
   </div>
-   </div>
-   <aside class="bl-rail">
-     <div class="scheda" id="schedaMat" hidden></div>
-     <div class="scheda" id="schedaUt" hidden></div>
-   </aside>
-  </div>
-  <div class="subdiv no-print" id="moreDiv">Approfondimenti — tocca una sezione per aprirla</div>
+  <div id="moreDiv" hidden></div>
 
   <div class="card" id="pwCard">
     <div class="ch"><span>Potenza, coppia &amp; tempo</span><span class="tag">kc operatore</span></div>
     <div class="cb"><div class="grid" id="pwGrid"></div></div>
   </div>
   <div class="readout" id="pwReadout">
-    <div class="rh"><span>POTENZA · COPPIA · TEMPO</span><span>Pc · P&nbsp;mot · Mc · Tc</span></div>
+    <div class="rh"><span>Potenza, coppia e tempo</span></div>
     <div class="rgrid" id="pwgrid"></div>
     <div class="advice" id="powAdvice"></div>
   </div>
@@ -1332,7 +1395,7 @@ footer b{color:var(--text)}
     <div class="cb"><div class="grid" id="ecoGrid"></div></div>
   </div>
   <div class="readout" id="ecoReadout">
-    <div class="rh"><span>COSTO PEZZO · LOTTO</span><span>macchina · taglienti · fermi</span></div>
+    <div class="rh"><span>Quanto costa il pezzo</span></div>
     <div class="rgrid" id="ecogrid"></div>
     <div class="advice" id="ecoAdvice"></div>
   </div>
@@ -1374,7 +1437,7 @@ footer b{color:var(--text)}
       <div class="ctpair"><input type="text" id="nameB" placeholder="Nome strategia B" maxlength="24"><button class="ctsave" id="btnSaveB">Salva B</button></div>
       <button class="ctbtn ghost" id="btnClrCmp">Pulisci confronto</button>
     </div>
-    <div class="cthint" style="margin-top:6px">Compila più sotto i dati prova (esito, note…) e salva l'intero confronto come prova in archivio.</div>
+    <div class="cthint" style="margin-top:6px">Metti esito e note nella scheda <b>Salva</b>, poi salva l’intero confronto come prova in archivio.</div>
     <div class="ctools"><button class="ctbtn prim" id="btnSaveCmp" disabled>＋ Salva confronto in archivio</button></div>
   </div>
   <div id="cmpOut"></div>
@@ -1964,6 +2027,7 @@ function buildCutInputs(){
     inp.addEventListener('input',(function(k){return function(){onCutInput(k);};})(key));
   });
   $('#inHdr').textContent='2 · Ingressi di taglio'; $('#inTag').textContent=MODE_TAG[m]; $('#roMode').textContent=MODE_LBL[m];
+  if($('#cxMode'))$('#cxMode').textContent=MODE_TITLE[m];
   $('#calcTitle').textContent=MODE_TITLE[m]; $('#calcSub').textContent=MODE_DESC[m];
 }
 var PWF=[['kc','Forza taglio kc','N/mm²'],['eta','Rendimento η','–'],['L','Lungh. taglio L','mm'],['np','N° passate','×']];
@@ -2005,6 +2069,7 @@ function lbCell(k,v,u,f,sec){return '<div class="lb'+(sec?' sec':'')+'"><div cla
 function renderLiveBar(){
   var bar=$('#liveBar'); if(!bar)return;
   var o=CUTLAST, on=!!(o&&V.view==='calc');
+  var ec=$('#avz-eco'); if(ec)ec.classList.toggle('pieno',!!(o&&o.costPP>0));
   document.body.classList.toggle('has-livebar',on);
   bar.hidden=!on; if(!on)return;
   var F=LB_F[o.mode]||LB_F.mill;
@@ -2018,11 +2083,54 @@ function renderLiveBar(){
   var st=$('#liveSt'); if(st)st.innerHTML='<b>Pc '+
     itc(fmt(o.Pc,2))+' kW · Mc '+itc(fmt(o.Mc,2))+' Nm · Tc '+itc(fmt(o.Tc,3))+' min</b>';
 }
-function cell(k,v,u,cls){return '<div class="rcell '+(cls||'')+'"><div class="k">'+k+'</div><div class="v">'+v+(u?' <small>'+u+'</small>':'')+'</div></div>';}
+var CX_F={'n':'Vc\u00b71000/(\u03c0\u00b7\u00d8)','Vc':'velocit\u00e0 di taglio','fz':'avanzamento per dente','h\u2098':'spessore medio','h\u2091\u2093':'spessore massimo','Ra':'rugosit\u00e0 teorica',
+  'Pc netto':'Q\u00b7kc/60000','P motore':'Pc/\u03b7','Mc':'9549\u00b7Pc/n','Tc / pezzo':'percorso/vf','fn = p':'il passo'};
+function cxFormula(k){var m=cut.mode;
+  if(k==='Vf'||k==='Vf penetr.')return LB_F[m].vf; if(k==='Q')return LB_F[m].q; if(k==='fn')return m==='mill'?'fz\u00b7z':'avanzamento al giro';
+  return CX_F[k]||'';}
+function cell(k,v,u,cls){var f=cxFormula(k);return '<div class="rcell '+(cls||'')+'"><div class="k">'+k+'</div><div class="v">'+String(v).replace(/(\d)\.(\d)/g,'$1,$2')+(u?' <small>'+u+'</small>':'')+'</div>'+(f?'<div class="fm">'+f+'</div>':'')+'</div>';}
 /* Rugosita teorica: costante e formula erano ripetute in 5 punti. */
 var RA_K=31.2;
 function raTeorica(f,re){return (f*f*1000)/(RA_K*(re||0.8));}
+/* Il riquadro a sinistra, come il disegno quotato di e-PANTHER: stessi colori
+   (acciaio, giallo sul tagliente, quote grigie), ma le misure sono quelle che
+   stai scrivendo. Se una manca, la quota mostra un trattino. */
+function cxDisegno(){
+  var box=$('#cxDis'); if(!box)return;
+  var m=cut.mode,d=cut[m],q='',A='#7A7E86';
+  function n(x,dec){return num(x)>0?itc(String(+num(x).toFixed(dec==null?2:dec))):'\u2014';}
+  function t(x,y,s,a,c){return '<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'"'+(c?' class="'+c+'"':'')+'>'+s+'</text>';}
+  function oriz(x1,x2,y,s,y0){return '<path class="q" d="M'+x1+' '+(y-5)+'V'+(y0||y+5)+'M'+x2+' '+(y-5)+'V'+(y0||y+5)+'M'+x1+' '+y+'H'+x2+'"/>'+t((x1+x2)/2,y-8,s);}
+  function vert(y1,y2,x,s,x0){return '<path class="q" d="M'+(x-5)+' '+y1+'H'+(x0||x+5)+'M'+(x-5)+' '+y2+'H'+(x0||x+5)+'M'+x+' '+y1+'V'+y2+'"/>'+t(x-9,(y1+y2)/2+4,s,'end');}
+  function R(x,y,w,h,c){return '<rect class="'+c+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+Math.max(0,w).toFixed(1)+'" height="'+Math.max(0,h).toFixed(1)+'"/>';}
+  function eliche(cx,r,y1,y2,k){var o='',p=(y2-y1)/k; for(var i=-1;i<k;i++){var a=y1+i*p; o+='<path class="el" d="M'+(cx-r)+' '+a.toFixed(1)+'C'+(cx-r*.2)+' '+(a+p*.3).toFixed(1)+' '+(cx+r*.2)+' '+(a+p*1.1).toFixed(1)+' '+(cx+r)+' '+(a+p*1.4).toFixed(1)+'"/>';} return o;}
+  var D=num(d.Dc)||16;
+  if(m==='mill'){
+    var ap=num(d.ap)||D*.4, ae=Math.min(num(d.ae)||D*.4,D), k=Math.min(130/D,120/ap), r=D*k/2, cx=330, yb=238, ya=yb-ap*k, xw=cx-r+ae*k, xs=cx-r;
+    q+=R(120,yb,370,30,'pz')+R(120,ya,xw-120,yb-ya,'pz');
+    q+='<clipPath id="cxc"><rect x="'+xs+'" y="52" width="'+(2*r)+'" height="'+(yb-52)+'"/></clipPath>';
+    q+=R(xs,52,2*r,yb-52,'ac')+'<g clip-path="url(#cxc)">'+R(xs,ya,2*r,yb-ya,'or')+eliche(cx,r,70,yb,3)+'</g>';
+    q+=oriz(xs,cx+r,34,'\u00d8 '+n(d.Dc),50)+vert(ya,yb,96,'a\u209a '+n(d.ap),118);
+    q+='<path class="gi" d="M'+xw.toFixed(1)+' '+ya.toFixed(1)+'V'+yb+'"/><path class="q" d="M'+xs+' '+(yb+4)+'V292M'+xw.toFixed(1)+' '+(yb+4)+'V292M'+xs+' 287H'+xw.toFixed(1)+'"/>'+t(xw+9,291,'a\u2091 '+n(d.ae),'start');
+    q+=t(cx+r+14,150,'z '+n(d.z,0),'start');
+  } else if(m==='turn'){
+    var k2=120/D, R2=60, a2=Math.max((num(d.ap)||D*.04)*k2,7), xt=330, cy=122;
+    q+=R(70,cy-R2-16,46,2*R2+32,'ma')+R(116,cy-R2,xt-116,2*R2,'pz')+R(xt,cy-R2+a2,150,2*(R2-a2),'pf');
+    q+='<path class="as" d="M56 '+cy+'H500"/><path class="or" d="M'+xt+' '+(cy+R2-a2)+'l22 10 -10 24 -24 -10z"/><path class="ac" d="M'+(xt-8)+' '+(cy+R2+22)+'h36v72h-36z"/>';
+    q+='<path class="q" d="M43 '+(cy-R2)+'H68M43 '+(cy+R2)+'H68M48 '+(cy-R2)+'V'+(cy+R2)+'"/>'+t(48,cy-R2-10,'\u00d8 '+n(d.Dc),'middle')+t(xt+88,cy+R2+22,'a\u209a '+n(d.ap),'start')+'<path class="gi" d="M'+(xt+60)+' '+(cy+R2)+'V'+(cy+R2-a2)+'M'+(xt+82)+' '+(cy+R2+18)+'L'+(xt+62)+' '+(cy+R2-2)+'"/>';
+    q+='<path class="fr" d="M'+(xt-26)+' 262h-70m0 0l9 -5m-9 5l9 5"/>'+t(xt-61,284,'f '+n(d.fn,3)+' mm/giro')+t(xt+46,270,'raggio '+n(d.re||.8),'start');
+  } else {
+    var tap=m==='tap', r3=tap?26:32, c3=290, yt=tap?214:226;
+    q+=R(130,118,320,152,'pz')+R(c3-r3,118,2*r3,(tap?270:yt)-118,'fo');
+    if(tap){ q+=R(c3-13,40,26,26,'ac')+R(c3-r3,66,2*r3,yt-66,'or'); for(var y=74;y<yt;y+=10)q+='<path class="el" d="M'+(c3-r3)+' '+y+'l'+(2*r3)+' 5"/>'; }
+    else q+='<path class="ac" d="M'+(c3-r3)+' 46H'+(c3+r3)+'V'+(yt-20)+'L'+c3+' '+yt+'L'+(c3-r3)+' '+(yt-20)+'z"/><path class="or" d="M'+(c3-r3)+' 118H'+(c3+r3)+'V'+(yt-20)+'L'+c3+' '+yt+'L'+(c3-r3)+' '+(yt-20)+'z"/><clipPath id="cxc"><path d="M'+(c3-r3)+' 46H'+(c3+r3)+'V'+(yt-20)+'L'+c3+' '+yt+'L'+(c3-r3)+' '+(yt-20)+'z"/></clipPath><g clip-path="url(#cxc)">'+eliche(c3,r3,50,yt,3)+'</g>';
+    q+=oriz(c3-r3,c3+r3,28,(tap?'M ':'\u00d8 ')+n(d.Dc),44);
+    q+='<path class="fr" d="M'+(c3+r3+40)+' 48v52m0 0l-5 -9m5 9l5 -9"/>'+t(c3+r3+54,78,(tap?'passo '+n(d.P,3):'f '+n(d.fn,3))+' mm/giro','start');
+  }
+  box.innerHTML='<svg viewBox="0 0 560 304" role="img" aria-label="Disegno della lavorazione con le misure inserite">'+q+'</svg>';
+}
 function recompute(edited){
+  cxDisegno();
   var m=cut.mode,d=cut[m],PI=Math.PI;
   if(!(num(d.Dc)>0&&(num(d.vc)>0||num(d.n)>0))){
     var need=(m==='mill'?'Ø fresa':(m==='turn'?'Ø pezzo':(m==='drill'?'Ø punta':'Ø nominale')));
@@ -2196,16 +2304,6 @@ function lavDi(){return chiaviDi('op');}
 function gradiDi(){return chiaviDi('vc');}
 var CSTEP=1;
 function csMax(){ return !cut.mat ? 1 : (CUTLAST==null ? 2 : 3); }
-function csSummary(n){
-  var m=cut.mode,d=cut[m]||{};
-  if(n===1) return cut.mat ? (cut.mat.split(' · ')[0]+(cut.matGroup?' · '+cut.matGroup:'')) : 'da scegliere';
-  if(n===2){ var pz=[]; if(num(d.Dc)>0)pz.push('Ø'+itc(fmt(d.Dc,2)));
-    if(m==='mill'){ if(num(d.z)>0)pz.push('z'+d.z); if(num(d.ap)>0)pz.push('aₚ'+itc(fmt(d.ap,2))); if(num(d.ae)>0)pz.push('aₑ'+itc(fmt(d.ae,2))); }
-    else if(num(d.ap)>0)pz.push('aₚ'+itc(fmt(d.ap,2)));
-    if(num(d.vc)>0)pz.push('Vc'+fmt(d.vc,0));
-    return pz.length?pz.join(' · '):'da compilare'; }
-  return CUTLAST ? ('n '+fmt(CUTLAST.n,0)+' · vf '+fmt(CUTLAST.vf,0)) : 'non ancora pronto';
-}
 function csRecall(){}   /* assorbito dalla scheda materiale */
 /* Il segmento muove Vc e l'avanzamento DENTRO l'intervallo consigliato del
    gruppo ISO: estremo basso, meta', estremo alto. Non e' una modalita'
@@ -2286,33 +2384,12 @@ document.addEventListener('click',function(e){
   if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
   if(n===1){var f=$('#c_matSearch'); if(f)setTimeout(function(){f.focus();},260);}
 });
-/* Scroll-spy: segna «qui» il passo la cui sezione sta davanti agli occhi.
-   Senza, la barra diceva solo a che punto erano i dati, e scorrendo restava
-   accesa su un passo che non stavi guardando. */
-var CS_SEZ=[['secMat',1],['secIn',2],['readout',3]];
-function csSpiaInit(){
-  if(!window.IntersectionObserver)return;
-  var vis={};
-  var obs=new IntersectionObserver(function(ent){
-    for(var i=0;i<ent.length;i++)vis[ent[i].target.id]=ent[i].isIntersecting;
-    var n=0;
-    for(var j=0;j<CS_SEZ.length;j++)if(vis[CS_SEZ[j][0]])n=CS_SEZ[j][1];
-    var st=document.querySelectorAll('#cstepper .cstep');
-    for(var k=0;k<st.length;k++)st[k].classList.toggle('qui',n===k+1);
-  },{rootMargin:'-'+(84+41+56)+'px 0px -55% 0px'});
-  for(var m=0;m<CS_SEZ.length;m++){var e=$('#'+CS_SEZ[m][0]); if(e)obs.observe(e);}
-}
 function updateGuide(){
   var step = !cut.mat ? 1 : (CUTLAST==null ? 2 : 3);
-  var steps=document.querySelectorAll('#cstepper .cstep');
-  for(var i=0;i<steps.length;i++){var n=i+1; steps[i].classList.toggle('active',n===step); steps[i].classList.toggle('done',n<step); if(n===step)steps[i].setAttribute('aria-current','step'); else steps[i].removeAttribute('aria-current');}
   var secIn=$('#secIn'),secMat=$('#secMat');
   if(secIn)secIn.classList.toggle('locked',!cut.mat);
   if(secMat)secMat.classList.toggle('guide-on',step===1);
   if(secIn)secIn.classList.toggle('guide-on',step===2);
-  for(var gi=0,gids=['secMat','secIn','readout'];gi<gids.length;gi++){
-    var ge=$('#gia_'+gids[gi]); if(ge)ge.textContent=csSummary(gi+1);
-  }
   /* Scelto il materiale mentre si e' al passo 1, si avanza da soli: oltre no,
      i risultati li si apre quando si vuole (le cifre sono gia' nella barra). */
   if(CSTEP===1&&cut.mat)setCStep(2); else {csRecall(); renderSpinta();}
@@ -2476,15 +2553,6 @@ function renderCmp(){var A=cut.cmp.A,B=cut.cmp.B,out=$('#cmpOut'); if(!out)retur
   if(!A&&!B){out.innerHTML='';return;}
   var nA=(cut.cmpNames.A||'').trim()||'A',nB=(cut.cmpNames.B||'').trim()||'B';
   out.innerHTML='<div class="card"><div class="ch"><span>Confronto strategie A / B</span><span class="tag">parametri · potenza · costo · risparmio</span></div>'+cmpTableHTML(A,B,nA,nB)+'</div>';}
-if($('#cstepper'))$('#cstepper').addEventListener('click',function(e){
-  var s=e.target.closest('[data-go-step]'); if(!s)return;
-  var id=s.getAttribute('data-go-step');
-  /* Il nastro ora porta al passo, non scorre soltanto. */
-  setCStep(CS_MAP[id]||1);
-  var tgt=document.getElementById(id);
-  if(tgt)tgt.scrollIntoView({behavior:'smooth',block:'center'});
-  if(id==='secMat'){var f=$('#c_matSearch'); if(f)setTimeout(function(){f.focus();},250);}
-});
 if($('#toolTypeBar'))$('#toolTypeBar').addEventListener('click',function(e){var b=e.target.closest('[data-ttype]'); if(b)setToolType(b.getAttribute('data-ttype'));});
 if($('#btnClear'))$('#btnClear').addEventListener('click',svuotaCut);
 if($('#btnSaveA'))$('#btnSaveA').addEventListener('click',function(){saveCmp('A');});
@@ -3325,7 +3393,7 @@ function markChips(){var ch=$('#matChips'); if(!ch)return; Array.prototype.forEa
    I numeri stanno nella scheda qui di fianco, una volta sola. */
 function applyMatHint(){
   var h=$('#matHint'),iso=$('#matIso'),clr=$('#matClear');
-  if(iso)iso.textContent=cut.matGroup?cut.matGroup:'';
+  if(iso){iso.textContent=cut.matGroup?cut.matGroup:''; iso.setAttribute('data-iso',(cut.matGroup||'').charAt(0));}
   if(clr)clr.hidden=!cut.mat;
   renderSchedaMat();
   if(!h)return;
@@ -4433,42 +4501,34 @@ function rapPorta(){
    interruttori: non c'e' nessuno stato in cui un pezzo sparisce senza che tu
    l'abbia chiuso tu. */
 var AVZ=[
-  ['pw',  'Potenza, coppia e tempo', 'Pc \u00b7 P motore \u00b7 Mc \u00b7 Tc di taglio',
-   ['pwCard','pwReadout']],
-  ['eco', 'Costo del pezzo e del lotto', 'vita tagliente \u00b7 inserti \u00b7 fermi macchina',
-   ['ecoCard','ecoReadout','kcNote']],
-  ['graf','Grafici', 'kc contro spessore truciolo \u00b7 MRR contro Ra',
-   ['chartCard']],
-  ['cons','Dati prova e utensile', 'quello che finisce nel report e in archivio',
-   ['jobCard','toolCard']],
-  ['arch','Salva la prova in archivio', 'per ritrovarla e confrontarla dopo',
-   ['archCard']]
+  ['ris', 'Risultati', ['readout','cutNote']],
+  ['pw',  'Potenza e tempo', ['pwCard','pwReadout']],
+  ['eco', 'Costo', ['ecoCard','ecoReadout','kcNote']],
+  ['graf','Grafici', ['chartCard']],
+  ['cmp', 'Confronto', ['cmpToggle','cmpPanel','cmpOut']],
+  ['cons','Dati prova', ['jobCard','toolCard']],
+  ['arch','Salva', ['archCard']]
 ];
 function avzBuild(){
-  for(var i=0;i<AVZ.length;i++){
-    var a=AVZ[i],k=a[0];
-    if($('#avz-'+k))continue;
-    var primo=$('#'+a[3][0]); if(!primo||!primo.parentNode)continue;
-    var sez=el('div',{'class':'avz',id:'avz-'+k});
-    var h=el('button',{type:'button','class':'avz-h','aria-expanded':'false','aria-controls':'avzb-'+k});
-    var t=el('div',{'class':'avz-t'});
-    var b1=el('b'); b1.textContent=a[1]; t.appendChild(b1);
-    var s1=el('small'); s1.textContent=a[2]; t.appendChild(s1);
-    h.appendChild(t);
-    var c=el('span',{'class':'avz-c'}); c.textContent='\u203a'; h.appendChild(c);
-    var corpo=el('div',{'class':'avz-b',id:'avzb-'+k});
-    primo.parentNode.insertBefore(sez,primo);
-    sez.appendChild(h); sez.appendChild(corpo);
-    for(var j=0;j<a[3].length;j++){var e2=$('#'+a[3][j]); if(e2)corpo.appendChild(e2);}
-    (function(kk,ss,hh){ hh.addEventListener('click',function(){avzApri(kk,!ss.classList.contains('open'));}); })(k,sez,h);
-    avzApri(k, store.get('avz_'+k)==='1');
-  }
+  var bar=$('#cxTabs'); if(!bar||bar.children.length)return;
+  AVZ.forEach(function(a){
+    var primo=$('#'+a[2][0]); if(!primo)return;
+    var t=el('button',{type:'button','class':'cx-tab',role:'tab',id:'cxt-'+a[0],'aria-controls':'avz-'+a[0]},a[1]);
+    t.addEventListener('click',function(){avzApri(a[0],true);}); bar.appendChild(t);
+    var p=el('div',{'class':'avz',id:'avz-'+a[0],role:'tabpanel','aria-labelledby':'cxt-'+a[0]});
+    primo.parentNode.insertBefore(p,primo);
+    a[2].forEach(function(id){var e=$('#'+id); if(e)p.appendChild(e);});
+  });
+  var cp=$('#cmpPanel'); if(cp)cp.hidden=false;
+  $$('[data-cx]').forEach(function(b){b.addEventListener('click',function(){avzApri(b.getAttribute('data-cx'),true); $('#cxTabs').scrollIntoView({behavior:'smooth',block:'start'});});});
+  var ult=store.get('avz_tab'); avzApri($('#cxt-'+ult)?ult:'ris');
+  /* la barra in basso ripete i risultati: quando il riquadro e' a schermo si toglie */
+  if(window.IntersectionObserver)new IntersectionObserver(function(e){document.body.classList.toggle('ro-vista',e[0].isIntersecting);},{threshold:.35}).observe($('#readout'));
 }
-function avzApri(k,apri){
-  var sez=$('#avz-'+k); if(!sez)return;
-  sez.classList.toggle('open',!!apri);
-  var h=sez.querySelector('.avz-h'); if(h)h.setAttribute('aria-expanded',apri?'true':'false');
-  store.set('avz_'+k,apri?'1':'0');
+function avzApri(k){
+  AVZ.forEach(function(a){var on=a[0]===k,t=$('#cxt-'+a[0]),p=$('#avz-'+a[0]); if(!t||!p)return;
+    t.classList.toggle('on',on); t.setAttribute('aria-selected',on?'true':'false'); p.classList.toggle('open',on);});
+  store.set('avz_tab',k);
 }
 function wireCollapse(btnSel,panelSel){var b=$(btnSel),p=$(panelSel); if(!b||!p)return;
   b.addEventListener('click',function(){var open=p.hidden; p.hidden=!open; b.setAttribute('aria-expanded',open?'true':'false');});}
@@ -4603,8 +4663,7 @@ if($('#useg'))$('#useg').addEventListener('click',function(e){var b=e.target.clo
   if(cut.cmpNames){var nA=$('#nameA'),nB=$('#nameB'); if(nA)nA.value=cut.cmpNames.A||''; if(nB)nB.value=cut.cmpNames.B||'';}
   applyMatHint(); markChips();
 }catch(e){}})();
-setCStep(csMax()); buildTolLetters(); renderTol(); buildThreadFamilies(); fillDrawFam(); fillDrawSize('mc'); (function(){var rs=THR.fam.mc.rows; for(var i=0;i<rs.length;i++){if(rs[i][0]===8&&rs[i][1]===1.25){$('#drawSize').value=i;break;}}})(); renderDraw(); wireThreadRows(); renderRoughTbl(); renderTurnFin(); renderMillFin(); setRsub(V.rsub); cvLen('mm'); cvAng('deg'); hardConv(); cvRough(); setUsub(V.usub); renderCmp(); archInit(); themeInit(); wireGuide(); avzBuild(); csSpiaInit();
-(function(){var a=$('#rapClear'); if(a)a.addEventListener('click',rapSvuota);
+setCStep(csMax()); buildTolLetters(); renderTol(); buildThreadFamilies(); fillDrawFam(); fillDrawSize('mc'); (function(){var rs=THR.fam.mc.rows; for(var i=0;i<rs.length;i++){if(rs[i][0]===8&&rs[i][1]===1.25){$('#drawSize').value=i;break;}}})(); renderDraw(); wireThreadRows(); renderRoughTbl(); renderTurnFin(); renderMillFin(); setRsub(V.rsub); cvLen('mm'); cvAng('deg'); hardConv(); cvRough(); setUsub(V.usub); renderCmp(); archInit(); themeInit(); wireGuide(); avzBuild(); (function(){var a=$('#rapClear'); if(a)a.addEventListener('click',rapSvuota);
             var b=$('#rapToCalc'); if(b)b.addEventListener('click',rapPorta);})();
 go('home');
 })();
